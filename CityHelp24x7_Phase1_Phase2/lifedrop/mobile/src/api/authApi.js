@@ -40,6 +40,36 @@ export const authApi = {
     return response.data?.data;
   },
 
+  /** Forgot password step 1: emails a 6-digit reset code (same reply for unknown emails). */
+  async forgotPassword(email) {
+    const response = await axiosInstance.post('/api/auth/password/forgot', {
+      email: email.trim().toLowerCase(),
+    });
+    return response.data;
+  },
+
+  /** Forgot password step 2: code + new password. Returns { token, user }. */
+  async resetPassword(email, otp, newPassword) {
+    const response = await axiosInstance.post('/api/auth/password/reset', {
+      email: email.trim().toLowerCase(),
+      otp: otp.trim(),
+      newPassword,
+    });
+    return response.data?.data;
+  },
+
+  /** Logged-in password change. Returns { token, user }; other devices are signed out. */
+  async changePassword(currentPassword, newPassword) {
+    const response = await axiosInstance.put('/api/users/me/password', { currentPassword, newPassword });
+    return response.data?.data;
+  },
+
+  /** Sign out of every device. */
+  async logoutAll() {
+    const response = await axiosInstance.post('/api/users/me/logout-all');
+    return response.data;
+  },
+
   /**
    * Register a new DONOR or RECIPIENT
    * @param {object} payload

@@ -20,7 +20,7 @@ public class OtpVerifyRequest {
 
     @NotBlank(message = "Email is required")
     @Email(message = "Must be a well-formed email address")
-    @Schema(example = "donor1@lifedrop.test", description = "Registered user email address")
+    @Schema(example = "you@example.com", description = "Registered user email address")
     private String email;
 
     @NotBlank(message = "OTP code is required")

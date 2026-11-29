@@ -18,6 +18,7 @@ import BookServiceScreen from './screens/BookServiceScreen';
 import BookingDetailScreen from './screens/BookingDetailScreen';
 import ProviderRegisterScreen from './screens/ProviderRegisterScreen';
 import ProviderHubScreen from './screens/ProviderHubScreen';
+import BookingChatScreen from './screens/BookingChatScreen';
 
 // Services-first Home: the services feed comes first (order 10), Blood Help sits in the middle
 // (HomeScreen, order 50) and the partner banner closes the page (order 90).
@@ -33,3 +34,4 @@ registerStackScreen('BookService', BookServiceScreen);
 registerStackScreen('BookingDetail', BookingDetailScreen);
 registerStackScreen('ProviderRegister', ProviderRegisterScreen);
 registerStackScreen('ProviderHub', ProviderHubScreen);
+registerStackScreen('BookingChat', BookingChatScreen);

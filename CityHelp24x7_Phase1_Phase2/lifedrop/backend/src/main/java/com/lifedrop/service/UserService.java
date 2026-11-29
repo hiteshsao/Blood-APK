@@ -23,10 +23,16 @@ public class UserService {
 
     private final UserRepository userRepository;
     private final CityRepository cityRepository;
+    private final com.lifedrop.services.repository.ServiceProviderRepository serviceProviderRepository;
 
-    public UserService(UserRepository userRepository, CityRepository cityRepository) {
+    public UserService(
+            UserRepository userRepository,
+            CityRepository cityRepository,
+            com.lifedrop.services.repository.ServiceProviderRepository serviceProviderRepository
+    ) {
         this.userRepository = userRepository;
         this.cityRepository = cityRepository;
+        this.serviceProviderRepository = serviceProviderRepository;
     }
 
     @Transactional(readOnly = true)
@@ -153,6 +159,18 @@ public class UserService {
         user.setActive(false);
         user.setAvailable(false);
         user.setPassword("{noop}DELETED_" + java.util.UUID.randomUUID());
+        user.setDonorEnabled(false);
+        user.setTokenVersion(user.currentTokenVersion() + 1); // kill tokens on every device
+
+        // Hide the provider profile (bookings history stays for customers).
+        serviceProviderRepository.findByUserId(user.getId()).ifPresent(p -> {
+            p.setVerificationStatus(com.lifedrop.services.enums.VerificationStatus.SUSPENDED);
+            p.setStatusReason("Account deleted by user");
+            p.setAvailable(false);
+            p.setPhone("0000000000");
+            p.setAddress(null);
+            serviceProviderRepository.save(p);
+        });
 
         userRepository.save(user);
     }

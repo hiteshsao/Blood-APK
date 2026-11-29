@@ -24,15 +24,21 @@ public class AuthService {
     private final UserRepository userRepository;
     private final PasswordEncoder passwordEncoder;
     private final JwtUtil jwtUtil;
+    private final LoginAttemptLimiter loginAttemptLimiter;
+    private final OtpService otpService;
 
     public AuthService(
             UserRepository userRepository,
             PasswordEncoder passwordEncoder,
-            JwtUtil jwtUtil
+            JwtUtil jwtUtil,
+            LoginAttemptLimiter loginAttemptLimiter,
+            OtpService otpService
     ) {
         this.userRepository = userRepository;
         this.passwordEncoder = passwordEncoder;
         this.jwtUtil = jwtUtil;
+        this.loginAttemptLimiter = loginAttemptLimiter;
+        this.otpService = otpService;
     }
 
     @Transactional
@@ -78,7 +84,7 @@ public class AuthService {
                 .build();
 
         User savedUser = userRepository.save(user);
-        String token = jwtUtil.generateToken(savedUser.getEmail(), savedUser.getRole(), savedUser.getId());
+        String token = jwtUtil.generateToken(savedUser);
 
         return AuthResponse.builder()
                 .token(token)
@@ -88,12 +94,17 @@ public class AuthService {
 
     @Transactional(readOnly = true)
     public AuthResponse login(LoginRequest request) {
+        return login(request, null);
+    }
+
+    @Transactional(readOnly = true)
+    public AuthResponse login(LoginRequest request, String clientIp) {
         String normalizedEmail = request.getEmail().trim().toLowerCase();
+        loginAttemptLimiter.checkAllowed(normalizedEmail, clientIp);
 
-        User user = userRepository.findByEmail(normalizedEmail)
-                .orElseThrow(() -> new BadCredentialsException("Invalid email or password"));
-
-        if (!passwordEncoder.matches(request.getPassword(), user.getPassword())) {
+        User user = userRepository.findByEmail(normalizedEmail).orElse(null);
+        if (user == null || !passwordEncoder.matches(request.getPassword(), user.getPassword())) {
+            loginAttemptLimiter.recordFailure(normalizedEmail);
             throw new BadCredentialsException("Invalid email or password");
         }
 
@@ -101,10 +112,58 @@ public class AuthService {
             throw new BadRequestException("Account has been deactivated. Please contact support.");
         }
 
-        String token = jwtUtil.generateToken(user.getEmail(), user.getRole(), user.getId());
+        loginAttemptLimiter.recordSuccess(normalizedEmail);
+        return authResponse(user);
+    }
 
+    /** Forgot password step 2: verify the emailed code, set the new password, sign out other devices. */
+    @Transactional
+    public AuthResponse resetPassword(String email, String otp, String newPassword, String clientIp) {
+        User user = otpService.consumeOtp(email, otp, clientIp);
+        user.setPassword(passwordEncoder.encode(newPassword));
+        user.setTokenVersion(user.currentTokenVersion() + 1);
+        userRepository.save(user);
+        loginAttemptLimiter.recordSuccess(user.getEmail());
+        return authResponse(user);
+    }
+
+    /** Logged-in password change. Returns a fresh token; tokens on other devices stop working. */
+    @Transactional
+    public AuthResponse changePassword(Long userId, String currentPassword, String newPassword) {
+        User user = findActive(userId);
+        if (!passwordEncoder.matches(currentPassword, user.getPassword())) {
+            throw new BadRequestException("Current password is incorrect");
+        }
+        if (passwordEncoder.matches(newPassword, user.getPassword())) {
+            throw new BadRequestException("New password must be different from the current one");
+        }
+        user.setPassword(passwordEncoder.encode(newPassword));
+        user.setTokenVersion(user.currentTokenVersion() + 1);
+        userRepository.save(user);
+        return authResponse(user);
+    }
+
+    /** Signs out every device (all existing tokens become invalid). */
+    @Transactional
+    public void logoutAllDevices(Long userId) {
+        User user = findActive(userId);
+        user.setTokenVersion(user.currentTokenVersion() + 1);
+        user.setPushToken(null);
+        userRepository.save(user);
+    }
+
+    private User findActive(Long userId) {
+        User user = userRepository.findById(userId)
+                .orElseThrow(() -> new ResourceNotFoundException("User", "id", userId));
+        if (!Boolean.TRUE.equals(user.getActive())) {
+            throw new BadRequestException("Account has been deactivated.");
+        }
+        return user;
+    }
+
+    private AuthResponse authResponse(User user) {
         return AuthResponse.builder()
-                .token(token)
+                .token(jwtUtil.generateToken(user))
                 .user(UserSummary.fromUser(user))
                 .build();
     }

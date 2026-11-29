@@ -40,11 +40,21 @@ public class JwtUtil {
      * Generates a signed JWT with subject = email, claims = role, userId.
      */
     public String generateToken(String email, Role role, Long userId) {
+        return generateToken(email, role, userId, 0);
+    }
+
+    /** Preferred: embeds the user's token version so old tokens die after a password change or block. */
+    public String generateToken(com.lifedrop.entity.User user) {
+        return generateToken(user.getEmail(), user.getRole(), user.getId(), user.currentTokenVersion());
+    }
+
+    public String generateToken(String email, Role role, Long userId, int tokenVersion) {
         long now = System.currentTimeMillis();
         return Jwts.builder()
                 .subject(email)
                 .claim("role", role != null ? role.name() : null)
                 .claim("userId", userId)
+                .claim("tv", tokenVersion)
                 .issuedAt(new Date(now))
                 .expiration(new Date(now + expirationMs))
                 .signWith(getSigningKey())
@@ -95,7 +105,18 @@ public class JwtUtil {
     public boolean isTokenValid(String token, UserDetails userDetails) {
         try {
             final String email = extractEmail(token);
-            return (email != null && email.equalsIgnoreCase(userDetails.getUsername()) && !isTokenExpired(token));
+            if (email == null || !email.equalsIgnoreCase(userDetails.getUsername()) || isTokenExpired(token)) {
+                return false;
+            }
+            if (!userDetails.isEnabled()) {
+                return false; // blocked / deleted accounts lose access immediately
+            }
+            if (userDetails instanceof UserPrincipal principal) {
+                Object tv = extractAllClaims(token).get("tv");
+                int tokenVersion = tv instanceof Number n ? n.intValue() : 0;
+                return tokenVersion == principal.getTokenVersion();
+            }
+            return true;
         } catch (JwtException | IllegalArgumentException e) {
             return false;
         }

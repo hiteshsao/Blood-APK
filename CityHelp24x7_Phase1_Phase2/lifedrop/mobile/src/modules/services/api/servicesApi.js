@@ -80,5 +80,16 @@ export const bookingApi = {
   },
 };
 
+export const chatApi = {
+  async list(bookingId, after) {
+    return unwrap(await axiosInstance.get(`/api/services/bookings/${bookingId}/messages`, {
+      params: after ? { after } : {},
+    })) || [];
+  },
+  async send(bookingId, text) {
+    return unwrap(await axiosInstance.post(`/api/services/bookings/${bookingId}/messages`, { text }));
+  },
+};
+
 export const errorMessage = (err, fallback = 'Something went wrong. Please try again.') =>
   err?.response?.data?.message || fallback;

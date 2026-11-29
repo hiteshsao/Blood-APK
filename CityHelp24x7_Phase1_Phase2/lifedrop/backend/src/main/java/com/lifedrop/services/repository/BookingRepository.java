@@ -20,4 +20,6 @@ public interface BookingRepository extends JpaRepository<Booking, Long> {
     boolean existsByCustomerIdAndProviderIdAndStatusIn(Long customerId, Long providerId, Collection<BookingStatus> statuses);
 
     List<Booking> findByStatusAndCreatedAtBefore(BookingStatus status, LocalDateTime cutoff);
+
+    long countByStatus(BookingStatus status);
 }

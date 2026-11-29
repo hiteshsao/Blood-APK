@@ -57,6 +57,10 @@ export const NotificationScreen = ({ navigation }) => {
       }
 
       // 2a. Service module notifications
+      if (item.type === 'BOOKING_MESSAGE' && item.relatedRequestId) {
+        navigation.navigate('BookingChat', { id: Number(item.relatedRequestId), title: 'Booking chat' });
+        return;
+      }
       if (typeof item.type === 'string' && item.type.startsWith('BOOKING_') && item.relatedRequestId) {
         navigation.navigate('BookingDetail', { id: Number(item.relatedRequestId) });
         return;

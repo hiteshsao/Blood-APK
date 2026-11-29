@@ -14,6 +14,7 @@ export const isAdminUser = (user) => !!user && user.role === 'ADMIN';
 
 /** Best landing dashboard for a signed-in user. */
 export const homePathFor = (user) => {
+  if (isAdminUser(user)) return '/admin';
   if (isDonorUser(user)) return '/donor/dashboard';
   if (canRequestBlood(user)) return '/recipient/dashboard';
   return '/';

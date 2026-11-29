@@ -154,17 +154,6 @@ export const LoginScreen = ({ navigation }) => {
     setOtpError(null);
   };
 
-  const fillDemoAccount = (role) => {
-    const demoEmail = role === 'DONOR' ? 'donor1@lifedrop.test' : 'recipient1@lifedrop.test';
-    if (activeTab === 'password') {
-      setEmail(demoEmail);
-      setPassword('Password@123');
-      setPasswordError(null);
-    } else {
-      setOtpEmail(demoEmail);
-      setOtpError(null);
-    }
-  };
 
   return (
     <SafeAreaView style={styles.safeArea}>
@@ -271,7 +260,7 @@ export const LoginScreen = ({ navigation }) => {
 
                 <InputField
                   label="Email Address"
-                  placeholder="e.g. donor1@lifedrop.test"
+                  placeholder="you@example.com"
                   value={email}
                   onChangeText={(text) => {
                     setEmail(text);
@@ -293,6 +282,14 @@ export const LoginScreen = ({ navigation }) => {
                   isPassword
                   leftIcon={<Feather name="lock" size={18} color={colors.muted} />}
                 />
+
+                <TouchableOpacity
+                  activeOpacity={0.7}
+                  onPress={() => navigation.navigate('ForgotPassword', { email })}
+                  style={styles.forgotLink}
+                >
+                  <Text style={styles.forgotText}>Forgot password?</Text>
+                </TouchableOpacity>
 
                 <CustomButton
                   title="Sign In"
@@ -319,7 +316,7 @@ export const LoginScreen = ({ navigation }) => {
                   <View>
                     <InputField
                       label="Registered Email Address"
-                      placeholder="e.g. donor1@lifedrop.test"
+                      placeholder="you@example.com"
                       value={otpEmail}
                       onChangeText={(text) => {
                         setOtpEmail(text);
@@ -403,29 +400,6 @@ export const LoginScreen = ({ navigation }) => {
               </View>
             )}
 
-            {/* Quick Demo Credentials */}
-            <View style={styles.demoSection}>
-              <Text style={styles.demoLabel}>Quick Demo Fill:</Text>
-              <View style={styles.demoButtonsRow}>
-                <TouchableOpacity
-                  activeOpacity={0.7}
-                  onPress={() => fillDemoAccount('DONOR')}
-                  style={styles.demoChip}
-                >
-                  <Ionicons name="person" size={14} color={colors.brand.main} />
-                  <Text style={styles.demoChipText}>Demo: Aarav</Text>
-                </TouchableOpacity>
-
-                <TouchableOpacity
-                  activeOpacity={0.7}
-                  onPress={() => fillDemoAccount('RECIPIENT')}
-                  style={styles.demoChip}
-                >
-                  <Ionicons name="people" size={14} color={colors.navySlate} />
-                  <Text style={styles.demoChipText}>Demo: Rajesh</Text>
-                </TouchableOpacity>
-              </View>
-            </View>
           </Card>
 
           {/* Switch to Register */}
@@ -445,6 +419,17 @@ export const LoginScreen = ({ navigation }) => {
 };
 
 const styles = StyleSheet.create({
+  forgotLink: {
+    alignSelf: 'flex-end',
+    marginTop: -spacing.sm,
+    marginBottom: spacing.md,
+    paddingVertical: 4,
+  },
+  forgotText: {
+    fontFamily: fontFamilies.semiBold,
+    fontSize: 13,
+    color: colors.brand.main,
+  },
   safeArea: {
     flex: 1,
     backgroundColor: colors.pageBg,
@@ -605,40 +590,6 @@ const styles = StyleSheet.create({
   },
   submitBtn: {
     marginTop: spacing.md,
-  },
-  demoSection: {
-    marginTop: spacing.lg,
-    paddingTop: spacing.md,
-    borderTopWidth: 1,
-    borderTopColor: '#F1F5F9',
-  },
-  demoLabel: {
-    fontFamily: fontFamilies.semiBold,
-    fontSize: 12,
-    color: colors.muted,
-    marginBottom: spacing.sm,
-  },
-  demoButtonsRow: {
-    flexDirection: 'row',
-    gap: spacing.sm,
-  },
-  demoChip: {
-    flex: 1,
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'center',
-    backgroundColor: colors.brand.soft,
-    borderWidth: 1,
-    borderColor: colors.brand.border,
-    borderRadius: radii.button,
-    paddingVertical: spacing.sm,
-    paddingHorizontal: spacing.sm,
-    gap: 6,
-  },
-  demoChipText: {
-    fontFamily: fontFamilies.semiBold,
-    fontSize: 12,
-    color: colors.navyDark,
   },
   footerRow: {
     flexDirection: 'row',

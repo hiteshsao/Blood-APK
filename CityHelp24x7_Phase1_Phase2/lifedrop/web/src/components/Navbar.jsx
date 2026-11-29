@@ -16,7 +16,7 @@ import {
 } from 'lucide-react';
 import axiosInstance from '../api/axiosInstance';
 import { useAuth } from '../context/AuthContext';
-import { isDonorUser, canRequestBlood } from '../utils/userRoles';
+import { isDonorUser, canRequestBlood, isAdminUser } from '../utils/userRoles';
 import { useToast } from '../context/ToastContext';
 import { useSos } from '../context/SosContext';
 
@@ -38,6 +38,7 @@ export default function Navbar() {
   const navLinks = [
     { name: 'Home', path: '/' },
     { name: 'Services', path: '/services' },
+    { name: 'Directory', path: '/directory' },
     { name: 'Find Donors', path: '/find-donors' },
     { name: 'Blood Requests', path: '/requests' },
   ];
@@ -49,6 +50,9 @@ export default function Navbar() {
   }
   if (canRequestBlood(user)) {
     dashboardLinks.push({ name: 'Recipient Dashboard', path: '/recipient/dashboard' });
+  }
+  if (isAdminUser(user)) {
+    dashboardLinks.push({ name: 'Admin', path: '/admin' });
   }
   navLinks.splice(1, 0, ...dashboardLinks);
 

@@ -6,6 +6,7 @@ import com.lifedrop.dto.LoginRequest;
 import com.lifedrop.dto.OtpSendRequest;
 import com.lifedrop.dto.OtpVerifyRequest;
 import com.lifedrop.dto.RegisterRequest;
+import com.lifedrop.dto.ResetPasswordRequest;
 import com.lifedrop.dto.UserSummary;
 import com.lifedrop.security.UserPrincipal;
 import com.lifedrop.service.AuthService;
@@ -51,8 +52,11 @@ public class AuthController {
 
     @PostMapping("/login")
     @Operation(summary = "Login with email and password")
-    public ResponseEntity<ApiResponse<AuthResponse>> login(@Valid @RequestBody LoginRequest request) {
-        AuthResponse response = authService.login(request);
+    public ResponseEntity<ApiResponse<AuthResponse>> login(
+            @Valid @RequestBody LoginRequest request,
+            HttpServletRequest servletRequest
+    ) {
+        AuthResponse response = authService.login(request, extractClientIp(servletRequest));
         return ResponseEntity.ok(ApiResponse.success("Login successful", response));
     }
 
@@ -76,6 +80,27 @@ public class AuthController {
         String clientIp = extractClientIp(servletRequest);
         AuthResponse response = otpService.verifyOtp(request.getEmail(), request.getOtp(), clientIp);
         return ResponseEntity.ok(ApiResponse.success("Login successful", response));
+    }
+
+    @PostMapping("/password/forgot")
+    @Operation(summary = "Forgot password: email a 6-digit reset code (same generic reply for unknown emails)")
+    public ResponseEntity<ApiResponse<Void>> forgotPassword(
+            @Valid @RequestBody OtpSendRequest request,
+            HttpServletRequest servletRequest
+    ) {
+        otpService.sendOtp(request.getEmail(), extractClientIp(servletRequest));
+        return ResponseEntity.ok(ApiResponse.success("If this email is registered, a reset code has been sent.", null));
+    }
+
+    @PostMapping("/password/reset")
+    @Operation(summary = "Reset password with the emailed code; signs out all other devices")
+    public ResponseEntity<ApiResponse<AuthResponse>> resetPassword(
+            @Valid @RequestBody ResetPasswordRequest request,
+            HttpServletRequest servletRequest
+    ) {
+        AuthResponse response = authService.resetPassword(
+                request.getEmail(), request.getOtp(), request.getNewPassword(), extractClientIp(servletRequest));
+        return ResponseEntity.ok(ApiResponse.success("Password changed. You are now logged in.", response));
     }
 
     private String extractClientIp(HttpServletRequest request) {

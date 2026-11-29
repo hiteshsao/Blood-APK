@@ -21,6 +21,7 @@ import { shadows } from '../../theme/shadows';
 import ScreenHeader from '../../components/ScreenHeader';
 import NotificationBell from '../../components/NotificationBell';
 import { formatPhone, formatTimeAgo } from '../../utils/formatters';
+import { LAUNCH_AREA } from '../../config/launchArea';
 
 export const SosStatusScreen = ({ route, navigation }) => {
   const { requestId, donorsNotified: initialNotified, radiusKm: initialRadius } = route.params || {};
@@ -381,7 +382,7 @@ export const SosStatusScreen = ({ route, navigation }) => {
 
             <View style={styles.detailRow}>
               <Text style={styles.detailLabel}>Location / City:</Text>
-              <Text style={styles.detailValue}>{request.city || 'Indore'}</Text>
+              <Text style={styles.detailValue}>{request.city || LAUNCH_AREA.city}</Text>
             </View>
 
             {request.message ? (

@@ -158,4 +158,19 @@ public interface UserRepository extends JpaRepository<User, Long> {
         @Param("eligibleBefore") LocalDate eligibleBefore,
         @Param("excludeUserId") long excludeUserId
     );
+
+    /** Admin search over name / email / phone (case-insensitive). */
+    @Query("select u from User u where :q = '' "
+            + "or lower(u.name) like lower(concat('%', :q, '%')) "
+            + "or lower(u.email) like lower(concat('%', :q, '%')) "
+            + "or u.phone like concat('%', :q, '%')")
+    org.springframework.data.domain.Page<User> adminSearch(
+            @Param("q") String q, org.springframework.data.domain.Pageable pageable);
+
+    long countByDonorEnabledTrue();
+
+    long countByActiveFalse();
+
+    /** Donors whose 90-day gap ended on the given day (for "you can donate again" reminders). */
+    List<User> findByDonorEnabledTrueAndActiveTrueAndLastDonatedDate(LocalDate lastDonatedDate);
 }

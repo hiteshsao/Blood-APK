@@ -107,6 +107,15 @@ public class User {
     @Column(nullable = false)
     private Boolean active = true;
 
+    /** Bumped on password change/reset, logout-all and admin block: invalidates every older JWT. */
+    @Builder.Default
+    @Column(name = "token_version")
+    private Integer tokenVersion = 0;
+
+    public int currentTokenVersion() {
+        return tokenVersion == null ? 0 : tokenVersion;
+    }
+
     @CreationTimestamp
     @Column(name = "created_at", nullable = false, updatable = false)
     private LocalDateTime createdAt;

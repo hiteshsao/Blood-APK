@@ -20,6 +20,7 @@ import { useAuth } from '../context/AuthContext';
 import { useToast } from '../context/ToastContext';
 import { BLOOD_GROUPS } from '../utils/bloodCompatibility';
 import { Skeleton, RequestCardSkeleton } from '../components/Skeleton';
+import { LAUNCH_AREA } from '../config/launchArea';
 
 export default function RecipientDashboard() {
   const { user } = useAuth();
@@ -34,9 +35,9 @@ export default function RecipientDashboard() {
     bloodGroup: 'A+',
     unitsNeeded: 1,
     urgency: 'NORMAL',
-    city: user?.city || 'Indore',
-    latitude: 22.7196,
-    longitude: 75.8577,
+    city: user?.city || LAUNCH_AREA.city,
+    latitude: LAUNCH_AREA.lat,
+    longitude: LAUNCH_AREA.lng,
     requiredBy: '',
     message: '',
   });
@@ -225,7 +226,7 @@ export default function RecipientDashboard() {
                 </span>
               </div>
               <p className="text-slate-500 text-xs sm:text-sm mt-0.5">
-                {user?.name} • {user?.email} • {user?.city || 'Indore'}
+                {user?.name} • {user?.email} • {user?.city || LAUNCH_AREA.city}
               </p>
             </div>
           </div>
@@ -578,7 +579,7 @@ export default function RecipientDashboard() {
                   required
                   value={form.city}
                   onChange={(e) => setForm({ ...form, city: e.target.value })}
-                  placeholder="e.g. Indore"
+                  placeholder="e.g. Raigarh"
                   className={`w-full bg-slate-50 border rounded-xl px-4 py-3 text-sm font-semibold text-navy-900 focus:outline-none focus:ring-2 ${
                     formErrors.city ? 'border-red-400 focus:ring-red-400 bg-red-50/30' : 'border-slate-200 focus:ring-primary-500'
                   }`}

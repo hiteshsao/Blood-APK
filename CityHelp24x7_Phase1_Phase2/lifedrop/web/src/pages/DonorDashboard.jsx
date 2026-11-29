@@ -20,6 +20,7 @@ import axiosInstance from '../api/axiosInstance';
 import { useAuth } from '../context/AuthContext';
 import { useToast } from '../context/ToastContext';
 import { Skeleton, RequestCardSkeleton } from '../components/Skeleton';
+import { LAUNCH_AREA } from '../config/launchArea';
 
 export default function DonorDashboard() {
   const { user } = useAuth();
@@ -160,7 +161,7 @@ export default function DonorDashboard() {
               </div>
               <p className="text-slate-500 text-sm mt-1 flex items-center gap-2">
                 <MapPin className="w-4 h-4 text-slate-400" />
-                <span>{user?.city || 'Indore'}</span>
+                <span>{user?.city || LAUNCH_AREA.city}</span>
                 <span>•</span>
                 <span>{user?.email}</span>
               </p>

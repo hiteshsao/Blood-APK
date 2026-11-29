@@ -22,6 +22,7 @@ import CustomButton from '../../components/CustomButton';
 import InputField from '../../components/InputField';
 import BloodGroupPicker from '../../components/BloodGroupPicker';
 import Card from '../../components/Card';
+import { LAUNCH_AREA } from '../../config/launchArea';
 
 const GENDERS = ['Male', 'Female', 'Other'];
 
@@ -42,8 +43,8 @@ export const RegisterScreen = ({ navigation }) => {
   const [gender, setGender] = useState('Male');
 
   // Location State
-  const [latitude, setLatitude] = useState(23.2599); // Bhopal default
-  const [longitude, setLongitude] = useState(77.4126);
+  const [latitude, setLatitude] = useState(LAUNCH_AREA.lat); // launch area default
+  const [longitude, setLongitude] = useState(LAUNCH_AREA.lng);
   const [locationDetecting, setLocationDetecting] = useState(false);
   const [locationDetectedText, setLocationDetectedText] = useState('');
 
@@ -146,7 +147,7 @@ export const RegisterScreen = ({ navigation }) => {
         password,
         phone: phone.trim(),
         donor: isDonor,
-        city: city.trim() || 'Bhopal',
+        city: city.trim() || LAUNCH_AREA.city,
         latitude,
         longitude,
         ...(isDonor
@@ -316,7 +317,7 @@ export const RegisterScreen = ({ navigation }) => {
             <View style={styles.locationSection}>
               <InputField
                 label="City / Locality"
-                placeholder="e.g. Bhopal, MP Nagar"
+                placeholder="e.g. Kotra Road, Raigarh"
                 value={city}
                 onChangeText={setCity}
                 leftIcon={<Ionicons name="location-outline" size={18} color={colors.muted} />}

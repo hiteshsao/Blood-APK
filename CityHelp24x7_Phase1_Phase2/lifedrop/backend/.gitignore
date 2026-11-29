@@ -38,3 +38,6 @@ logs/
 
 # === Maven wrapper (if not committed) ===
 .mvn/wrapper/maven-wrapper.jar
+
+# === Local dev database ===
+data/

@@ -209,16 +209,7 @@ export default function Login() {
     setOtpError(null);
   };
 
-  const setDemoAccount = (demoEmail) => {
-    if (activeTab === 'password') {
-      setEmail(demoEmail);
-      setPassword('Password@123');
-      setPasswordError(null);
-    } else {
-      setOtpEmail(demoEmail);
-      setOtpError(null);
-    }
-  };
+
 
   return (
     <div className="py-10 sm:py-14 bg-slate-50 min-h-[calc(100vh-160px)] flex items-center justify-center">
@@ -235,46 +226,6 @@ export default function Login() {
           <p className="text-slate-600 text-xs sm:text-sm mt-1">
             Book local services and get blood help, all in one account.
           </p>
-        </div>
-
-        {/* Quick Demo Logins Helper */}
-        <div className="bg-gradient-to-r from-red-50 to-pink-50 border border-red-200/80 rounded-2xl p-4 mb-6 shadow-sm">
-          <div className="flex items-center gap-2 text-xs font-bold text-red-800 uppercase tracking-wider mb-2">
-            <Sparkles className="w-4 h-4 text-red-600" />
-            <span>Dev Demo Accounts</span>
-          </div>
-          <div className="grid grid-cols-2 gap-2 text-xs font-semibold">
-            <button
-              type="button"
-              id="demo-donor-btn"
-              onClick={() => setDemoAccount('donor1@lifedrop.test')}
-              className="py-1.5 px-2 bg-white rounded-lg border border-red-200 text-red-700 hover:bg-red-50 text-left transition-colors"
-            >
-              🧑 Donor 1 (A+)
-            </button>
-            <button
-              type="button"
-              id="demo-recipient-btn"
-              onClick={() => setDemoAccount('recipient1@lifedrop.test')}
-              className="py-1.5 px-2 bg-white rounded-lg border border-red-200 text-red-700 hover:bg-red-50 text-left transition-colors"
-            >
-              🏥 Recipient 1 (Indore)
-            </button>
-            <button
-              type="button"
-              onClick={() => setDemoAccount('donor2@lifedrop.test')}
-              className="py-1.5 px-2 bg-white rounded-lg border border-red-200 text-slate-700 hover:bg-red-50 text-left transition-colors"
-            >
-              🧑 Donor 2 (A+)
-            </button>
-            <button
-              type="button"
-              onClick={() => setDemoAccount('recipient2@lifedrop.test')}
-              className="py-1.5 px-2 bg-white rounded-lg border border-red-200 text-slate-700 hover:bg-red-50 text-left transition-colors"
-            >
-              🏥 Recipient 2 (O+)
-            </button>
-          </div>
         </div>
 
         {/* Main Authentication Card */}
@@ -338,7 +289,7 @@ export default function Login() {
                     required
                     value={email}
                     onChange={(e) => setEmail(e.target.value)}
-                    placeholder="donor1@lifedrop.test"
+                    placeholder="you@example.com"
                     className="w-full bg-slate-50 border border-slate-200 rounded-xl px-4 py-3 pl-10 text-sm font-semibold text-navy-900 focus:outline-none focus:ring-2 focus:ring-primary-500"
                   />
                   <Mail className="w-4 h-4 text-slate-400 absolute left-3.5 top-3.5" />
@@ -346,9 +297,14 @@ export default function Login() {
               </div>
 
               <div>
-                <label className="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-2">
-                  Password
-                </label>
+                <div className="flex items-center justify-between mb-2">
+                  <label className="block text-xs font-bold text-slate-700 uppercase tracking-wider">
+                    Password
+                  </label>
+                  <Link to="/forgot-password" className="text-xs font-bold text-brand-700 hover:text-brand-800">
+                    Forgot password?
+                  </Link>
+                </div>
                 <div className="relative">
                   <input
                     type="password"
@@ -398,7 +354,7 @@ export default function Login() {
                         required
                         value={otpEmail}
                         onChange={(e) => setOtpEmail(e.target.value)}
-                        placeholder="e.g. donor1@lifedrop.test"
+                        placeholder="you@example.com"
                         className="w-full bg-slate-50 border border-slate-200 rounded-xl px-4 py-3 pl-10 text-sm font-semibold text-navy-900 focus:outline-none focus:ring-2 focus:ring-primary-500"
                       />
                       <Mail className="w-4 h-4 text-slate-400 absolute left-3.5 top-3.5" />

@@ -1,6 +1,9 @@
 package com.lifedrop.controller;
 
 import com.lifedrop.dto.ApiResponse;
+import com.lifedrop.dto.AuthResponse;
+import com.lifedrop.dto.ChangePasswordRequest;
+import com.lifedrop.service.AuthService;
 import com.lifedrop.dto.UpdateCityRequest;
 import com.lifedrop.dto.UpdateDonorProfileRequest;
 import com.lifedrop.dto.UpdateLocationRequest;
@@ -31,9 +34,11 @@ import org.springframework.web.bind.annotation.RestController;
 public class UserController {
 
     private final UserService userService;
+    private final AuthService authService;
 
-    public UserController(UserService userService) {
+    public UserController(UserService userService, AuthService authService) {
         this.userService = userService;
+        this.authService = authService;
     }
 
     @GetMapping("/me")
@@ -98,5 +103,23 @@ public class UserController {
     public ResponseEntity<ApiResponse<Void>> deleteMyAccount(@AuthenticationPrincipal UserPrincipal principal) {
         userService.deleteAccount(principal.getId());
         return ResponseEntity.ok(ApiResponse.success("Account deleted and personal data anonymized successfully", null));
+    }
+
+    @PutMapping("/me/password")
+    @Operation(summary = "Change password (returns a new token; other devices are signed out)")
+    public ResponseEntity<ApiResponse<AuthResponse>> changePassword(
+            @AuthenticationPrincipal UserPrincipal principal,
+            @Valid @RequestBody ChangePasswordRequest request
+    ) {
+        AuthResponse response = authService.changePassword(
+                principal.getId(), request.getCurrentPassword(), request.getNewPassword());
+        return ResponseEntity.ok(ApiResponse.success("Password changed", response));
+    }
+
+    @org.springframework.web.bind.annotation.PostMapping("/me/logout-all")
+    @Operation(summary = "Sign out of every device")
+    public ResponseEntity<ApiResponse<Void>> logoutAll(@AuthenticationPrincipal UserPrincipal principal) {
+        authService.logoutAllDevices(principal.getId());
+        return ResponseEntity.ok(ApiResponse.success("Signed out of all devices", null));
     }
 }

@@ -23,6 +23,7 @@ import CustomButton from '../../components/CustomButton';
 import EmptyState from '../../components/EmptyState';
 import Loader from '../../components/Loader';
 import { formatDistance, formatTimeAgo } from '../../utils/formatters';
+import { LAUNCH_AREA } from '../../config/launchArea';
 
 export const DonorRequestsScreen = ({ navigation, embedded = false }) => {
   const [requests, setRequests] = useState([]);
@@ -157,7 +158,7 @@ export const DonorRequestsScreen = ({ navigation, embedded = false }) => {
           <View style={styles.headerInfo}>
             <Text style={styles.patientName}>{item.patientName || 'Emergency Patient'}</Text>
             <Text style={styles.locationText}>
-              📍 {item.city || 'Bhopal'} {item.distanceKm != null ? `• ${formatDistance(item.distanceKm)}` : ''}
+              📍 {item.city || LAUNCH_AREA.city} {item.distanceKm != null ? `• ${formatDistance(item.distanceKm)}` : ''}
             </Text>
             <Text style={styles.timeAgoText}>
               {formatTimeAgo(item.createdAt)}

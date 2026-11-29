@@ -24,10 +24,11 @@ import Card from '../../components/Card';
 import InputField from '../../components/InputField';
 import BloodGroupPicker from '../../components/BloodGroupPicker';
 import CustomButton from '../../components/CustomButton';
+import { LAUNCH_AREA } from '../../config/launchArea';
 
-// Default center coordinates (Indore, MP)
-const DEFAULT_LAT = 22.7196;
-const DEFAULT_LNG = 75.8577;
+// Default centre: launch area (Raigarh)
+const DEFAULT_LAT = LAUNCH_AREA.lat;
+const DEFAULT_LNG = LAUNCH_AREA.lng;
 
 export const CreateRequestScreen = ({ route, navigation }) => {
   const initialUrgency = route?.params?.urgency || 'NORMAL';
@@ -37,12 +38,12 @@ export const CreateRequestScreen = ({ route, navigation }) => {
   const [bloodGroup, setBloodGroup] = useState('A+');
   const [unitsNeeded, setUnitsNeeded] = useState(initialUnits);
   const [urgency, setUrgency] = useState(initialUrgency);
-  const [city, setCity] = useState('Indore');
+  const [city, setCity] = useState(LAUNCH_AREA.city);
   const [latitude, setLatitude] = useState(DEFAULT_LAT);
   const [longitude, setLongitude] = useState(DEFAULT_LNG);
   const [requiredByPreset, setRequiredByPreset] = useState('ASAP');
   const [message, setMessage] = useState('');
-  const [locationAddress, setLocationAddress] = useState('Indore Center, MP');
+  const [locationAddress, setLocationAddress] = useState(LAUNCH_AREA.label);
 
   const [locationDetecting, setLocationDetecting] = useState(false);
   const [permissionDenied, setPermissionDenied] = useState(false);
@@ -121,7 +122,7 @@ export const CreateRequestScreen = ({ route, navigation }) => {
 
         if (reverse && reverse.length > 0) {
           const place = reverse[0];
-          const detectedCity = place.city || place.subregion || place.district || place.region || 'Indore';
+          const detectedCity = place.city || place.subregion || place.district || place.region || LAUNCH_AREA.city;
           const street = place.street || place.name || '';
           setCity(detectedCity);
           setLocationAddress(`${street ? street + ', ' : ''}${detectedCity}`);
@@ -177,7 +178,7 @@ export const CreateRequestScreen = ({ route, navigation }) => {
         bloodGroup,
         unitsNeeded,
         urgency,
-        city: city.trim() || 'Indore',
+        city: city.trim() || LAUNCH_AREA.city,
         latitude,
         longitude,
         radiusKm: urgency === 'URGENT' ? 25.0 : 10.0,
@@ -386,7 +387,7 @@ export const CreateRequestScreen = ({ route, navigation }) => {
 
             <InputField
               label="City / Locality"
-              placeholder="e.g. Indore, Vijay Nagar"
+              placeholder="e.g. Kotra Road, Raigarh"
               value={city}
               onChangeText={setCity}
             />

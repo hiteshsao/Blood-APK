@@ -61,3 +61,46 @@ cd ..\mobile; npm install; npx expo start
 - The Java backend was syntax-checked but NOT compiled or run in the build environment: run `.\mvnw.cmd test` before shipping.
 - Admin panel for provider verification is API-only (Swagger) for now; a web admin page can be added later.
 - Sample facilities are placeholders. Replace them with real data via `/api/admin/facilities`.
+
+## Security & admin hardening (Nov 2026)
+
+- **Login lockout:** 5 wrong passwords lock an email for 15 min (`app.login.*`); max 30 login attempts per IP per 10 min.
+- **Forgot password:** `POST /api/auth/password/forgot` then `POST /api/auth/password/reset` (6-digit email code).
+- **Sessions:** JWT lasts 30 days but is revocable. `token_version` is bumped on password change/reset,
+  `POST /api/users/me/logout-all`, admin block and account deletion, killing every older token.
+- **Admin console:** web `/admin` (overview, provider verification, users block/unblock, blood requests, reports),
+  API `/api/admin/**` (ADMIN only).
+- **Booking chat:** `GET|POST /api/services/bookings/{id}/messages`, customer and provider only, while ACCEPTED (read-only after COMPLETED).
+- **Donor reminder:** daily 10:00 IST push "you can donate again" 90 days after the last donation.
+- Errors never leak internals to clients; bad JSON/params return 400.
+
+### Render environment variables (production)
+
+| Variable | Needed | Notes |
+|---|---|---|
+| `JWT_SECRET` | yes | 32+ random characters |
+| `DB_URL`, `DB_USER`, `DB_PASS` | yes | PostgreSQL |
+| `OTP_PEPPER` | recommended | random string; falls back to `JWT_SECRET` |
+| `MAIL_HOST`, `MAIL_PORT`, `MAIL_USERNAME`, `MAIL_PASSWORD`, `MAIL_FROM` | for OTP / forgot password | e.g. Gmail SMTP with an app password, or Brevo |
+| `CORS_ALLOWED_ORIGINS` | for the website | comma-separated site URLs |
+| `ADMIN_BOOTSTRAP_EMAIL` | once | email of an already-registered user to make admin |
+| `LAUNCH_CITIES` | optional | active cities, comma-separated. Default `Raigarh`; e.g. `Raigarh,Raipur` to expand, `ALL` for every city |
+
+Keep-alive on the free plan: add an UptimeRobot (free) HTTP monitor on `https://<service>.onrender.com/api/health` every 5 minutes.
+
+## Launch: Raigarh only, with the Raigarh City Directory
+
+- **City:** only **Raigarh** (21.8974 N, 83.3950 E) is active. The other top Chhattisgarh cities (Raipur, Bilaspur,
+  Durg, Ambikapur, Bhilai, Korba, Rajnandgaon, Jagdalpur) are created but inactive. Open them later with `LAUNCH_CITIES`.
+- **No demo data:** the demo users, sample providers and sample hospitals were removed. The local dev profile now uses a
+  file database (`backend/data/`, git-ignored). To get a local admin, register, then restart with
+  `ADMIN_BOOTSTRAP_EMAIL=<that email>`.
+- **City Directory (Phase 3, `FEATURE_DIRECTORY`, on by default):** 349 real Raigarh listings in 48 categories
+  (110 categories in total) from the city directory Excel sheets. They are cleaned and de-duplicated into
+  `backend/src/main/resources/directory/raigarh.json` and imported on first start. Hospitals are also added to the
+  Hospitals list.
+  - API: `GET /api/directory/categories` (public), `GET /api/directory/listings?categoryId=&q=` (signed-in),
+    admin `GET|POST|PUT /api/admin/directory/listings`, `PUT .../{id}/hide|show`.
+  - App: Home "Raigarh City Directory" section and Directory screen (Call / WhatsApp). Web: `/directory`, plus a
+    Directory tab in `/admin`.
+  - The sheets date from 2015, so listings start unverified ("call to confirm"). Admins tick *verified* after confirming.

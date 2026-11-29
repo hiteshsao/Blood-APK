@@ -30,6 +30,8 @@ import NotificationBell from '../../components/NotificationBell';
 import CustomButton from '../../components/CustomButton';
 import InputField from '../../components/InputField';
 import BloodGroupPicker from '../../components/BloodGroupPicker';
+import AccountSecurityCard from '../../components/AccountSecurityCard';
+import { LAUNCH_AREA } from '../../config/launchArea';
 
 export const ProfileScreen = ({ navigation }) => {
   const { user, role, logout, refreshUser } = useAuth();
@@ -154,7 +156,7 @@ export const ProfileScreen = ({ navigation }) => {
       const payload = {
         name: editName.trim(),
         phone: editPhone.trim(),
-        city: editCity.trim() || 'Bhopal',
+        city: editCity.trim() || LAUNCH_AREA.city,
         bloodGroup: editBloodGroup,
         ...(isDonor
           ? {
@@ -361,7 +363,7 @@ export const ProfileScreen = ({ navigation }) => {
             </View>
             <View style={{ flex: 1 }}>
               <Text style={styles.infoLabel}>City / Area</Text>
-              <Text style={styles.infoValue}>{user?.city || 'Bhopal'}</Text>
+              <Text style={styles.infoValue}>{user?.city || LAUNCH_AREA.city}</Text>
             </View>
           </View>
 
@@ -403,6 +405,8 @@ export const ProfileScreen = ({ navigation }) => {
             <Text style={styles.locationFeedbackText}>📍 {locationFeedback}</Text>
           ) : null}
         </Card>
+
+        <AccountSecurityCard />
 
         {/* About MyCityZone */}
         <Card style={styles.aboutCard}>
@@ -494,7 +498,7 @@ export const ProfileScreen = ({ navigation }) => {
 
               <InputField
                 label="City / Locality"
-                placeholder="e.g. Bhopal, MP Nagar"
+                placeholder="e.g. Kotra Road, Raigarh"
                 value={editCity}
                 onChangeText={setEditCity}
               />

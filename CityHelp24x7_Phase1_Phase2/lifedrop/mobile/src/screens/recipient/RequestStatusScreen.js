@@ -9,6 +9,7 @@ import {
   Alert,
   Linking,
   Platform,
+  Share,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Ionicons, Feather, MaterialCommunityIcons } from '@expo/vector-icons';
@@ -23,6 +24,7 @@ import StatusBadge from '../../components/StatusBadge';
 import CustomButton from '../../components/CustomButton';
 import Loader from '../../components/Loader';
 import { formatDate, formatTimeAgo } from '../../utils/formatters';
+import { LAUNCH_AREA } from '../../config/launchArea';
 
 export const RequestStatusScreen = ({ route, navigation }) => {
   const { requestId } = route.params || {};
@@ -176,7 +178,7 @@ export const RequestStatusScreen = ({ route, navigation }) => {
     <SafeAreaView style={styles.safeArea}>
       <ScreenHeader
         title="Live Request Status"
-        subtitle={`Request #${requestId} • ${request.city || 'Indore'}`}
+        subtitle={`Request #${requestId} • ${request.city || LAUNCH_AREA.city}`}
         showBack
         onBack={() => navigation.goBack()}
       />
@@ -203,7 +205,7 @@ export const RequestStatusScreen = ({ route, navigation }) => {
             <View style={{ flex: 1, marginLeft: spacing.md }}>
               <Text style={styles.patientName}>{request.patientName}</Text>
               <Text style={styles.unitsSubtitle}>
-                {request.unitsNeeded || 1} Unit(s) Needed • 📍 {request.city || 'Indore'}
+                {request.unitsNeeded || 1} Unit(s) Needed • 📍 {request.city || LAUNCH_AREA.city}
               </Text>
               <Text style={styles.postedTime}>
                 Created {formatTimeAgo(request.createdAt)}
@@ -270,7 +272,7 @@ export const RequestStatusScreen = ({ route, navigation }) => {
 
               <View style={styles.donorField}>
                 <Text style={styles.donorFieldLabel}>CITY</Text>
-                <Text style={styles.donorFieldValue}>{acceptedDonor.city || 'Indore'}</Text>
+                <Text style={styles.donorFieldValue}>{acceptedDonor.city || LAUNCH_AREA.city}</Text>
               </View>
             </View>
 
@@ -463,6 +465,27 @@ export const RequestStatusScreen = ({ route, navigation }) => {
             </View>
           </View>
         </Card>
+
+        {/* Share the request (WhatsApp, SMS...) so friends and groups can help find donors */}
+        {(isPending || isAccepted) && (
+          <CustomButton tone="blood"
+            title="Share on WhatsApp / Groups"
+            icon={<Ionicons name="share-social" size={18} color="#FFFFFF" />}
+            onPress={() => {
+              const g = String(request.bloodGroup || '').replace('_POSITIVE', '+').replace('_NEGATIVE', '-');
+              const msg =
+                `URGENT: ${g} blood needed
+` +
+                `${request.unitsNeeded || 1} unit(s) in ${request.city || 'my city'}` +
+                (request.patientName ? ` for ${request.patientName}` : '') +
+                `.
+
+If you can donate, please help. Find and contact verified donors on the MyCityZone app.`;
+              Share.share({ message: msg }).catch(() => {});
+            }}
+            style={{ marginBottom: spacing.md }}
+          />
+        )}
 
         {/* Cancel Button while PENDING */}
         {isPending && (

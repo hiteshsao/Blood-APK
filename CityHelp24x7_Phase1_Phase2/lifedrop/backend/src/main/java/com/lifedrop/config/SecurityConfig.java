@@ -57,6 +57,7 @@ public class SecurityConfig {
                     "/api/stats",
                     "/api/auth/**",
                     "/api/app/config",
+                    "/api/directory/categories",
                     "/api/cities",
                     "/api/cities/**",
                     "/swagger-ui.html",

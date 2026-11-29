@@ -71,7 +71,7 @@ class AppConfigControllerIntegrationTest {
     void config_laterPhasesFalseByDefault() throws Exception {
         mockMvc.perform(get("/api/app/config"))
                 .andExpect(status().isOk())
-                .andExpect(jsonPath("$.data.features.directory").value(false))
+                .andExpect(jsonPath("$.data.features.directory").value(true))
                 .andExpect(jsonPath("$.data.features.news").value(false))
                 .andExpect(jsonPath("$.data.features.jobs").value(false))
                 .andExpect(jsonPath("$.data.features.buysell").value(false));

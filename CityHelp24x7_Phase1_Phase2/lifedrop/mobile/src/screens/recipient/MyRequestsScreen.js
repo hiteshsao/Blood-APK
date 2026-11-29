@@ -24,6 +24,7 @@ import CustomButton from '../../components/CustomButton';
 import EmptyState from '../../components/EmptyState';
 import Loader from '../../components/Loader';
 import { formatTimeAgo, formatDate } from '../../utils/formatters';
+import { LAUNCH_AREA } from '../../config/launchArea';
 
 const FILTERS = ['All', 'Active', 'Completed'];
 
@@ -113,7 +114,7 @@ export const MyRequestsScreen = ({ navigation, embedded = false }) => {
           <View style={styles.headerInfo}>
             <Text style={styles.patientName}>{item.patientName || 'Emergency Patient'}</Text>
             <Text style={styles.subText}>
-              {item.unitsNeeded || 1} Unit(s) • 📍 {item.city || 'Indore'}
+              {item.unitsNeeded || 1} Unit(s) • 📍 {item.city || LAUNCH_AREA.city}
             </Text>
             <Text style={styles.timeAgoText}>
               {formatTimeAgo(item.createdAt)}

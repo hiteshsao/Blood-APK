@@ -24,6 +24,7 @@ import Loader from '../../components/Loader';
 import NotificationBell from '../../components/NotificationBell';
 import SosBottomSheet from '../../components/SosBottomSheet';
 import { formatTimeAgo } from '../../utils/formatters';
+import { LAUNCH_AREA } from '../../config/launchArea';
 
 export const RecipientHomeScreen = ({ navigation }) => {
   const { user, refreshUser } = useAuth();
@@ -86,7 +87,7 @@ export const RecipientHomeScreen = ({ navigation }) => {
           <View style={{ flex: 1 }}>
             <Text style={styles.greetingText}>Welcome,</Text>
             <Text style={styles.userNameText}>{user?.name || 'friend'} 👋</Text>
-            <Text style={styles.userCityText}>📍 {user?.city || 'Indore, MP'}</Text>
+            <Text style={styles.userCityText}>📍 {user?.city || LAUNCH_AREA.label}</Text>
           </View>
 
           <View style={{ flexDirection: 'row', alignItems: 'center' }}>
@@ -230,7 +231,7 @@ export const RecipientHomeScreen = ({ navigation }) => {
                   Patient: {latestRequest.patientName}
                 </Text>
                 <Text style={styles.latestUnits}>
-                  {latestRequest.unitsNeeded || 1} Unit(s) • 📍 {latestRequest.city || 'Indore'}
+                  {latestRequest.unitsNeeded || 1} Unit(s) • 📍 {latestRequest.city || LAUNCH_AREA.city}
                 </Text>
                 <Text style={styles.latestTimeAgo}>
                   Created {formatTimeAgo(latestRequest.createdAt)}

@@ -10,6 +10,7 @@ import Footer from './components/Footer';
 
 import Home from './pages/Home';
 import Services from './pages/Services';
+import Directory from './pages/Directory';
 import IntroSplash from './components/IntroSplash';
 import FindDonors from './pages/FindDonors';
 import BloodRequests from './pages/BloodRequests';
@@ -22,6 +23,8 @@ import RecipientDashboard from './pages/RecipientDashboard';
 import PrivacyPolicy from './pages/PrivacyPolicy';
 import Terms from './pages/Terms';
 import NotFound from './pages/NotFound';
+import ForgotPassword from './pages/ForgotPassword';
+import Admin from './pages/Admin';
 
 export default function App() {
   return (
@@ -38,9 +41,19 @@ export default function App() {
                 {/* Public Routes */}
                 <Route path="/" element={<Home />} />
                 <Route path="/services" element={<Services />} />
+                <Route path="/directory" element={<Directory />} />
                 <Route path="/requests" element={<BloodRequests />} />
                 <Route path="/register" element={<Register />} />
                 <Route path="/login" element={<Login />} />
+                <Route path="/forgot-password" element={<ForgotPassword />} />
+                <Route
+                  path="/admin"
+                  element={
+                    <ProtectedRoute require="admin">
+                      <Admin />
+                    </ProtectedRoute>
+                  }
+                />
                 <Route path="/emergency-sos" element={<EmergencySos />} />
                 <Route path="/privacy" element={<PrivacyPolicy />} />
                 <Route path="/terms" element={<Terms />} />

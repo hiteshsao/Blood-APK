@@ -178,7 +178,7 @@ export const HomeServicesSection = ({ navigation }) => {
             >
               <View style={styles.proTop}>
                 <View style={styles.avatar}>
-                  <Text style={styles.avatarText}>{(p.displayName || '?').replace(/^Sample\s+/i, '').charAt(0).toUpperCase()}</Text>
+                  <Text style={styles.avatarText}>{(p.displayName || '?').charAt(0).toUpperCase()}</Text>
                 </View>
                 <View style={styles.verified}>
                   <Ionicons name="checkmark-circle" size={12} color={colors.success} />

@@ -1,7 +1,7 @@
 import React from 'react';
 import { Navigate, useLocation } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
-import { isDonorUser, canRequestBlood, homePathFor } from '../utils/userRoles';
+import { isDonorUser, canRequestBlood, homePathFor, isAdminUser } from '../utils/userRoles';
 
 /**
  * ProtectedRoute: checks authentication and an optional capability.
@@ -31,6 +31,9 @@ export default function ProtectedRoute({ children, require }) {
   // Capability check (unified USER accounts: donors have donorEnabled=true)
   if (require === 'donor' && !isDonorUser(user)) {
     return <Navigate to={canRequestBlood(user) ? '/recipient/dashboard' : '/'} replace />;
+  }
+  if (require === 'admin' && !isAdminUser(user)) {
+    return <Navigate to={homePathFor(user)} replace />;
   }
   if (require === 'requester' && !canRequestBlood(user)) {
     return <Navigate to={homePathFor(user)} replace />;

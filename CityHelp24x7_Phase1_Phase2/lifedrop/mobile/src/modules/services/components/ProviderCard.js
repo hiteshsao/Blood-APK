@@ -9,7 +9,7 @@ import { Stars, formatPrice, svc } from './ui';
 export const ProviderCard = ({ provider, onPress }) => (
   <TouchableOpacity activeOpacity={0.88} style={styles.card} onPress={onPress}>
     <View style={styles.avatar}>
-      <Text style={styles.avatarText}>{(provider.displayName || '?').replace(/^Sample\s+/i, '').charAt(0).toUpperCase()}</Text>
+      <Text style={styles.avatarText}>{(provider.displayName || '?').charAt(0).toUpperCase()}</Text>
     </View>
     <View style={{ flex: 1 }}>
       <View style={styles.nameRow}>

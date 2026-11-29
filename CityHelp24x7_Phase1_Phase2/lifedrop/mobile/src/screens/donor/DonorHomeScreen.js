@@ -23,6 +23,7 @@ import CustomButton from '../../components/CustomButton';
 import Loader from '../../components/Loader';
 import NotificationBell from '../../components/NotificationBell';
 import { formatTimeAgo, formatDistance } from '../../utils/formatters';
+import { LAUNCH_AREA } from '../../config/launchArea';
 
 export const DonorHomeScreen = ({ navigation }) => {
   const { user, refreshUser } = useAuth();
@@ -119,7 +120,7 @@ export const DonorHomeScreen = ({ navigation }) => {
           <View style={{ flex: 1 }}>
             <Text style={styles.greetingText}>Welcome back,</Text>
             <Text style={styles.userNameText}>{user?.name || 'Life Saver'} 👋</Text>
-            <Text style={styles.citySubtitle}>📍 {user?.city || 'Bhopal, MP'}</Text>
+            <Text style={styles.citySubtitle}>📍 {user?.city || LAUNCH_AREA.label}</Text>
           </View>
           <View style={{ flexDirection: 'row', alignItems: 'center' }}>
             <NotificationBell style={{ marginRight: 10 }} />
@@ -292,7 +293,7 @@ export const DonorHomeScreen = ({ navigation }) => {
                       {req.patientName || 'Emergency Patient'}
                     </Text>
                     <Text style={styles.reqDistance}>
-                      📍 {req.city || 'Bhopal'} {req.distanceKm != null ? `• ${formatDistance(req.distanceKm)}` : ''}
+                      📍 {req.city || LAUNCH_AREA.city} {req.distanceKm != null ? `• ${formatDistance(req.distanceKm)}` : ''}
                     </Text>
                     <Text style={styles.reqTimeAgo}>
                       {formatTimeAgo(req.createdAt)}

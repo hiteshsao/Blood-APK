@@ -22,6 +22,7 @@ import CustomButton from '../../components/CustomButton';
 import EmptyState from '../../components/EmptyState';
 import Loader from '../../components/Loader';
 import { formatDate } from '../../utils/formatters';
+import { LAUNCH_AREA } from '../../config/launchArea';
 
 export const DonorHistoryScreen = ({ embedded = false }) => {
   const [history, setHistory] = useState([]);
@@ -67,7 +68,7 @@ export const DonorHistoryScreen = ({ embedded = false }) => {
           <View style={styles.headerInfo}>
             <Text style={styles.patientName}>{item.patientName || 'Emergency Patient'}</Text>
             <Text style={styles.cityText}>
-              📍 {item.city || 'Bhopal'} • {item.unitsNeeded || 1} Unit(s)
+              📍 {item.city || LAUNCH_AREA.city} • {item.unitsNeeded || 1} Unit(s)
             </Text>
             <Text style={styles.dateText}>Donated on: {donationDate}</Text>
           </View>

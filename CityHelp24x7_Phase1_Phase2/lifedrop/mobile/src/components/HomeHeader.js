@@ -7,7 +7,7 @@ import { fontFamilies } from '../theme/typography';
 import { spacing } from '../theme/spacing';
 
 /**
- * Home top bar: optional menu icon, city selector ("Raipur, Chhattisgarh v") and the notification bell.
+ * Home top bar: optional menu icon, city selector ("Raigarh, Chhattisgarh v") and the notification bell.
  */
 export const HomeHeader = ({ cityLabel, onCityPress, onMenuPress, style }) => {
   return (

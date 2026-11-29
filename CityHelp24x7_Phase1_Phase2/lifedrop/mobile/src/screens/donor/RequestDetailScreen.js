@@ -23,6 +23,7 @@ import ScreenHeader from '../../components/ScreenHeader';
 import CustomButton from '../../components/CustomButton';
 import Loader from '../../components/Loader';
 import { formatDistance, formatTimeAgo, formatDate } from '../../utils/formatters';
+import { LAUNCH_AREA } from '../../config/launchArea';
 
 export const RequestDetailScreen = ({ route, navigation }) => {
   const { requestId } = route.params || {};
@@ -191,9 +192,9 @@ export const RequestDetailScreen = ({ route, navigation }) => {
   const recipientName =
     acceptedData?.recipientFirstName || request.recipientFirstName || 'Recipient';
 
-  // Default coordinate for map preview (Bhopal center fallback)
-  const mapLat = request.latitude || 23.2599;
-  const mapLng = request.longitude || 77.4126;
+  // Default coordinate for map preview (launch area fallback)
+  const mapLat = request.latitude || LAUNCH_AREA.lat;
+  const mapLng = request.longitude || LAUNCH_AREA.lng;
 
   return (
     <SafeAreaView style={styles.safeArea}>
@@ -277,7 +278,7 @@ export const RequestDetailScreen = ({ route, navigation }) => {
             <View style={{ flex: 1 }}>
               <Text style={styles.detailLabel}>Location & Distance</Text>
               <Text style={styles.detailValue}>
-                {request.city || 'Bhopal'}
+                {request.city || LAUNCH_AREA.city}
                 {request.distanceKm != null ? ` (${formatDistance(request.distanceKm)})` : ''}
               </Text>
             </View>

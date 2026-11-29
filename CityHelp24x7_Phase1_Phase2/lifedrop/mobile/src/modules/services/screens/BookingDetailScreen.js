@@ -90,6 +90,19 @@ export const BookingDetailScreen = ({ navigation, route }) => {
                 {b.otherPartyPhone ? (
                   <CustomButton title="Call" icon={<Ionicons name="call" size={18} color="#FFF" />} onPress={() => Linking.openURL(`tel:${b.otherPartyPhone}`)} style={{ marginTop: spacing.md }} />
                 ) : null}
+                {b.status === 'ACCEPTED' || b.status === 'COMPLETED' ? (
+                  <CustomButton
+                    title={b.status === 'ACCEPTED' ? 'Chat' : 'View chat'}
+                    variant="secondary"
+                    icon={<Ionicons name="chatbubbles" size={18} color={colors.primaryRed} />}
+                    onPress={() => navigation.navigate('BookingChat', {
+                      id,
+                      title: asCustomer ? b.providerName : b.customerName || 'Customer',
+                      readOnly: b.status !== 'ACCEPTED',
+                    })}
+                    style={{ marginTop: spacing.sm }}
+                  />
+                ) : null}
               </>
             ) : (
               <View style={styles.lock}>

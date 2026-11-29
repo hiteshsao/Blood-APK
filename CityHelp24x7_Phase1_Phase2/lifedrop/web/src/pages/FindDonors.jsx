@@ -8,6 +8,7 @@ import { useAuth } from '../context/AuthContext';
 import { useToast } from '../context/ToastContext';
 import { BLOOD_GROUPS } from '../utils/bloodCompatibility';
 import { DonorCardSkeleton } from '../components/Skeleton';
+import { LAUNCH_AREA } from '../config/launchArea';
 
 // Fix Leaflet default marker icons in Vite
 delete L.Icon.Default.prototype._getIconUrl;
@@ -50,8 +51,8 @@ export default function FindDonors() {
   const { toast } = useToast();
 
   const [bloodGroup, setBloodGroup] = useState('A+');
-  const [latitude, setLatitude] = useState(user?.latitude ? String(user.latitude) : '22.7196');
-  const [longitude, setLongitude] = useState(user?.longitude ? String(user.longitude) : '75.8577');
+  const [latitude, setLatitude] = useState(user?.latitude ? String(user.latitude) : String(LAUNCH_AREA.lat));
+  const [longitude, setLongitude] = useState(user?.longitude ? String(user.longitude) : String(LAUNCH_AREA.lng));
   const [radiusKm, setRadiusKm] = useState('15');
 
   const [donors, setDonors] = useState([]);
@@ -119,7 +120,7 @@ export default function FindDonors() {
     }
   };
 
-  const currentCenter = [parseFloat(latitude) || 22.7196, parseFloat(longitude) || 75.8577];
+  const currentCenter = [parseFloat(latitude) || LAUNCH_AREA.lat, parseFloat(longitude) || LAUNCH_AREA.lng];
 
   return (
     <div className="py-10 bg-slate-50 min-h-[calc(100vh-160px)]">

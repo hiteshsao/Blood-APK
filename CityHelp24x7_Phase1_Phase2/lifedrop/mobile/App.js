@@ -14,6 +14,7 @@ import { AuthProvider } from './src/context/AuthContext';
 import { AppConfigProvider } from './src/context/AppConfigContext';
 import { CityProvider } from './src/context/CityContext';
 import './src/modules/services';
+import './src/modules/directory';
 import AppNavigator from './src/navigation/AppNavigator';
 import { colors } from './src/theme/colors';
 

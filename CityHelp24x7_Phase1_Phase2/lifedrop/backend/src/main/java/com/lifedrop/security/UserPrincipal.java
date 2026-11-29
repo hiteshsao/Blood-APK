@@ -24,9 +24,11 @@ public class UserPrincipal implements UserDetails {
     private final boolean active;
     private final Collection<? extends GrantedAuthority> authorities;
     private final User user;
+    private final int tokenVersion;
 
     public UserPrincipal(User user) {
         this.user = user;
+        this.tokenVersion = user.currentTokenVersion();
         this.id = user.getId();
         this.email = user.getEmail();
         this.password = user.getPassword();
@@ -69,5 +71,9 @@ public class UserPrincipal implements UserDetails {
     @Override
     public boolean isEnabled() {
         return active;
+    }
+
+    public int getTokenVersion() {
+        return tokenVersion;
     }
 }

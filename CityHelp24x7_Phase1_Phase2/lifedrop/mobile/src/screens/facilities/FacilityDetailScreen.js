@@ -59,7 +59,7 @@ export const FacilityDetailScreen = ({ navigation, route }) => {
             <Row icon="call-outline" text={f.phone} />
             <Row icon="alert-circle-outline" text={f.emergencyPhone ? `Emergency: ${f.emergencyPhone}` : null} />
             <Row icon="information-circle-outline" text={f.notes} />
-            {f.sample ? <Text style={styles.sample}>Sample data. Call to confirm before visiting.</Text> : null}
+            {!f.verified ? <Text style={styles.sample}>Details from the city directory. Call to confirm before visiting.</Text> : null}
           </Card>
           {f.phone ? <CustomButton title="Call" icon={<Ionicons name="call" size={18} color="#FFF" />} onPress={() => call(f.phone)} style={styles.btn} /> : null}
           {f.emergencyPhone ? <CustomButton title="Call Emergency" variant="secondary" icon={<Ionicons name="alert-circle" size={18} color={colors.primaryRed} />} onPress={() => call(f.emergencyPhone)} style={styles.btn} /> : null}

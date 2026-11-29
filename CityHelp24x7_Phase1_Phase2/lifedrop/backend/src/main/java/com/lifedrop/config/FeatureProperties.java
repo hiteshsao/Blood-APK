@@ -22,7 +22,7 @@ public class FeatureProperties {
     private boolean services = true;
 
     /** Phase 3 – City directory of businesses and government offices. */
-    private boolean directory = false;
+    private boolean directory = true;
 
     /** Phase 4 – Hyperlocal news feed and civic alerts. */
     private boolean news = false;

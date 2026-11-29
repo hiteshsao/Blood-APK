@@ -172,7 +172,7 @@ export default function Services() {
             <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-5">
               {providers.map((p, i) => {
                 const Icon = iconFor(p.categoryName);
-                const initial = (p.displayName || '?').replace(/^Sample\s+/i, '').charAt(0).toUpperCase();
+                const initial = (p.displayName || '?').charAt(0).toUpperCase();
                 return (
                   <Reveal
                     key={p.id}

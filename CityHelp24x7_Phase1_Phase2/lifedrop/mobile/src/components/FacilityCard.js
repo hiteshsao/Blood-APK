@@ -19,7 +19,6 @@ export const FacilityCard = ({ facility, onPress }) => {
         <View style={styles.meta}>
           {facility.open24x7 ? <Text style={styles.badge}>24x7</Text> : null}
           {facility.distanceKm != null ? <Text style={styles.dist}>{Number(facility.distanceKm).toFixed(1)} km</Text> : null}
-          {facility.sample ? <Text style={styles.sample}>Sample</Text> : null}
         </View>
       </View>
       {facility.phone ? (

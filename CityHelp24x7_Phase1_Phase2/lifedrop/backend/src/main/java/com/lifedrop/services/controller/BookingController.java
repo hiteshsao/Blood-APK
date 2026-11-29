@@ -7,6 +7,7 @@ import com.lifedrop.services.dto.BookingRequest;
 import com.lifedrop.services.dto.BookingResponse;
 import com.lifedrop.services.dto.ReviewRequest;
 import com.lifedrop.services.dto.ReviewResponse;
+import com.lifedrop.services.service.BookingChatService;
 import com.lifedrop.services.service.BookingService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.security.SecurityRequirement;
@@ -21,6 +22,7 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
 import java.util.List;
@@ -32,9 +34,14 @@ import java.util.List;
 public class BookingController {
 
     private final BookingService bookingService;
+    private final BookingChatService chatService;
 
-    public BookingController(BookingService bookingService) {
+    public record ChatSendRequest(String text) {
+    }
+
+    public BookingController(BookingService bookingService, BookingChatService chatService) {
         this.bookingService = bookingService;
+        this.chatService = chatService;
     }
 
     @PostMapping
@@ -103,5 +110,24 @@ public class BookingController {
                                                               @Valid @RequestBody ReviewRequest request) {
         return ResponseEntity.status(HttpStatus.CREATED)
                 .body(ApiResponse.success("Thanks for your review", bookingService.review(principal.getId(), id, request)));
+    }
+
+    @GetMapping("/{id}/messages")
+    @Operation(summary = "Chat messages of a booking (poll with ?after=<last id>)")
+    public ResponseEntity<ApiResponse<List<BookingChatService.MessageDto>>> messages(
+            @AuthenticationPrincipal UserPrincipal principal,
+            @PathVariable Long id,
+            @RequestParam(required = false) Long after) {
+        return ResponseEntity.ok(ApiResponse.success("Messages", chatService.list(principal.getId(), id, after)));
+    }
+
+    @PostMapping("/{id}/messages")
+    @Operation(summary = "Send a chat message (booking must be ACCEPTED)")
+    public ResponseEntity<ApiResponse<BookingChatService.MessageDto>> sendMessage(
+            @AuthenticationPrincipal UserPrincipal principal,
+            @PathVariable Long id,
+            @RequestBody ChatSendRequest request) {
+        return ResponseEntity.status(HttpStatus.CREATED)
+                .body(ApiResponse.success("Sent", chatService.send(principal.getId(), id, request == null ? null : request.text())));
     }
 }

@@ -24,15 +24,16 @@ import Card from '../../components/Card';
 import Loader from '../../components/Loader';
 import EmptyState from '../../components/EmptyState';
 import { formatDate } from '../../utils/formatters';
+import { LAUNCH_AREA } from '../../config/launchArea';
 
 const { width } = Dimensions.get('window');
 
 const RADIUS_OPTIONS = [5, 10, 25];
 const BLOOD_GROUPS = ['A+', 'A-', 'B+', 'B-', 'AB+', 'AB-', 'O+', 'O-'];
 
-// Fallback user location (Indore, MP)
-const DEFAULT_LAT = 22.7196;
-const DEFAULT_LNG = 75.8577;
+// Fallback location: launch area (Raigarh)
+const DEFAULT_LAT = LAUNCH_AREA.lat;
+const DEFAULT_LNG = LAUNCH_AREA.lng;
 
 export const NearbyDonorsScreen = ({ navigation }) => {
   const mapRef = useRef(null);
@@ -161,7 +162,7 @@ export const NearbyDonorsScreen = ({ navigation }) => {
           <View style={{ flex: 1, marginLeft: spacing.sm }}>
             <Text style={styles.donorName}>{item.firstName || 'Volunteer Donor'}</Text>
             <Text style={styles.donorLocation}>
-              📍 {item.city || 'Indore'}
+              📍 {item.city || LAUNCH_AREA.city}
             </Text>
           </View>
 

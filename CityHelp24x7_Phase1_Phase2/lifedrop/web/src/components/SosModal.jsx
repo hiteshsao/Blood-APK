@@ -17,6 +17,7 @@ import {
 } from 'lucide-react';
 import axiosInstance from '../api/axiosInstance';
 import { useToast } from '../context/ToastContext';
+import { LAUNCH_AREA } from '../config/launchArea';
 
 const BLOOD_GROUPS = ['A+', 'A-', 'B+', 'B-', 'AB+', 'AB-', 'O+', 'O-'];
 
@@ -33,9 +34,9 @@ export default function SosModal({
   // Form State
   const [patientName, setPatientName] = useState(user?.name || '');
   const [bloodGroup, setBloodGroup] = useState(user?.bloodGroup || 'O+');
-  const [city, setCity] = useState(user?.city || 'Indore');
-  const [latitude, setLatitude] = useState(22.7196);
-  const [longitude, setLongitude] = useState(75.8577);
+  const [city, setCity] = useState(user?.city || LAUNCH_AREA.city);
+  const [latitude, setLatitude] = useState(LAUNCH_AREA.lat);
+  const [longitude, setLongitude] = useState(LAUNCH_AREA.lng);
   const [message, setMessage] = useState('');
   const [locationStatus, setLocationStatus] = useState('detecting'); // 'detecting' | 'detected' | 'fallback'
 
@@ -124,9 +125,9 @@ export default function SosModal({
       const payload = {
         patientName: patientName.trim(),
         bloodGroup,
-        city: city.trim() || 'Indore',
-        latitude: latitude || 22.7196,
-        longitude: longitude || 75.8577,
+        city: city.trim() || LAUNCH_AREA.city,
+        latitude: latitude || LAUNCH_AREA.lat,
+        longitude: longitude || LAUNCH_AREA.lng,
         message: message.trim() || 'Emergency SOS broadcast: Immediate voluntary blood donors needed.',
       };
 
@@ -313,7 +314,7 @@ export default function SosModal({
                           {acceptedDonor.name}
                         </h4>
                         <p className="text-xs text-emerald-700 font-semibold mt-0.5">
-                          📍 {acceptedDonor.city || currentRequest.city || 'Indore'} • Compatible Group: {acceptedDonor.bloodGroup}
+                          📍 {acceptedDonor.city || currentRequest.city || LAUNCH_AREA.city} • Compatible Group: {acceptedDonor.bloodGroup}
                         </p>
                       </div>
                     </div>
@@ -444,7 +445,7 @@ export default function SosModal({
                     required
                     value={city}
                     onChange={(e) => setCity(e.target.value)}
-                    placeholder="e.g. Indore, MP"
+                    placeholder="e.g. Kotra Road, Raigarh"
                     className="w-full bg-slate-50 border border-slate-200 rounded-xl px-4 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-red-500 font-semibold text-slate-900"
                   />
                 </div>

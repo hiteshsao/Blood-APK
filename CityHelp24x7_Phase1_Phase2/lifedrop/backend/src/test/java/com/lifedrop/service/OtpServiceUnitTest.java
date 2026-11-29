@@ -111,7 +111,7 @@ class OtpServiceUnitTest {
         // Prepare for verify
         when(emailOtpRepository.findFirstByEmailAndConsumedFalseOrderByCreatedAtDesc(TEST_EMAIL))
                 .thenReturn(Optional.of(savedEntity));
-        when(jwtUtil.generateToken(TEST_EMAIL, Role.DONOR, 101L)).thenReturn("mocked.jwt.token");
+        when(jwtUtil.generateToken(any(com.lifedrop.entity.User.class))).thenReturn("mocked.jwt.token");
 
         AuthResponse authResponse = otpService.verifyOtp(TEST_EMAIL, sentPlainCode, CLIENT_IP);
 

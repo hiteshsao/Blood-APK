@@ -4,6 +4,7 @@ import { Heart, Droplet, UserPlus, MapPin, AlertCircle, CheckCircle, Navigation 
 import { useAuth } from '../context/AuthContext';
 import { useToast } from '../context/ToastContext';
 import { BLOOD_GROUPS } from '../utils/bloodCompatibility';
+import { LAUNCH_AREA } from '../config/launchArea';
 
 export default function Register() {
   const navigate = useNavigate();
@@ -19,9 +20,9 @@ export default function Register() {
     bloodGroup: 'A+',
     age: '25',
     gender: 'MALE',
-    city: 'Indore',
-    latitude: 22.7196,
-    longitude: 75.8577,
+    city: LAUNCH_AREA.city,
+    latitude: LAUNCH_AREA.lat,
+    longitude: LAUNCH_AREA.lng,
   });
 
   const [locating, setLocating] = useState(false);
@@ -388,7 +389,7 @@ export default function Register() {
                   required
                   value={formData.city}
                   onChange={(e) => setFormData({ ...formData, city: e.target.value })}
-                  placeholder="e.g. Indore"
+                  placeholder="e.g. Raigarh"
                   className={`w-full bg-slate-50 border rounded-xl px-4 py-3 text-sm font-semibold text-navy-900 focus:outline-none focus:ring-2 ${
                     fieldErrors.city ? 'border-red-400 focus:ring-red-400 bg-red-50/30' : 'border-slate-200 focus:ring-primary-500'
                   }`}

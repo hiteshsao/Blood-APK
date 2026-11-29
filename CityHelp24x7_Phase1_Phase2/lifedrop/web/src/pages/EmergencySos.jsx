@@ -15,6 +15,7 @@ import axiosInstance from '../api/axiosInstance';
 import { useAuth } from '../context/AuthContext';
 import { canRequestBlood } from '../utils/userRoles';
 import { useToast } from '../context/ToastContext';
+import { LAUNCH_AREA } from '../config/launchArea';
 
 const BLOOD_GROUPS = ['A+', 'A-', 'B+', 'B-', 'AB+', 'AB-', 'O+', 'O-'];
 
@@ -33,9 +34,9 @@ export default function EmergencySos() {
   const [form, setForm] = useState({
     patientName: user?.name || '',
     bloodGroup: user?.bloodGroup || 'O+',
-    city: user?.city || 'Indore',
-    latitude: 22.7196,
-    longitude: 75.8577,
+    city: user?.city || LAUNCH_AREA.city,
+    latitude: LAUNCH_AREA.lat,
+    longitude: LAUNCH_AREA.lng,
     message: '',
   });
 
@@ -128,9 +129,9 @@ export default function EmergencySos() {
       const payload = {
         patientName: form.patientName.trim(),
         bloodGroup: form.bloodGroup,
-        city: form.city.trim() || 'Indore',
-        latitude: form.latitude || 22.7196,
-        longitude: form.longitude || 75.8577,
+        city: form.city.trim() || LAUNCH_AREA.city,
+        latitude: form.latitude || LAUNCH_AREA.lat,
+        longitude: form.longitude || LAUNCH_AREA.lng,
         message: form.message.trim() || 'Emergency SOS broadcast: Voluntary donors required immediately.',
       };
 
@@ -281,7 +282,7 @@ export default function EmergencySos() {
                         {acceptedDonor.name}
                       </h4>
                       <p className="text-xs text-emerald-700 font-semibold mt-0.5">
-                        📍 {acceptedDonor.city || activeRequest.city || 'Indore'} • Compatible Group: {acceptedDonor.bloodGroup}
+                        📍 {acceptedDonor.city || activeRequest.city || LAUNCH_AREA.city} • Compatible Group: {acceptedDonor.bloodGroup}
                       </p>
                     </div>
                   </div>
@@ -376,7 +377,7 @@ export default function EmergencySos() {
                     required
                     value={form.city}
                     onChange={(e) => setForm({ ...form, city: e.target.value })}
-                    placeholder="e.g. AIIMS Bhopal, MP Nagar"
+                    placeholder="e.g. Medical College Hospital, Raigarh"
                     className="w-full bg-slate-50 border border-slate-200 rounded-xl px-4 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-red-500 font-semibold"
                   />
                 </div>

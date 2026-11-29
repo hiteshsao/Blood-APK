@@ -21,6 +21,8 @@ import { isDonorUser, isAdminUser } from '../utils/userRoles';
 import { useToast } from '../context/ToastContext';
 import { BLOOD_GROUPS } from '../utils/bloodCompatibility';
 import { Skeleton } from '../components/Skeleton';
+import AccountSecurityCard from '../components/AccountSecurityCard';
+import { LAUNCH_AREA } from '../config/launchArea';
 
 export default function Profile() {
   const { user, refreshUser, logout } = useAuth();
@@ -60,7 +62,7 @@ export default function Profile() {
         setEditForm({
           name: data.name || '',
           phone: data.phone || '',
-          city: data.city || 'Indore',
+          city: data.city || LAUNCH_AREA.city,
           age: data.age || 25,
           gender: data.gender || 'MALE',
           bloodGroup: data.bloodGroup?.replace('_POSITIVE', '+').replace('_NEGATIVE', '-') || 'A+',
@@ -201,7 +203,7 @@ export default function Profile() {
               </p>
               <p className="text-xs text-slate-400 flex items-center gap-1 mt-1">
                 <MapPin className="w-3.5 h-3.5" />
-                <span>{profile?.city || 'Indore'}</span>
+                <span>{profile?.city || LAUNCH_AREA.city}</span>
                 <span>({profile?.latitude?.toFixed(3)}, {profile?.longitude?.toFixed(3)})</span>
               </p>
             </div>
@@ -405,6 +407,8 @@ export default function Profile() {
             )}
           </div>
         )}
+
+        <AccountSecurityCard />
 
         {/* Danger Zone: Account Deletion (Play Store / Privacy Compliance) */}
         <div className="bg-white rounded-3xl p-6 sm:p-8 shadow-sm border border-red-100 flex flex-col sm:flex-row sm:items-center justify-between gap-4">

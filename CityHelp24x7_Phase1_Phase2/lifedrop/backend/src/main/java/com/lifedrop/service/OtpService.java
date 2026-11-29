@@ -164,6 +164,20 @@ public class OtpService {
      */
     @Transactional
     public AuthResponse verifyOtp(String email, String plainOtp, String clientIp) {
+        User user = consumeOtp(email, plainOtp, clientIp);
+        String token = jwtUtil.generateToken(user);
+        return AuthResponse.builder()
+                .token(token)
+                .user(UserSummary.fromUser(user))
+                .build();
+    }
+
+    /**
+     * Validates and consumes the latest OTP for this email (expiry, attempts, constant-time compare).
+     * Shared by OTP login and "forgot password". Throws InvalidOtpException on any failure.
+     */
+    @Transactional
+    public User consumeOtp(String email, String plainOtp, String clientIp) {
         // Enforce per-IP rate limit
         ipRateLimiter.checkRateLimit(clientIp);
 
@@ -198,7 +212,7 @@ public class OtpService {
         }
 
         // Constant-time HMAC comparison
-        String candidateHash = hashOtp(plainOtp.trim(), otpPepper);
+        String candidateHash = hashOtp(plainOtp == null ? "" : plainOtp.trim(), otpPepper);
         boolean matches = MessageDigest.isEqual(
                 otpEntity.getOtpHash().getBytes(StandardCharsets.UTF_8),
                 candidateHash.getBytes(StandardCharsets.UTF_8)
@@ -217,14 +231,7 @@ public class OtpService {
         // Code matched: mark consumed
         otpEntity.setConsumed(true);
         emailOtpRepository.save(otpEntity);
-
-        // Generate JWT token matching AuthService.login()
-        String token = jwtUtil.generateToken(user.getEmail(), user.getRole(), user.getId());
-
-        return AuthResponse.builder()
-                .token(token)
-                .user(UserSummary.fromUser(user))
-                .build();
+        return user;
     }
 
     /**
