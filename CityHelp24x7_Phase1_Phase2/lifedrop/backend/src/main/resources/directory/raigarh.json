@@ -1,0 +1,3351 @@
+{
+ "city": "Raigarh",
+ "state": "Chhattisgarh",
+ "source": "City directory Excel files (category calculation raigarh, special category, school list)",
+ "categories": [
+  {
+   "code": 101,
+   "name": "News & Magazine",
+   "section": "Community"
+  },
+  {
+   "code": 102,
+   "name": "Cosmetic Shops",
+   "section": "Shops & More"
+  },
+  {
+   "code": 103,
+   "name": "Unisex Salon",
+   "section": "Shops & More"
+  },
+  {
+   "code": 104,
+   "name": "Jewellery Shops",
+   "section": "Shops & More"
+  },
+  {
+   "code": 105,
+   "name": "Spa",
+   "section": "Health"
+  },
+  {
+   "code": 106,
+   "name": "Laundry & Dry Cleaners",
+   "section": "Home Services"
+  },
+  {
+   "code": 107,
+   "name": "Maid",
+   "section": "Home Services"
+  },
+  {
+   "code": 108,
+   "name": "Pest Control",
+   "section": "Home Services"
+  },
+  {
+   "code": 109,
+   "name": "Architect",
+   "section": "Professionals"
+  },
+  {
+   "code": 110,
+   "name": "Chartered Accountant",
+   "section": "Professionals"
+  },
+  {
+   "code": 111,
+   "name": "Estate Agents",
+   "section": "Professionals"
+  },
+  {
+   "code": 112,
+   "name": "Lawyer",
+   "section": "Professionals"
+  },
+  {
+   "code": 113,
+   "name": "Software",
+   "section": "Professionals"
+  },
+  {
+   "code": 114,
+   "name": "Books And Stationery",
+   "section": "Shops & More"
+  },
+  {
+   "code": 115,
+   "name": "Coachings",
+   "section": "Education"
+  },
+  {
+   "code": 116,
+   "name": "Colleges",
+   "section": "Education"
+  },
+  {
+   "code": 117,
+   "name": "Hobby Classes",
+   "section": "Education"
+  },
+  {
+   "code": 118,
+   "name": "School",
+   "section": "Education"
+  },
+  {
+   "code": 119,
+   "name": "Sports Academy",
+   "section": "Education"
+  },
+  {
+   "code": 120,
+   "name": "Bars & Dance Clubs",
+   "section": "Events & Food"
+  },
+  {
+   "code": 121,
+   "name": "Fast Food Shops",
+   "section": "Events & Food"
+  },
+  {
+   "code": 122,
+   "name": "Restaurants",
+   "section": "Events & Food"
+  },
+  {
+   "code": 123,
+   "name": "Doctors",
+   "section": "Health"
+  },
+  {
+   "code": 124,
+   "name": "Gym And Fitness Shop",
+   "section": "Health"
+  },
+  {
+   "code": 125,
+   "name": "Hospitals",
+   "section": "Health"
+  },
+  {
+   "code": 126,
+   "name": "Laboratory",
+   "section": "Health"
+  },
+  {
+   "code": 127,
+   "name": "Nurse/Therapist",
+   "section": "Health"
+  },
+  {
+   "code": 128,
+   "name": "Pharmacy",
+   "section": "Health"
+  },
+  {
+   "code": 129,
+   "name": "Yoga Centre",
+   "section": "Health"
+  },
+  {
+   "code": 130,
+   "name": "Baby Sitters",
+   "section": "Home Services"
+  },
+  {
+   "code": 131,
+   "name": "Bill Payments",
+   "section": "Community"
+  },
+  {
+   "code": 132,
+   "name": "Cable Operators",
+   "section": "Community"
+  },
+  {
+   "code": 133,
+   "name": "Hardware And Sanitary",
+   "section": "Shops & More"
+  },
+  {
+   "code": 134,
+   "name": "Home Decor",
+   "section": "Shops & More"
+  },
+  {
+   "code": 135,
+   "name": "Interior Designers",
+   "section": "Home Services"
+  },
+  {
+   "code": 136,
+   "name": "Kitchen & Home Utensils",
+   "section": "Shops & More"
+  },
+  {
+   "code": 137,
+   "name": "Marble And Tiles",
+   "section": "Shops & More"
+  },
+  {
+   "code": 138,
+   "name": "Automobile Repairs",
+   "section": "Home Services"
+  },
+  {
+   "code": 139,
+   "name": "Computer Repairs",
+   "section": "Home Services"
+  },
+  {
+   "code": 140,
+   "name": "Electrician",
+   "section": "Home Services"
+  },
+  {
+   "code": 141,
+   "name": "Home Appliances Repair",
+   "section": "Home Services"
+  },
+  {
+   "code": 142,
+   "name": "Painters",
+   "section": "Home Services"
+  },
+  {
+   "code": 143,
+   "name": "Plumber",
+   "section": "Home Services"
+  },
+  {
+   "code": 144,
+   "name": "Raj Mistri",
+   "section": "Home Services"
+  },
+  {
+   "code": 145,
+   "name": "Auto",
+   "section": "Travel & Transport"
+  },
+  {
+   "code": 146,
+   "name": "City Cabs",
+   "section": "Travel & Transport"
+  },
+  {
+   "code": 147,
+   "name": "Courier",
+   "section": "Travel & Transport"
+  },
+  {
+   "code": 148,
+   "name": "Movers And Packers",
+   "section": "Travel & Transport"
+  },
+  {
+   "code": 149,
+   "name": "Private Driver",
+   "section": "Travel & Transport"
+  },
+  {
+   "code": 150,
+   "name": "Rent A Taxi",
+   "section": "Travel & Transport"
+  },
+  {
+   "code": 151,
+   "name": "Catering",
+   "section": "Events & Food"
+  },
+  {
+   "code": 152,
+   "name": "Event Organisers",
+   "section": "Events & Food"
+  },
+  {
+   "code": 153,
+   "name": "Flowers",
+   "section": "Events & Food"
+  },
+  {
+   "code": 154,
+   "name": "Photographers",
+   "section": "Events & Food"
+  },
+  {
+   "code": 155,
+   "name": "Advertising Agencies",
+   "section": "Professionals"
+  },
+  {
+   "code": 156,
+   "name": "Astrology",
+   "section": "Professionals"
+  },
+  {
+   "code": 157,
+   "name": "Financial Services",
+   "section": "Professionals"
+  },
+  {
+   "code": 158,
+   "name": "Hotel And Banquet Hall",
+   "section": "Events & Food"
+  },
+  {
+   "code": 159,
+   "name": "Job Placements",
+   "section": "Professionals"
+  },
+  {
+   "code": 160,
+   "name": "Matrimonials",
+   "section": "Professionals"
+  },
+  {
+   "code": 161,
+   "name": "Real Estate",
+   "section": "Professionals"
+  },
+  {
+   "code": 162,
+   "name": "Tour And Travels",
+   "section": "Travel & Transport"
+  },
+  {
+   "code": 163,
+   "name": "Insurance",
+   "section": "Professionals"
+  },
+  {
+   "code": 164,
+   "name": "Security Appliances",
+   "section": "Community"
+  },
+  {
+   "code": 165,
+   "name": "Security Services",
+   "section": "Community"
+  },
+  {
+   "code": 166,
+   "name": "Art And Crafts",
+   "section": "Shops & More"
+  },
+  {
+   "code": 167,
+   "name": "Automobile Shops",
+   "section": "Shops & More"
+  },
+  {
+   "code": 168,
+   "name": "Car & Bike Showroom",
+   "section": "Shops & More"
+  },
+  {
+   "code": 169,
+   "name": "Dairy Booths And Bakery",
+   "section": "Events & Food"
+  },
+  {
+   "code": 170,
+   "name": "Direct Seller",
+   "section": "Shops & More"
+  },
+  {
+   "code": 171,
+   "name": "Electricals",
+   "section": "Shops & More"
+  },
+  {
+   "code": 172,
+   "name": "Electronics",
+   "section": "Shops & More"
+  },
+  {
+   "code": 173,
+   "name": "E-Stores",
+   "section": "Shops & More"
+  },
+  {
+   "code": 174,
+   "name": "Footwears",
+   "section": "Shops & More"
+  },
+  {
+   "code": 175,
+   "name": "Fruit and Vegetable",
+   "section": "Events & Food"
+  },
+  {
+   "code": 176,
+   "name": "Garments And Textiles",
+   "section": "Shops & More"
+  },
+  {
+   "code": 177,
+   "name": "Icecream And Juice Parlours",
+   "section": "Events & Food"
+  },
+  {
+   "code": 178,
+   "name": "Kids Toys And Games",
+   "section": "Shops & More"
+  },
+  {
+   "code": 179,
+   "name": "Kirana Stores",
+   "section": "Shops & More"
+  },
+  {
+   "code": 180,
+   "name": "Fashion & Accessory",
+   "section": "Shops & More"
+  },
+  {
+   "code": 181,
+   "name": "Mobile and Accessories",
+   "section": "Shops & More"
+  },
+  {
+   "code": 182,
+   "name": "Sports And Fitness Shop",
+   "section": "Shops & More"
+  },
+  {
+   "code": 183,
+   "name": "Super Markets",
+   "section": "Shops & More"
+  },
+  {
+   "code": 184,
+   "name": "Sweet & Namkeen Shop",
+   "section": "Events & Food"
+  },
+  {
+   "code": 185,
+   "name": "Watch And Opticals",
+   "section": "Shops & More"
+  },
+  {
+   "code": 186,
+   "name": "Computer Institute",
+   "section": "Education"
+  },
+  {
+   "code": 187,
+   "name": "NGO",
+   "section": "Community"
+  },
+  {
+   "code": 188,
+   "name": "Associations",
+   "section": "Community"
+  },
+  {
+   "code": 189,
+   "name": "Accounts & Finance",
+   "section": "Professionals"
+  },
+  {
+   "code": 190,
+   "name": "Carpenter",
+   "section": "Home Services"
+  },
+  {
+   "code": 191,
+   "name": "Construction Materials",
+   "section": "Shops & More"
+  },
+  {
+   "code": 192,
+   "name": "Water & RO Solutions",
+   "section": "Home Services"
+  },
+  {
+   "code": 193,
+   "name": "Computer & IT Shop",
+   "section": "Shops & More"
+  },
+  {
+   "code": 194,
+   "name": "Printing Press & Graphics",
+   "section": "Shops & More"
+  },
+  {
+   "code": 196,
+   "name": "School Bus & Auto",
+   "section": "Travel & Transport"
+  },
+  {
+   "code": 197,
+   "name": "RTO Agent",
+   "section": "Professionals"
+  },
+  {
+   "code": 198,
+   "name": "Teacher",
+   "section": "Education"
+  },
+  {
+   "code": 199,
+   "name": "Share & Commodity Broker",
+   "section": "Professionals"
+  },
+  {
+   "code": 200,
+   "name": "Professor",
+   "section": "Education"
+  },
+  {
+   "code": 201,
+   "name": "Water Proofing & Building Solutions",
+   "section": "Home Services"
+  },
+  {
+   "code": 202,
+   "name": "Consultancy (Educational)",
+   "section": "Education"
+  },
+  {
+   "code": 203,
+   "name": "AC & Refrigerator Service",
+   "section": "Home Services"
+  },
+  {
+   "code": 204,
+   "name": "Luggage and Bags Shop",
+   "section": "Shops & More"
+  },
+  {
+   "code": 205,
+   "name": "Cyber Cafes",
+   "section": "Community"
+  },
+  {
+   "code": 206,
+   "name": "Pan Corners",
+   "section": "Events & Food"
+  },
+  {
+   "code": 207,
+   "name": "Agro Products",
+   "section": "Shops & More"
+  },
+  {
+   "code": 208,
+   "name": "Recharge and Utility Services",
+   "section": "Community"
+  },
+  {
+   "code": 209,
+   "name": "Banks and ATMs",
+   "section": "Community"
+  },
+  {
+   "code": 210,
+   "name": "Contractors",
+   "section": "Home Services"
+  },
+  {
+   "code": 211,
+   "name": "Driving Schools",
+   "section": "Education"
+  }
+ ],
+ "listings": [
+  {
+   "categoryCode": 203,
+   "name": "Mahazan",
+   "address": "Church Road Bajirao Para, Raigarh",
+   "phone": "8871296410",
+   "phones": "8871296410",
+   "source": "special-category"
+  },
+  {
+   "categoryCode": 203,
+   "name": "Ajay Mishra",
+   "address": "TV Tower, Raigarh",
+   "phone": "7509208793",
+   "phones": "7509208793",
+   "source": "special-category"
+  },
+  {
+   "categoryCode": 203,
+   "name": "Shri Refrigeration",
+   "address": "Viswashgarh Church Road Bajirao Para, Raigarh",
+   "phone": "8602497846",
+   "phones": "8602497846",
+   "source": "special-category"
+  },
+  {
+   "categoryCode": 203,
+   "name": "Culcutta Refrigeration",
+   "address": "Chandni Chowk, Raigarh",
+   "phone": "9993242703",
+   "phones": "9993242703",
+   "source": "special-category"
+  },
+  {
+   "categoryCode": 203,
+   "name": "Din Mohammad",
+   "address": "Chandni Chowk, Raigarh",
+   "phone": "9827404407",
+   "phones": "9827404407",
+   "source": "special-category"
+  },
+  {
+   "categoryCode": 203,
+   "name": "Eliyaas",
+   "address": "Chandni Chowk, Raigarh",
+   "phone": "9691679656",
+   "phones": "9691679656",
+   "source": "special-category"
+  },
+  {
+   "categoryCode": 203,
+   "name": "Neeraj",
+   "address": "Raigarh",
+   "phone": "9406037004",
+   "phones": "9406037004",
+   "source": "special-category"
+  },
+  {
+   "categoryCode": 203,
+   "name": "Satpal Singh",
+   "address": "Dhimrapur Chowk, Raigarh",
+   "phone": "9907124567",
+   "phones": "9907124567",
+   "source": "special-category"
+  },
+  {
+   "categoryCode": 203,
+   "name": "Parmeshwar",
+   "address": "Jindal Kirodimal Nagar, Raigarh",
+   "phone": "8718009015",
+   "phones": "8718009015",
+   "source": "special-category"
+  },
+  {
+   "categoryCode": 203,
+   "name": "Sanjay",
+   "address": "Rambhata, Raigarh",
+   "phone": "8889457106",
+   "phones": "8889457106",
+   "source": "special-category"
+  },
+  {
+   "categoryCode": 203,
+   "name": "Santosh Whirpool",
+   "address": "Bank Colony, Raigarh",
+   "phone": "9425252553",
+   "phones": "9425252553",
+   "source": "special-category"
+  },
+  {
+   "categoryCode": 189,
+   "name": "L&T Finance",
+   "address": "Jagatpur near ANS Hotel, Raigarh",
+   "phone": "9826807688",
+   "phones": "9826807688",
+   "source": "special-category"
+  },
+  {
+   "categoryCode": 189,
+   "name": "Mr. Pradeep Kumar Sathpathy",
+   "address": "Baikunthpur Raigarh",
+   "phone": "9479060036",
+   "phones": "9479060036",
+   "source": "special-category"
+  },
+  {
+   "categoryCode": 189,
+   "name": "Mr. Hemant Kumar Patel",
+   "address": "Sharma Complex, Handi Chowk, Raigarh",
+   "phone": "7389372562",
+   "phones": "7389372562",
+   "source": "special-category"
+  },
+  {
+   "categoryCode": 189,
+   "name": "Mr. Jeewan Kumar Yadav",
+   "address": "Kotra Road., Raigarh",
+   "phone": "9301012332",
+   "phones": "9301012332",
+   "source": "special-category"
+  },
+  {
+   "categoryCode": 155,
+   "name": "Verma Advertising",
+   "address": "Krishna Vatika, Raigarh",
+   "phone": "9826905474",
+   "phones": "9826905474",
+   "source": "special-category"
+  },
+  {
+   "categoryCode": 155,
+   "name": "Jhony Advertising",
+   "address": "Near PNB, Bid Para, Raigarh",
+   "phone": "9826115668",
+   "phones": "9826115668",
+   "source": "special-category"
+  },
+  {
+   "categoryCode": 109,
+   "name": "Abhisekh Agrawal",
+   "address": "Om Vihar Colony, Raigarh",
+   "phone": "9893040443",
+   "phones": "9893040443",
+   "source": "special-category"
+  },
+  {
+   "categoryCode": 109,
+   "name": "B.S. Nayak",
+   "address": "Vikas Nagar, Kotra Road, Gali no. 3, Raigarh",
+   "phone": "9425275279",
+   "phones": "9425275279",
+   "source": "special-category"
+  },
+  {
+   "categoryCode": 109,
+   "name": "Shyam Construction",
+   "address": "Atal Chowk Chatamuda Bypass, Raigarh",
+   "phone": "9755635657",
+   "phones": "9755635657",
+   "source": "special-category"
+  },
+  {
+   "categoryCode": 166,
+   "name": "Alka Mam",
+   "address": "Rajapara in Front of Rajmahal, Raigarh",
+   "phone": "9907260802",
+   "phones": "9907260802",
+   "source": "special-category"
+  },
+  {
+   "categoryCode": 166,
+   "name": "B.K. Pal Murtikaar",
+   "address": "Kotra Road near Chuna Bhatta",
+   "phone": "7828147690",
+   "phones": "7828147690",
+   "source": "special-category"
+  },
+  {
+   "categoryCode": 166,
+   "name": "Shashank Rathor",
+   "address": "Mandir Chowk, Raigarh",
+   "phone": "9827112824",
+   "phones": "9827112824",
+   "source": "special-category"
+  },
+  {
+   "categoryCode": 188,
+   "name": "Chamber of Commerce",
+   "address": "Shyam Talkies Road, Raigarh",
+   "phone": "9098132101",
+   "phones": "9098132101",
+   "source": "special-category"
+  },
+  {
+   "categoryCode": 188,
+   "name": "Yuva Chamber of Commerce",
+   "address": "Raigarh",
+   "phone": "9300960092",
+   "phones": "9300960092",
+   "source": "special-category"
+  },
+  {
+   "categoryCode": 156,
+   "name": "Pandit Gopal Dwivedi",
+   "address": "Bagh Talab Rajapara, Raigarh",
+   "phone": "9425250172",
+   "phones": "9425250172",
+   "source": "special-category"
+  },
+  {
+   "categoryCode": 156,
+   "name": "Dev Kumar Jyotisacharya",
+   "address": "Kotra Road near SBI, Raigarh",
+   "phone": "9893111438",
+   "phones": "9893111438",
+   "source": "special-category"
+  },
+  {
+   "categoryCode": 145,
+   "name": "Madan",
+   "address": "Raigarh",
+   "phone": "9770005922",
+   "phones": "9770005922",
+   "source": "special-category"
+  },
+  {
+   "categoryCode": 145,
+   "name": "Shankar Thakur",
+   "address": "Baikunthpur, Raigarh",
+   "phone": "9329131740",
+   "phones": "9329131740",
+   "source": "special-category"
+  },
+  {
+   "categoryCode": 145,
+   "name": "Mr.nanhu",
+   "address": "Baikunthpur, Raigarh",
+   "phone": "9630650106",
+   "phones": "9630650106",
+   "source": "special-category"
+  },
+  {
+   "categoryCode": 145,
+   "name": "Kaliya Soni",
+   "address": "Ganja Chowk, Raigarh",
+   "phone": "9098974828",
+   "phones": "9098974828",
+   "source": "special-category"
+  },
+  {
+   "categoryCode": 145,
+   "name": "Sobharam Dewangan",
+   "address": "Kewdabadi Bus Stand, Raigarh",
+   "phone": "9617673535",
+   "phones": "9617673535",
+   "source": "special-category"
+  },
+  {
+   "categoryCode": 145,
+   "name": "Nikhil Dubey",
+   "address": "Kewdabadi Bus Stand, Raigarh",
+   "phone": "7723013313",
+   "phones": "7723013313",
+   "source": "special-category"
+  },
+  {
+   "categoryCode": 145,
+   "name": "Jitendra Kumar Panda",
+   "address": "Kewdabadi Bus Stand, Raigarh",
+   "phone": "9893237056",
+   "phones": "9893237056",
+   "source": "special-category"
+  },
+  {
+   "categoryCode": 145,
+   "name": "Vasudev Bus Service",
+   "address": "Kewdabadi Bus Stand, Raigarh",
+   "phone": "9329764707",
+   "phones": "9329764707",
+   "source": "special-category"
+  },
+  {
+   "categoryCode": 145,
+   "name": "Sonu Ali",
+   "address": "Kewdabadi Bus Stand, Raigarh",
+   "phone": "8817131378",
+   "phones": "8817131378",
+   "source": "special-category"
+  },
+  {
+   "categoryCode": 145,
+   "name": "Chandrakant Dubey",
+   "address": "Kewdabadi Bus Stand, Raigarh",
+   "phone": "9301006819",
+   "phones": "9301006819",
+   "source": "special-category"
+  },
+  {
+   "categoryCode": 145,
+   "name": "Umesh",
+   "address": "Kewdabadi Bus Stand, Raigarh",
+   "phone": "9685025126",
+   "phones": "9685025126",
+   "source": "special-category"
+  },
+  {
+   "categoryCode": 145,
+   "name": "Vinay Singh",
+   "address": "Kewdabadi Bus Stand, Raigarh",
+   "phone": "8357038997",
+   "phones": "8357038997",
+   "source": "special-category"
+  },
+  {
+   "categoryCode": 145,
+   "name": "Brinjnadan",
+   "address": "Kewdabadi Bus Stand, Raigarh",
+   "phone": "9981410483",
+   "phones": "9981410483",
+   "source": "special-category"
+  },
+  {
+   "categoryCode": 145,
+   "name": "Verma Auto",
+   "address": "Sawdia Building",
+   "phone": "9179255406",
+   "phones": "9179255406",
+   "source": "special-category"
+  },
+  {
+   "categoryCode": 138,
+   "name": "Hitesh Patel",
+   "address": "Transport Nagar By Pass Road, Raigarh",
+   "phone": "9669810300",
+   "phones": "9669810300",
+   "source": "special-category"
+  },
+  {
+   "categoryCode": 138,
+   "name": "M. D. Raffic Aalam",
+   "address": "Indra Nagar Kachwaha Petrol Pump, Raigarh",
+   "phone": "9893898956",
+   "phones": "9893898956",
+   "source": "special-category"
+  },
+  {
+   "categoryCode": 138,
+   "name": "Chiku",
+   "address": "Mahila Samridhi Complex, Raigarh",
+   "phone": "8966984407",
+   "phones": "8966984407",
+   "source": "special-category"
+  },
+  {
+   "categoryCode": 132,
+   "name": "Mr.bablu",
+   "address": "Subhash Chowk, Raigarh",
+   "phone": "9827152090",
+   "phones": "9827152090",
+   "source": "special-category"
+  },
+  {
+   "categoryCode": 132,
+   "name": "Kamal",
+   "address": "Chakradhar Nagar, Raigarh",
+   "phone": "9977511911",
+   "phones": "9977511911",
+   "source": "special-category"
+  },
+  {
+   "categoryCode": 190,
+   "name": "Ramlal Sahu",
+   "address": "Kayaghat, Raigarh",
+   "phone": "9300828899",
+   "phones": "9300828899",
+   "source": "special-category"
+  },
+  {
+   "categoryCode": 190,
+   "name": "Salim Khan",
+   "address": "Candani Chowk, Raigarh",
+   "phone": "9089608061",
+   "phones": "9089608061",
+   "source": "special-category"
+  },
+  {
+   "categoryCode": 190,
+   "name": "Hanip Khan",
+   "address": "Candani Chowk, Raigarh",
+   "phone": "9981893085",
+   "phones": "9981893085",
+   "source": "special-category"
+  },
+  {
+   "categoryCode": 190,
+   "name": "Mr.manmohan",
+   "address": "Mitthumuda, Raigarh",
+   "phone": "7869547596",
+   "phones": "7869547596",
+   "source": "special-category"
+  },
+  {
+   "categoryCode": 190,
+   "name": "Dugudhar Sao",
+   "address": "Siyarpali, Raigarh",
+   "phone": "7928649268",
+   "phones": "7928649268",
+   "source": "special-category"
+  },
+  {
+   "categoryCode": 190,
+   "name": "Mr. Rehman",
+   "address": "Kotra Road Bowlikuwa, Raigarh",
+   "phone": "8085294116",
+   "phones": "8085294116",
+   "source": "special-category"
+  },
+  {
+   "categoryCode": 190,
+   "name": "Vikash",
+   "address": "Boirdadar, Raigarh",
+   "phone": "9926480590",
+   "phones": "9926480590",
+   "source": "special-category"
+  },
+  {
+   "categoryCode": 190,
+   "name": "Subhas Sahu",
+   "address": "Rajeev Nagar, Kotra Road, Raigarh",
+   "phone": "9179860433",
+   "phones": "9179860433",
+   "source": "special-category"
+  },
+  {
+   "categoryCode": 190,
+   "name": "Rajendra Thetwar",
+   "address": "Mast Gali near Budhi Mai Mandir, Raigarh",
+   "phone": "9098610979",
+   "phones": "9098610979",
+   "source": "special-category"
+  },
+  {
+   "categoryCode": 151,
+   "name": "Ajay Caters",
+   "address": "Gopi Talkies Road, Raigarh",
+   "phone": "9826173748",
+   "phones": "9826173748",
+   "source": "special-category"
+  },
+  {
+   "categoryCode": 151,
+   "name": "Malhotra Caters",
+   "address": "Raigarh",
+   "phone": "9827111993",
+   "phones": "9827111993",
+   "source": "special-category"
+  },
+  {
+   "categoryCode": 151,
+   "name": "Amit Caters",
+   "address": "Boirdadar, Raigarh",
+   "phone": "07762221838",
+   "phones": "07762221838",
+   "source": "special-category"
+  },
+  {
+   "categoryCode": 151,
+   "name": "Om Caters",
+   "address": "Chakradhar Nagar, Raigarh",
+   "phone": "9826171419",
+   "phones": "9826171419",
+   "source": "special-category"
+  },
+  {
+   "categoryCode": 151,
+   "name": "Amit Catering",
+   "address": "Soni Complex Boirdadar, Raigarh",
+   "phone": "9827107137",
+   "phones": "9827107137",
+   "source": "special-category"
+  },
+  {
+   "categoryCode": 151,
+   "name": "Mr.gopal",
+   "address": "Handi Chowk, Raigarh",
+   "phone": "9329094410",
+   "phones": "9329094410",
+   "source": "special-category"
+  },
+  {
+   "categoryCode": 151,
+   "name": "Manoj Mishra",
+   "address": "Sonia Nagar, Kotra Road, Raigarh",
+   "phone": "9977909145",
+   "phones": "9977909145",
+   "source": "special-category"
+  },
+  {
+   "categoryCode": 151,
+   "name": "Ajeet",
+   "address": "Beed Para, Raigarh",
+   "phone": "9329750603",
+   "phones": "9329750603",
+   "source": "special-category"
+  },
+  {
+   "categoryCode": 151,
+   "name": "Krishna",
+   "address": "Raigarh",
+   "phone": "9425252320",
+   "phones": "9425252320",
+   "source": "special-category"
+  },
+  {
+   "categoryCode": 151,
+   "name": "Munna",
+   "address": "Raigarh",
+   "phone": "9981629410",
+   "phones": "9981629410",
+   "source": "special-category"
+  },
+  {
+   "categoryCode": 151,
+   "name": "Ajay Catering",
+   "address": "In Front of Gopi Talkies Raigarh",
+   "phone": "9993579181",
+   "phones": "9993579181",
+   "source": "special-category"
+  },
+  {
+   "categoryCode": 110,
+   "name": "Dinesh Agrawal",
+   "address": "Office Chaitnya Nagar, Raigarh",
+   "phone": "9826179425",
+   "phones": "9826179425",
+   "source": "special-category"
+  },
+  {
+   "categoryCode": 110,
+   "name": "Sunil Omprakash Agrawal",
+   "address": "Gopal Bhavan Kotra Road, Raigarh",
+   "phone": "8871519184",
+   "phones": "8871519184",
+   "source": "special-category"
+  },
+  {
+   "categoryCode": 110,
+   "name": "Alok Kumar Agrawal",
+   "address": "Handi Chowk Gousala Road, Raigarh",
+   "phone": "9425252945",
+   "phones": "9425252945",
+   "source": "special-category"
+  },
+  {
+   "categoryCode": 110,
+   "name": "Anil Kumar Agrawal",
+   "address": "Gourishankar Mandir Road, Raigarh",
+   "phone": "9981525150",
+   "phones": "9981525150",
+   "source": "special-category"
+  },
+  {
+   "categoryCode": 110,
+   "name": "Avinash Beriwal",
+   "address": "Gousala Road, Raigarh",
+   "phone": "9827161777",
+   "phones": "9827161777",
+   "source": "special-category"
+  },
+  {
+   "categoryCode": 110,
+   "name": "Arun Agrawal",
+   "address": "Opp.pnb, Raigarh",
+   "phone": "9827150874",
+   "phones": "9827150874",
+   "source": "special-category"
+  },
+  {
+   "categoryCode": 110,
+   "name": "Balkrishna Kedia",
+   "address": "Ramniwas Talkies Chowk, Raigarh",
+   "phone": "9425250051",
+   "phones": "9425250051",
+   "source": "special-category"
+  },
+  {
+   "categoryCode": 110,
+   "name": "Deepak Garg",
+   "address": "104 Gowardhan Tower, Raigarh",
+   "phone": "9300678720",
+   "phones": "9300678720",
+   "source": "special-category"
+  },
+  {
+   "categoryCode": 110,
+   "name": "Manish Agrawal",
+   "address": "Raigarh",
+   "phone": "9425251861",
+   "phones": "9425251861",
+   "source": "special-category"
+  },
+  {
+   "categoryCode": 110,
+   "name": "Navin Khajanchi",
+   "address": "Kotra Road, Raigarh",
+   "phone": "9827111125",
+   "phones": "9827111125",
+   "source": "special-category"
+  },
+  {
+   "categoryCode": 110,
+   "name": "Neeraj Kumar Agrawal",
+   "address": "28, 3rd Floor Krishna Complex, Raigarh",
+   "phone": "9893553200",
+   "phones": "9893553200",
+   "source": "special-category"
+  },
+  {
+   "categoryCode": 110,
+   "name": "Nitesh Agrawal",
+   "address": "30, 31 1st Floor Krishna Complex, Raigarh",
+   "phone": "9286123419",
+   "phones": "9286123419",
+   "source": "special-category"
+  },
+  {
+   "categoryCode": 110,
+   "name": "Ravi Agrawal",
+   "address": "Raigarh",
+   "phone": "9425251252",
+   "phones": "9425251252",
+   "source": "special-category"
+  },
+  {
+   "categoryCode": 110,
+   "name": "Sanjay Agrawal",
+   "address": "Raigarh",
+   "phone": "9827103005",
+   "phones": "9827103005",
+   "source": "special-category"
+  },
+  {
+   "categoryCode": 110,
+   "name": "Sanjay Soni",
+   "address": "Raigarh",
+   "phone": "9827196389",
+   "phones": "9827196389",
+   "source": "special-category"
+  },
+  {
+   "categoryCode": 110,
+   "name": "Santosh Kumar Agrawal",
+   "address": "Raigarh",
+   "phone": "9826661283",
+   "phones": "9826661283",
+   "source": "special-category"
+  },
+  {
+   "categoryCode": 110,
+   "name": "Santosh Tibrewal",
+   "address": "Raigarh",
+   "phone": "9425280048",
+   "phones": "9425280048",
+   "source": "special-category"
+  },
+  {
+   "categoryCode": 110,
+   "name": "Sonil Agrawal",
+   "address": "Palace Road, Raigarh",
+   "phone": "9425252727",
+   "phones": "9425252727",
+   "source": "special-category"
+  },
+  {
+   "categoryCode": 110,
+   "name": "Sunil Agrawal",
+   "address": "Bidpara, Raigarh",
+   "phone": "9826752955",
+   "phones": "9826752955",
+   "source": "special-category"
+  },
+  {
+   "categoryCode": 110,
+   "name": "Vikash Agrawal",
+   "address": "104 Gowardhan Tower, Raigarh",
+   "phone": "9827984148",
+   "phones": "9827984148",
+   "source": "special-category"
+  },
+  {
+   "categoryCode": 110,
+   "name": "Vinod Kumar Khajanchi",
+   "address": "Shop No.6 Mukut Nagar, Raigarh",
+   "phone": "9425250605",
+   "phones": "9425250605",
+   "source": "special-category"
+  },
+  {
+   "categoryCode": 110,
+   "name": "Mr. Vikas Agrawal",
+   "address": "Kotra Road, Vikas Nagar, Gali no. 3, Raigarh",
+   "phone": "7415783881",
+   "phones": "7415783881",
+   "source": "special-category"
+  },
+  {
+   "categoryCode": 115,
+   "name": "Success Point",
+   "address": "Near Telephon Exchange, Raigarh",
+   "phone": "9826123419",
+   "phones": "9826123419",
+   "source": "special-category"
+  },
+  {
+   "categoryCode": 115,
+   "name": "Vishal Soni",
+   "address": "Sonar Para, Raigarh",
+   "phone": "8982797002",
+   "phones": "8982797002",
+   "source": "special-category"
+  },
+  {
+   "categoryCode": 115,
+   "name": "R.p.dewangan",
+   "address": "Palace Road, Raigarh",
+   "phone": "9827901043",
+   "phones": "9827901043",
+   "source": "special-category"
+  },
+  {
+   "categoryCode": 115,
+   "name": "Sandip Manjhi",
+   "address": "Ganja Chowk, Raigarh",
+   "phone": "9098769184",
+   "phones": "9098769184",
+   "source": "special-category"
+  },
+  {
+   "categoryCode": 115,
+   "name": "G.r.dewangan",
+   "address": "Naya Ganj, Raigarh",
+   "phone": "9827871029",
+   "phones": "9827871029",
+   "source": "special-category"
+  },
+  {
+   "categoryCode": 115,
+   "name": "Avecain Coaching Centre",
+   "address": "Shop No.132 Jail Parisar, Raigarh",
+   "phone": "9407725786",
+   "phones": "9407725786",
+   "source": "special-category"
+  },
+  {
+   "categoryCode": 115,
+   "name": "Arise Inti.of Sce.& Technology",
+   "address": "Jutemill Opp. Police Station, Raigarh",
+   "phone": "9893308513",
+   "phones": "9893308513",
+   "source": "special-category"
+  },
+  {
+   "categoryCode": 115,
+   "name": "Pathak English Academy",
+   "address": "Kewdabadi Bus Stand, Raigarh",
+   "phone": "9827491318",
+   "phones": "9827491318",
+   "source": "special-category"
+  },
+  {
+   "categoryCode": 115,
+   "name": "Ideal Computer Education Center",
+   "address": "Naya Ganj, Raigarh",
+   "phone": "9827114161",
+   "phones": "9827114161",
+   "source": "special-category"
+  },
+  {
+   "categoryCode": 115,
+   "name": "Next Generation Computer",
+   "address": "Near Gourishankar Mandir, Raigarh",
+   "phone": "9329303537",
+   "phones": "9329303537",
+   "source": "special-category"
+  },
+  {
+   "categoryCode": 115,
+   "name": "NICE",
+   "address": "Sharma Complex, Handi Chowk, Raigarh",
+   "phone": "9893195163",
+   "phones": "9893195163",
+   "source": "special-category"
+  },
+  {
+   "categoryCode": 115,
+   "name": "Asel English Coaching",
+   "address": "Near Bhudi Mai Mandir, Raigarh",
+   "phone": "8889766667",
+   "phones": "8889766667",
+   "source": "special-category"
+  },
+  {
+   "categoryCode": 115,
+   "name": "Vie Coaching",
+   "address": "Near Carmel School, Raigarh",
+   "phone": "8602370743",
+   "phones": "8602370743",
+   "source": "special-category"
+  },
+  {
+   "categoryCode": 115,
+   "name": "Sahyog Carriar Academy",
+   "address": "Sahid Chowk, Raigarh",
+   "phone": "9806235585",
+   "phones": "9806235585",
+   "source": "special-category"
+  },
+  {
+   "categoryCode": 115,
+   "name": "Abhishek Commerce Classes",
+   "address": "Near Hotal Shobha Sadan, Raigarh",
+   "phone": "9691538071",
+   "phones": "9691538071",
+   "source": "special-category"
+  },
+  {
+   "categoryCode": 115,
+   "name": "Mr. Mukesh Rathod",
+   "address": "Beladula, Raigarh",
+   "phone": "7828147046",
+   "phones": "7828147046",
+   "source": "special-category"
+  },
+  {
+   "categoryCode": 115,
+   "name": "Sholok Coaching Center",
+   "address": "Beladula, Raigarh",
+   "phone": "7389679053",
+   "phones": "7389679053",
+   "source": "special-category"
+  },
+  {
+   "categoryCode": 115,
+   "name": "Pragati Coching Center",
+   "address": "Near Raigarh Stadium, Raigarh",
+   "phone": "9827174872",
+   "phones": "9827174872",
+   "source": "special-category"
+  },
+  {
+   "categoryCode": 115,
+   "name": "Pratik Coching Center",
+   "address": "Tamaskar Colony Boirdadar, Raigarh",
+   "phone": "9425277399",
+   "phones": "9425277399",
+   "source": "special-category"
+  },
+  {
+   "categoryCode": 115,
+   "name": "Learn English",
+   "address": "Near ANS Hotel, Jagatpur, Raigarh",
+   "phone": "9098145589",
+   "phones": "9098145589",
+   "source": "special-category"
+  },
+  {
+   "categoryCode": 115,
+   "name": "Coaching Classes",
+   "address": "Kotra Road near Chuna Bhatta, Raigarh",
+   "phone": "9179530414",
+   "phones": "9179530414",
+   "source": "special-category"
+  },
+  {
+   "categoryCode": 115,
+   "name": "Siril Coaching Center",
+   "address": "Near ANS Hotel, Jagatpur, Raigarh",
+   "phone": "9479017171",
+   "phones": "9479017171",
+   "source": "special-category"
+  },
+  {
+   "categoryCode": 115,
+   "name": "Sharad Tripathi",
+   "address": "TV Tower Atarmuda, Raigarh",
+   "phone": "9907011440",
+   "phones": "9907011440",
+   "source": "special-category"
+  },
+  {
+   "categoryCode": 115,
+   "name": "Knowledge Hub",
+   "address": "Soniya Nagar Kotra Road. Raigarh",
+   "phone": "9827881930",
+   "phones": "9827881930",
+   "source": "special-category"
+  },
+  {
+   "categoryCode": 115,
+   "name": "Logix Academy",
+   "address": "Daroga Para, Raigarh",
+   "phone": "9826205005",
+   "phones": "9826205005",
+   "source": "special-category"
+  },
+  {
+   "categoryCode": 115,
+   "name": "Sure Success Coaching Center",
+   "address": "Near Agroha Bhawan, Gouri Shankar Mandir, Raigarh",
+   "phone": "9770694507",
+   "phones": "9770694507",
+   "source": "special-category"
+  },
+  {
+   "categoryCode": 115,
+   "name": "Sanskar Academy",
+   "address": "2nd Floor, Law College Building Shyam Talkies Raigarh",
+   "phone": "9827931085",
+   "phones": "9827931085",
+   "source": "special-category"
+  },
+  {
+   "categoryCode": 115,
+   "name": "Panda Education Center",
+   "address": "Rajeev Nagar, Kotra Road, Raigarh",
+   "phone": "8109276463",
+   "phones": "8109276463",
+   "source": "special-category"
+  },
+  {
+   "categoryCode": 116,
+   "name": "Kirodimal Institute of Technology",
+   "address": "Odisha Road Garumriya Raigarh",
+   "phone": "07762233562",
+   "phones": "07762233562",
+   "source": "special-category"
+  },
+  {
+   "categoryCode": 116,
+   "name": "I.T.I Agrasen",
+   "address": "Odisha Road Garumriya Raigarh",
+   "phone": "8959593943",
+   "phones": "8959593943",
+   "source": "special-category"
+  },
+  {
+   "categoryCode": 116,
+   "name": "K.G. Arts & Science College",
+   "address": "Chakradhar Nagar, Raigarh",
+   "phone": "07762222966",
+   "phones": "07762222966",
+   "source": "special-category"
+  },
+  {
+   "categoryCode": 116,
+   "name": "Law College",
+   "address": "Shyam Talkies Chowk, Raigarh",
+   "phone": "07762225877",
+   "phones": "07762225877",
+   "source": "special-category"
+  },
+  {
+   "categoryCode": 116,
+   "name": "Kirodimal Govt. Polytechnic",
+   "address": "Chakradhar Nagar, Raigarh",
+   "phone": "07762222737",
+   "phones": "07762222737",
+   "source": "special-category"
+  },
+  {
+   "categoryCode": 116,
+   "name": "IITM Fire Eng. College",
+   "address": "Mishra Complex, Chakradhar Nagar, Raigarh",
+   "phone": "9300492414",
+   "phones": "9300492414",
+   "source": "special-category"
+  },
+  {
+   "categoryCode": 116,
+   "name": "Supritedant Womens Indusrial Training Institute",
+   "address": "Industrial Area, Chakradhar Nagar, Raigarh",
+   "phone": "9926820705",
+   "phones": "9926820705",
+   "source": "special-category"
+  },
+  {
+   "categoryCode": 116,
+   "name": "Kirodimal Art & Science Colloge",
+   "address": "Chakradhar Nagar, Raigarh",
+   "phone": "9425250172",
+   "phones": "9425250172",
+   "source": "special-category"
+  },
+  {
+   "categoryCode": 116,
+   "name": "OPJIT College",
+   "address": "Punjipatra, Raigarh",
+   "phone": "7828065111",
+   "phones": "7828065111",
+   "source": "special-category"
+  },
+  {
+   "categoryCode": 116,
+   "name": "Uttam Memorial College",
+   "address": "2nd Floor Sunaliya Complex, Raigarh",
+   "phone": "9301010865",
+   "phones": "9301010865",
+   "source": "special-category"
+  },
+  {
+   "categoryCode": 186,
+   "name": "Mr. Manoj Kumar Yadav",
+   "address": "Rajapara Baghtalab, Raigarh",
+   "phone": "8120185964",
+   "phones": "8120185964",
+   "source": "special-category"
+  },
+  {
+   "categoryCode": 186,
+   "name": "Santosh Singh Thakur",
+   "address": "Daroga Rapa, Raigarh",
+   "phone": "9827195501",
+   "phones": "9827195501",
+   "source": "special-category"
+  },
+  {
+   "categoryCode": 186,
+   "name": "GIIT Computer Center",
+   "address": "Boirdadar, Raigarh",
+   "phone": "9630306697",
+   "phones": "9630306697",
+   "source": "special-category"
+  },
+  {
+   "categoryCode": 186,
+   "name": "Computer Science & Technical Research Institute",
+   "address": "Station Road Raigarh",
+   "phone": "07762222207",
+   "phones": "07762222207, 0888991480",
+   "source": "special-category"
+  },
+  {
+   "categoryCode": 186,
+   "name": "Ideal Computer Center",
+   "address": "Dhimrapur Road, Raigarh",
+   "phone": "9303579707",
+   "phones": "9303579707",
+   "source": "special-category"
+  },
+  {
+   "categoryCode": 186,
+   "name": "AISECT Education Center",
+   "address": "Near Gurunanak School Naya Ganj, Raigarh",
+   "phone": "07762225540",
+   "phones": "07762225540",
+   "source": "special-category"
+  },
+  {
+   "categoryCode": 139,
+   "name": "Game-station",
+   "address": "Opposite PNB, Raigarh",
+   "phone": "9827911144",
+   "phones": "9827911144",
+   "source": "special-category"
+  },
+  {
+   "categoryCode": 139,
+   "name": "Viras Computer",
+   "address": "Handi Xhowk, Raigarh",
+   "phone": "9827607073",
+   "phones": "9827607073",
+   "source": "special-category"
+  },
+  {
+   "categoryCode": 139,
+   "name": "Harsh Infotech",
+   "address": "Kotra Road, Raigarh",
+   "phone": "9770711999",
+   "phones": "9770711999",
+   "source": "special-category"
+  },
+  {
+   "categoryCode": 139,
+   "name": "Bharat Infotech",
+   "address": "Korta Road, Shyam Steel Gali, Raigarh",
+   "phone": "9301051707",
+   "phones": "9301051707",
+   "source": "special-category"
+  },
+  {
+   "categoryCode": 139,
+   "name": "Blue Chip Computer Service",
+   "address": "Sadar Bazar, Raigarh",
+   "phone": "9827152800",
+   "phones": "9827152800",
+   "source": "special-category"
+  },
+  {
+   "categoryCode": 139,
+   "name": "Net Computer",
+   "address": "Near Tulsi Hotel, Raigarh",
+   "phone": "07762224256",
+   "phones": "07762224256",
+   "source": "special-category"
+  },
+  {
+   "categoryCode": 139,
+   "name": "Mahabir Computer",
+   "address": "Rambhata Road, Raigarh",
+   "phone": "9329960331",
+   "phones": "9329960331",
+   "source": "special-category"
+  },
+  {
+   "categoryCode": 139,
+   "name": "Brd Computers",
+   "address": "Kotra Road Sonia Nagar, Raigarh",
+   "phone": "9827195076",
+   "phones": "9827195076",
+   "source": "special-category"
+  },
+  {
+   "categoryCode": 139,
+   "name": "Vaishnav Computer Service",
+   "address": "Rambhata Road, Raigarh",
+   "phone": "7725062456",
+   "phones": "7725062456",
+   "source": "special-category"
+  },
+  {
+   "categoryCode": 139,
+   "name": "Mahendra Computers",
+   "address": "Sattigudi Chowk Civil Line, Raigarh",
+   "phone": "07762326036",
+   "phones": "07762326036",
+   "source": "special-category"
+  },
+  {
+   "categoryCode": 139,
+   "name": "Anish Kumar Yadav",
+   "address": "Kotra Road, Raigarh",
+   "phone": "9669737320",
+   "phones": "9669737320",
+   "source": "special-category"
+  },
+  {
+   "categoryCode": 140,
+   "name": "Ashok Bareth",
+   "address": "Iandar Nagar, Raigarh",
+   "phone": "9893081980",
+   "phones": "9893081980",
+   "source": "special-category"
+  },
+  {
+   "categoryCode": 140,
+   "name": "Vidya Sahu",
+   "address": "Chakradhar Nagar, Raigarh",
+   "phone": "9827913722",
+   "phones": "9827913722",
+   "source": "special-category"
+  },
+  {
+   "categoryCode": 140,
+   "name": "Ashok Soni",
+   "address": "Sonar Para, Raigarh",
+   "phone": "7489767713",
+   "phones": "7489767713",
+   "source": "special-category"
+  },
+  {
+   "categoryCode": 140,
+   "name": "Deepak",
+   "address": "Raut Para Bangla Para, Raigarh",
+   "phone": "9098282461",
+   "phones": "9098282461",
+   "source": "special-category"
+  },
+  {
+   "categoryCode": 140,
+   "name": "Pradhan",
+   "address": "Raigarh",
+   "phone": "9754588209",
+   "phones": "9754588209",
+   "source": "special-category"
+  },
+  {
+   "categoryCode": 140,
+   "name": "Hussain",
+   "address": "Raigarh",
+   "phone": "7722818915",
+   "phones": "7722818915",
+   "source": "special-category"
+  },
+  {
+   "categoryCode": 140,
+   "name": "Anil Singh",
+   "address": "Dhimrapur Chowk, Raigarh",
+   "phone": "8719048837",
+   "phones": "8719048837",
+   "source": "special-category"
+  },
+  {
+   "categoryCode": 140,
+   "name": "Riya Electrical",
+   "address": "Rambhata Road, Raigarh",
+   "phone": "9827173868",
+   "phones": "9827173868",
+   "source": "special-category"
+  },
+  {
+   "categoryCode": 140,
+   "name": "Jay",
+   "address": "Jut Mil, Raigarh",
+   "phone": "9827496352",
+   "phones": "9827496352",
+   "source": "special-category"
+  },
+  {
+   "categoryCode": 140,
+   "name": "Ghanshyam Kumar",
+   "address": "Raigarh",
+   "phone": "9907966657",
+   "phones": "9907966657",
+   "source": "special-category"
+  },
+  {
+   "categoryCode": 140,
+   "name": "Satrughan Yadav",
+   "address": "Near TV Tower Road, Raigarh",
+   "phone": "9827541860",
+   "phones": "9827541860",
+   "source": "special-category"
+  },
+  {
+   "categoryCode": 140,
+   "name": "Mr.sekhar",
+   "address": "Kotra Road, Raigarh",
+   "phone": "9039965763",
+   "phones": "9039965763",
+   "source": "special-category"
+  },
+  {
+   "categoryCode": 140,
+   "name": "Mr.santu",
+   "address": "Kotra Road, Raigarh",
+   "phone": "9907445116",
+   "phones": "9907445116",
+   "source": "special-category"
+  },
+  {
+   "categoryCode": 140,
+   "name": "Mr.lakhan",
+   "address": "Kotra Road, Raigarh",
+   "phone": "8602727935",
+   "phones": "8602727935",
+   "source": "special-category"
+  },
+  {
+   "categoryCode": 140,
+   "name": "Bijlimistri Yadav",
+   "address": "Handi Chowk, Raigarh",
+   "phone": "8717866250",
+   "phones": "8717866250",
+   "source": "special-category"
+  },
+  {
+   "categoryCode": 140,
+   "name": "Chotu Mistri",
+   "address": "Rajapara, Raigarh",
+   "phone": "9893579370",
+   "phones": "9893579370",
+   "source": "special-category"
+  },
+  {
+   "categoryCode": 140,
+   "name": "Mr.santosh",
+   "address": "Mahila Samridhi Complex, Raigarh",
+   "phone": "9827117652",
+   "phones": "9827117652",
+   "source": "special-category"
+  },
+  {
+   "categoryCode": 140,
+   "name": "Kanhaiya Lal Sao",
+   "address": "Mahila Samridhi Complex, Raigarh",
+   "phone": "9827174086",
+   "phones": "9827174086",
+   "source": "special-category"
+  },
+  {
+   "categoryCode": 140,
+   "name": "Abhinav Tiwari",
+   "address": "Kewdabadi Bus Stand, Raigarh",
+   "phone": "9691644131",
+   "phones": "9691644131",
+   "source": "special-category"
+  },
+  {
+   "categoryCode": 140,
+   "name": "Ambast",
+   "address": "Kotra Road, Raigarh",
+   "phone": "9993224860",
+   "phones": "9993224860",
+   "source": "special-category"
+  },
+  {
+   "categoryCode": 140,
+   "name": "Mr. Tiwari",
+   "address": "Raigarh",
+   "phone": "7587459843",
+   "phones": "7587459843",
+   "source": "special-category"
+  },
+  {
+   "categoryCode": 140,
+   "name": "Dharmendra Guru",
+   "address": "Station Road, Raigarh",
+   "phone": "9617157841",
+   "phones": "9617157841",
+   "source": "special-category"
+  },
+  {
+   "categoryCode": 111,
+   "name": "Kamal Mahant",
+   "address": "Sangitarai, Raigarh",
+   "phone": "9301010309",
+   "phones": "9301010309",
+   "source": "special-category"
+  },
+  {
+   "categoryCode": 175,
+   "name": "Nawab Singh",
+   "address": "Handi Chowk, Raigarh",
+   "phone": "8817929666",
+   "phones": "8817929666",
+   "source": "special-category"
+  },
+  {
+   "categoryCode": 175,
+   "name": "Manish Jaisawal",
+   "address": "Ramniwas Talkies Chowk, Raigarh",
+   "phone": "7879935303",
+   "phones": "7879935303",
+   "source": "special-category"
+  },
+  {
+   "categoryCode": 175,
+   "name": "Virendra Kumar Jaisawal",
+   "address": "Church Road Bajirao Para, Raigarh",
+   "phone": "9754764397",
+   "phones": "9754764397",
+   "source": "special-category"
+  },
+  {
+   "categoryCode": 175,
+   "name": "M. D. Pappu",
+   "address": "Handi Chowk, Raigarh",
+   "phone": "8602990248",
+   "phones": "8602990248",
+   "source": "special-category"
+  },
+  {
+   "categoryCode": 175,
+   "name": "M. D. Phayaz",
+   "address": "Bhuji Bhavan, Raigarh",
+   "phone": "7747874677",
+   "phones": "7747874677",
+   "source": "special-category"
+  },
+  {
+   "categoryCode": 175,
+   "name": "M. D. Bhola",
+   "address": "Handi Chowk, Raigarh",
+   "phone": "9617326092",
+   "phones": "9617326092",
+   "source": "special-category"
+  },
+  {
+   "categoryCode": 175,
+   "name": "M. D. Slamsaad Aalam",
+   "address": "Sanjay Complex, Raigarh",
+   "phone": "9039826548",
+   "phones": "9039826548",
+   "source": "special-category"
+  },
+  {
+   "categoryCode": 175,
+   "name": "M. D. Shabaaz",
+   "address": "Kewdabadi Bus Stand, Raigarh",
+   "phone": "8085921488",
+   "phones": "8085921488",
+   "source": "special-category"
+  },
+  {
+   "categoryCode": 175,
+   "name": "M. D. Javed Aalam",
+   "address": "Chakradhar Nagar Chowk, Raigarh",
+   "phone": "7869360055",
+   "phones": "7869360055",
+   "source": "special-category"
+  },
+  {
+   "categoryCode": 175,
+   "name": "Ramesh Jaisawal",
+   "address": "Bajirao Para, Raigarh",
+   "phone": "9685371556",
+   "phones": "9685371556",
+   "source": "special-category"
+  },
+  {
+   "categoryCode": 175,
+   "name": "M. D. Ballu",
+   "address": "Sanjay Complex, Raigarh",
+   "phone": "7898777427",
+   "phones": "7898777427",
+   "source": "special-category"
+  },
+  {
+   "categoryCode": 175,
+   "name": "Shivkumar",
+   "address": "Ramniwas Talkies Chowk, Raigarh",
+   "phone": "7746087101",
+   "phones": "7746087101",
+   "source": "special-category"
+  },
+  {
+   "categoryCode": 175,
+   "name": "Sadhu Baba",
+   "address": "Gandhi Putla, Raigarh",
+   "phone": "9981492054",
+   "phones": "9981492054",
+   "source": "special-category"
+  },
+  {
+   "categoryCode": 175,
+   "name": "M. D. Sakil",
+   "address": "Sattigudi Chowk, Raigarh",
+   "phone": "8349984116",
+   "phones": "8349984116",
+   "source": "special-category"
+  },
+  {
+   "categoryCode": 175,
+   "name": "Sonai Pandit",
+   "address": "Soniya Nagar, Raigarh",
+   "phone": "7413544942",
+   "phones": "7413544942",
+   "source": "special-category"
+  },
+  {
+   "categoryCode": 175,
+   "name": "M. D. Aftab Aalam",
+   "address": "Kotra Road, Raigarh",
+   "phone": "8982205538",
+   "phones": "8982205538",
+   "source": "special-category"
+  },
+  {
+   "categoryCode": 175,
+   "name": "Anil Kumar",
+   "address": "Jindal Chowk, Raigarh",
+   "phone": "8962957220",
+   "phones": "8962957220",
+   "source": "special-category"
+  },
+  {
+   "categoryCode": 175,
+   "name": "Annu Maharaj",
+   "address": "Kewdabadi Bus Stand, Raigarh",
+   "phone": "9329514015",
+   "phones": "9329514015",
+   "source": "special-category"
+  },
+  {
+   "categoryCode": 175,
+   "name": "M. D. Ansar Aalam",
+   "address": "Sanjay Complex, Raigarh",
+   "phone": "9098607923",
+   "phones": "9098607923",
+   "source": "special-category"
+  },
+  {
+   "categoryCode": 175,
+   "name": "M. D. Danish Aalam",
+   "address": "Handi Chowk, Raigarh",
+   "phone": "8818857329",
+   "phones": "8818857329",
+   "source": "special-category"
+  },
+  {
+   "categoryCode": 117,
+   "name": "Ashis Manikpuri",
+   "address": "Near Budhi Mai Mandir, Raigarh",
+   "phone": "7869891008",
+   "phones": "7869891008",
+   "source": "special-category"
+  },
+  {
+   "categoryCode": 125,
+   "name": "OP Jindal Hospital",
+   "address": "Jindal Road, Raigarh",
+   "phone": "07762227033",
+   "phones": "07762227033",
+   "source": "special-category"
+  },
+  {
+   "categoryCode": 125,
+   "name": "Red Cross Hospital",
+   "address": "Raigarh",
+   "phone": "07762225750",
+   "phones": "07762225750",
+   "source": "special-category"
+  },
+  {
+   "categoryCode": 125,
+   "name": "Sanjeevani Hospital",
+   "address": "Sawadiya Parisar, Raigarh",
+   "phone": "07762224959",
+   "phones": "07762224959",
+   "source": "special-category"
+  },
+  {
+   "categoryCode": 125,
+   "name": "Metro Hospital",
+   "address": "Near Pahad Mandir, Raigarh",
+   "phone": "07762220222",
+   "phones": "07762220222",
+   "source": "special-category"
+  },
+  {
+   "categoryCode": 125,
+   "name": "Jindal Hospital",
+   "address": "Jindal Road, Raigarh",
+   "phone": "07762227001",
+   "phones": "07762227001",
+   "source": "special-category"
+  },
+  {
+   "categoryCode": 125,
+   "name": "Mahila Hospital",
+   "address": "Raigarh",
+   "phone": "07762222749",
+   "phones": "07762222749",
+   "source": "special-category"
+  },
+  {
+   "categoryCode": 125,
+   "name": "Netra Hospital",
+   "address": "Bhuji Bhavan, Raigarh",
+   "phone": "07762224433",
+   "phones": "07762224433",
+   "source": "special-category"
+  },
+  {
+   "categoryCode": 125,
+   "name": "Mission Hospital",
+   "address": "Pahad Mandir, Raigarh",
+   "phone": "07762233430",
+   "phones": "07762233430",
+   "source": "special-category"
+  },
+  {
+   "categoryCode": 163,
+   "name": "Manoj Mishra",
+   "address": "Lochan Nagar, Raigarh",
+   "phone": "9827150862",
+   "phones": "9827150862",
+   "source": "special-category"
+  },
+  {
+   "categoryCode": 107,
+   "name": "Ariun Farros",
+   "address": "Chakradhar Nagar, Raigarh",
+   "phone": "9907813393",
+   "phones": "9907813393",
+   "source": "special-category"
+  },
+  {
+   "categoryCode": 101,
+   "name": "Chhattisgarh",
+   "address": "Dhimrapur Road, Raigarh",
+   "phone": "9424118888",
+   "phones": "9424118888",
+   "source": "special-category"
+  },
+  {
+   "categoryCode": 127,
+   "name": "Dr. dhananjay Patel",
+   "address": "Kotra Road near Anand Clinic, Raigarh",
+   "phone": "9303410001",
+   "phones": "9303410001",
+   "source": "special-category"
+  },
+  {
+   "categoryCode": 127,
+   "name": "Dr. . S. Kumar",
+   "address": "Chandni Chowk, Raigarh",
+   "phone": "8926732567",
+   "phones": "8926732567",
+   "source": "special-category"
+  },
+  {
+   "categoryCode": 127,
+   "name": "Shri Krishna Dental Clinic",
+   "address": "Sattigudi Chowk, Raigarh",
+   "phone": "7587247865",
+   "phones": "7587247865",
+   "source": "special-category"
+  },
+  {
+   "categoryCode": 127,
+   "name": "Dr. subodh Panda",
+   "address": "Handi Chowk, Raigarh",
+   "phone": "9425252711",
+   "phones": "9425252711",
+   "source": "special-category"
+  },
+  {
+   "categoryCode": 127,
+   "name": "Dr. malik",
+   "address": "TV Tower Road, Raigarh",
+   "phone": "9685860900",
+   "phones": "9685860900",
+   "source": "special-category"
+  },
+  {
+   "categoryCode": 127,
+   "name": "Dr. madavi",
+   "address": "Near Purana Sani Mandir, Raigarh",
+   "phone": "9301277070",
+   "phones": "9301277070",
+   "source": "special-category"
+  },
+  {
+   "categoryCode": 127,
+   "name": "Dr. . Abhisekh Sharma",
+   "address": "Kotra Road near Rambaag, Raigarh",
+   "phone": "9827875558",
+   "phones": "9827875558",
+   "source": "special-category"
+  },
+  {
+   "categoryCode": 127,
+   "name": "Dr. . B.K. Viswash",
+   "address": "Kotra Road, Raigarh",
+   "phone": "8827682950",
+   "phones": "8827682950",
+   "source": "special-category"
+  },
+  {
+   "categoryCode": 127,
+   "name": "Ritesh Mahant",
+   "address": "Gorra, Raigarh",
+   "phone": "9770902429",
+   "phones": "9770902429",
+   "source": "special-category"
+  },
+  {
+   "categoryCode": 142,
+   "name": "Mr.shrawan",
+   "address": "Gousala Road, Raigarh",
+   "phone": "9755385754",
+   "phones": "9755385754",
+   "source": "special-category"
+  },
+  {
+   "categoryCode": 142,
+   "name": "Amit Painter",
+   "address": "Kotra Road near Sai Mandir, Raigarh",
+   "phone": "7869767075",
+   "phones": "7869767075",
+   "source": "special-category"
+  },
+  {
+   "categoryCode": 142,
+   "name": "Nikka",
+   "address": "Raigarh",
+   "phone": "9691692704",
+   "phones": "9691692704",
+   "source": "special-category"
+  },
+  {
+   "categoryCode": 143,
+   "name": "Bharat Chand Samal",
+   "address": "Jutemill Kabir Chowk Ke Pas, Raigarh",
+   "phone": "9926532663",
+   "phones": "9926532663",
+   "source": "special-category"
+  },
+  {
+   "categoryCode": 143,
+   "name": "Laxmi Kaser",
+   "address": "Nawagadi Rajapara Ke Pas, Raigarh",
+   "phone": "9993591525",
+   "phones": "9993591525",
+   "source": "special-category"
+  },
+  {
+   "categoryCode": 143,
+   "name": "Kamlesh Thawait",
+   "address": "Kewta Para Kewdabadi Ke Pas, Raigarh",
+   "phone": "8962161637",
+   "phones": "8962161637",
+   "source": "special-category"
+  },
+  {
+   "categoryCode": 143,
+   "name": "Gopal Kaser",
+   "address": "Nawagadi Rajapara Ke Pas, Raigarh",
+   "phone": "9893353124",
+   "phones": "9893353124",
+   "source": "special-category"
+  },
+  {
+   "categoryCode": 143,
+   "name": "Dilip Kumar",
+   "address": "Malidipa, Raigarh",
+   "phone": "9981640746",
+   "phones": "9981640746",
+   "source": "special-category"
+  },
+  {
+   "categoryCode": 143,
+   "name": "Radhe Dewangan",
+   "address": "Nawagadi Rajapara Ke Pas, Raigarh",
+   "phone": "9685823995",
+   "phones": "9685823995",
+   "source": "special-category"
+  },
+  {
+   "categoryCode": 143,
+   "name": "Mr.chandramani",
+   "address": "Kusmura, Raigarh",
+   "phone": "9752304696",
+   "phones": "9752304696",
+   "source": "special-category"
+  },
+  {
+   "categoryCode": 143,
+   "name": "Thapa",
+   "address": "Near Maharsi School, Raigarh",
+   "phone": "9981299280",
+   "phones": "9981299280",
+   "source": "special-category"
+  },
+  {
+   "categoryCode": 143,
+   "name": "Mr. Kusram",
+   "address": "In Front of Puspak Hotel, Raigarh",
+   "phone": "9098544650",
+   "phones": "9098544650",
+   "source": "special-category"
+  },
+  {
+   "categoryCode": 143,
+   "name": "Ravi Mahapatre",
+   "address": "Kaser Para, Raigarh",
+   "phone": "9993512036",
+   "phones": "9993512036",
+   "source": "special-category"
+  },
+  {
+   "categoryCode": 143,
+   "name": "Anand Garg",
+   "address": "Boirdadar, Raigarh",
+   "phone": "9826156882",
+   "phones": "9826156882",
+   "source": "special-category"
+  },
+  {
+   "categoryCode": 143,
+   "name": "Ashok Singh Thakur",
+   "address": "Jutmil Labour Colony, Raigarh",
+   "phone": "7898640778",
+   "phones": "7898640778",
+   "source": "special-category"
+  },
+  {
+   "categoryCode": 143,
+   "name": "Ganesh Traders",
+   "address": "Station Road Gandhi Putla, Raigarh",
+   "phone": "07762222996",
+   "phones": "07762222996",
+   "source": "special-category"
+  },
+  {
+   "categoryCode": 149,
+   "name": "Anand Truck Dr. iver",
+   "address": "Kotra Road Rajeev Nagar, Raigarh",
+   "phone": "8120606990",
+   "phones": "8120606990",
+   "source": "special-category"
+  },
+  {
+   "categoryCode": 149,
+   "name": "Anna",
+   "address": "Patelpali, Raigarh",
+   "phone": "9827943723",
+   "phones": "9827943723",
+   "source": "special-category"
+  },
+  {
+   "categoryCode": 149,
+   "name": "Arvind Singh Thakur",
+   "address": "Jutmil Labour Colony, Raigarh",
+   "phone": "9770181511",
+   "phones": "9770181511",
+   "source": "special-category"
+  },
+  {
+   "categoryCode": 149,
+   "name": "Sahu Travels",
+   "address": "Beladula, Raigarh",
+   "phone": "9826135447",
+   "phones": "9826135447",
+   "source": "special-category"
+  },
+  {
+   "categoryCode": 149,
+   "name": "Bharat Namdeo",
+   "address": "Kewdabadi Bus Stand, Raigarh",
+   "phone": "9977950459",
+   "phones": "9977950459",
+   "source": "special-category"
+  },
+  {
+   "categoryCode": 149,
+   "name": "Umesh Kumar",
+   "address": "Raigarh",
+   "phone": "9229122232",
+   "phones": "9229122232",
+   "source": "special-category"
+  },
+  {
+   "categoryCode": 149,
+   "name": "Uttam Kumar Kuurrey",
+   "address": "Mitthumuda, Raigarh",
+   "phone": "9685451618",
+   "phones": "9685451618",
+   "source": "special-category"
+  },
+  {
+   "categoryCode": 149,
+   "name": "Ajay Agrawal",
+   "address": "Budhdhan Talab Mahabir Chowk, Raigarh",
+   "phone": "9179531376",
+   "phones": "9179531376",
+   "source": "special-category"
+  },
+  {
+   "categoryCode": 200,
+   "name": "Kanhaiya Lal Patel",
+   "address": "Near Sarla Vill, Raigarh",
+   "phone": "9479176426",
+   "phones": "9479176426",
+   "source": "special-category"
+  },
+  {
+   "categoryCode": 144,
+   "name": "Jaynarayan Mistri",
+   "address": "Vrindavan Colony, Raigarh",
+   "phone": "9926742040",
+   "phones": "9926742040",
+   "source": "special-category"
+  },
+  {
+   "categoryCode": 144,
+   "name": "Narayan",
+   "address": "Kaser Para, Raigarh",
+   "phone": "8085806668",
+   "phones": "8085806668",
+   "source": "special-category"
+  },
+  {
+   "categoryCode": 144,
+   "name": "Ramkumar Dewangan",
+   "address": "Sangitarai, Raigarh",
+   "phone": "9754141213",
+   "phones": "9754141213",
+   "source": "special-category"
+  },
+  {
+   "categoryCode": 144,
+   "name": "Mr.sonu",
+   "address": "Tarapur, Raigarh",
+   "phone": "7772968807",
+   "phones": "7772968807",
+   "source": "special-category"
+  },
+  {
+   "categoryCode": 144,
+   "name": "Rupa Sahu",
+   "address": "Sonumuda, Raigarh",
+   "phone": "8085961202",
+   "phones": "8085961202",
+   "source": "special-category"
+  },
+  {
+   "categoryCode": 144,
+   "name": "Mr.nanki",
+   "address": "Sonumuda, Raigarh",
+   "phone": "7828701964",
+   "phones": "7828701964",
+   "source": "special-category"
+  },
+  {
+   "categoryCode": 144,
+   "name": "Ramprasad",
+   "address": "Raigarh",
+   "phone": "9755110325",
+   "phones": "9755110325",
+   "source": "special-category"
+  },
+  {
+   "categoryCode": 161,
+   "name": "Shiv Choudhary",
+   "address": "Raigarh",
+   "phone": "8889475556",
+   "phones": "8889475556",
+   "source": "special-category"
+  },
+  {
+   "categoryCode": 161,
+   "name": "Dipak Agrawal",
+   "address": "Aditya Property, Raigarh",
+   "phone": "9907935577",
+   "phones": "9907935577",
+   "source": "special-category"
+  },
+  {
+   "categoryCode": 161,
+   "name": "Adhiraj Developers",
+   "address": "Shop No.10 Sai Haritage Dhimrapur, Raigarh",
+   "phone": "8966009933",
+   "phones": "8966009933",
+   "source": "special-category"
+  },
+  {
+   "categoryCode": 197,
+   "name": "Dilip Agrawal",
+   "address": "Rambhatha, Raigarh",
+   "phone": "9425252714",
+   "phones": "9425252714",
+   "source": "special-category"
+  },
+  {
+   "categoryCode": 197,
+   "name": "Shyam Sidar",
+   "address": "Raigarh",
+   "phone": "7869100435",
+   "phones": "7869100435",
+   "source": "special-category"
+  },
+  {
+   "categoryCode": 118,
+   "name": "Mr. Rajesh Denial",
+   "address": "Govt. H.S. School, Chakradhar Nagar, Raigarh",
+   "phone": "9826335975",
+   "phones": "9826335975",
+   "source": "special-category"
+  },
+  {
+   "categoryCode": 118,
+   "name": "Lokmanya Tilak School",
+   "address": "Chakradhar Nagar, Raigarh",
+   "phone": "9098554576",
+   "phones": "9098554576",
+   "source": "special-category"
+  },
+  {
+   "categoryCode": 118,
+   "name": "Natwar High School",
+   "address": "Station Road, Raigarh",
+   "phone": "9827103003",
+   "phones": "9827103003",
+   "source": "special-category"
+  },
+  {
+   "categoryCode": 118,
+   "name": "Navin Kanya Sala",
+   "address": "In Front of Girls College, Raigarh",
+   "phone": "9926129677",
+   "phones": "9926129677",
+   "source": "special-category"
+  },
+  {
+   "categoryCode": 118,
+   "name": "Saskiya Chandmari High School",
+   "address": "Cercuit House Road, Raigarh",
+   "phone": "9826191916",
+   "phones": "9826191916",
+   "source": "special-category"
+  },
+  {
+   "categoryCode": 118,
+   "name": "Saskiya Putri Sala",
+   "address": "Palace Road, Raigarh",
+   "phone": "9981560160",
+   "phones": "9981560160",
+   "source": "special-category"
+  },
+  {
+   "categoryCode": 118,
+   "name": "Ranjit Public Shcool",
+   "address": "Amli Bhouna, Raigarh",
+   "phone": "9691463945",
+   "phones": "9691463945",
+   "source": "special-category"
+  },
+  {
+   "categoryCode": 118,
+   "name": "Guru Dr. ona Eng. Mid. School",
+   "address": "Near TV Tower Road, Raigarh",
+   "phone": "9926115898",
+   "phones": "9926115898",
+   "source": "special-category"
+  },
+  {
+   "categoryCode": 118,
+   "name": "Aryan World School",
+   "address": "Khairpur, Raigarh",
+   "phone": "9993567892",
+   "phones": "9993567892",
+   "source": "special-category"
+  },
+  {
+   "categoryCode": 118,
+   "name": "Sant Maikel Hr. Sec. School",
+   "address": "Rambhata Road, Raigarh",
+   "phone": "07762231560",
+   "phones": "07762231560",
+   "source": "special-category"
+  },
+  {
+   "categoryCode": 118,
+   "name": "Guru Dr. on Hr. Sec. School",
+   "address": "Chote Atarmuda, Raigarh",
+   "phone": "9755919058",
+   "phones": "9755919058",
+   "source": "special-category"
+  },
+  {
+   "categoryCode": 118,
+   "name": "Ramkrishn Vivekanand Mission",
+   "address": "Old Commerce College, Raigarh",
+   "phone": "07762235256",
+   "phones": "07762235256",
+   "source": "special-category"
+  },
+  {
+   "categoryCode": 118,
+   "name": "Bachpan Play School",
+   "address": "Near BSNL Office, Raigarh",
+   "phone": "8889223555",
+   "phones": "8889223555",
+   "source": "special-category"
+  },
+  {
+   "categoryCode": 118,
+   "name": "Gyan Ganga Adarsh Vidyalay",
+   "address": "Kewda Badi Bus Stand, Raigarh",
+   "phone": "9827917001",
+   "phones": "9827917001",
+   "source": "special-category"
+  },
+  {
+   "categoryCode": 118,
+   "name": "Saraswati Shisu Mandir",
+   "address": "Kewda Badi Bus Stand, Laxmipur, Raigarh",
+   "phone": "9993597084",
+   "phones": "9993597084",
+   "source": "special-category"
+  },
+  {
+   "categoryCode": 118,
+   "name": "Carmel Girls Hr. Sec. School",
+   "address": "Laxmipur, Raigarh",
+   "phone": "07762232212",
+   "phones": "07762232212",
+   "source": "special-category"
+  },
+  {
+   "categoryCode": 118,
+   "name": "Sai Baba Adarsh Hr. Sec. School",
+   "address": "Kaser Para, Raigarh",
+   "phone": "9993805133",
+   "phones": "9993805133",
+   "source": "special-category"
+  },
+  {
+   "categoryCode": 118,
+   "name": "Sant Maikel Eng. Medium School",
+   "address": "Rambhata Road, Raigarh",
+   "phone": "07762232151",
+   "phones": "07762232151",
+   "source": "special-category"
+  },
+  {
+   "categoryCode": 118,
+   "name": "Govt. Girls Hr. Sec. School",
+   "address": "Palce Road, Raigarh",
+   "phone": "07762224445",
+   "phones": "07762224445",
+   "source": "special-category"
+  },
+  {
+   "categoryCode": 118,
+   "name": "Asel Baby Land School",
+   "address": "Darogapara, near Budhi Mai Mandir, Raigarh",
+   "phone": "8889766667",
+   "phones": "8889766667",
+   "source": "special-category"
+  },
+  {
+   "categoryCode": 118,
+   "name": "Seth Kirodimal Adarsh Bal Mandir School",
+   "address": "Sati Gudi Chowk, Raigarh",
+   "phone": "8349069121",
+   "phones": "8349069121",
+   "source": "special-category"
+  },
+  {
+   "categoryCode": 118,
+   "name": "Bharti Eng. Medium School",
+   "address": "Station Road Behind Post Office, Raigarh",
+   "phone": "7869197809",
+   "phones": "7869197809",
+   "source": "special-category"
+  },
+  {
+   "categoryCode": 118,
+   "name": "Rainbow Eng. Medium School",
+   "address": "Boirdadar, Sailendra Nagar, Bank Colony, Raigarh",
+   "phone": "9575776677",
+   "phones": "9575776677",
+   "source": "special-category"
+  },
+  {
+   "categoryCode": 118,
+   "name": "Career School",
+   "address": "Shree Ram Colony, Behind Stadium, Raigarh",
+   "phone": "9425252622",
+   "phones": "9425252622",
+   "source": "special-category"
+  },
+  {
+   "categoryCode": 118,
+   "name": "Pragya Hr. Sec. School",
+   "address": "Gaytri Dham, Boirdadar, Raigarh",
+   "phone": "9752546891",
+   "phones": "9752546891",
+   "source": "special-category"
+  },
+  {
+   "categoryCode": 118,
+   "name": "Gyan Deep Public School",
+   "address": "Boirdadar Road, Raigarh",
+   "phone": "9907966871",
+   "phones": "9907966871",
+   "source": "special-category"
+  },
+  {
+   "categoryCode": 118,
+   "name": "Anand Marg Primary School",
+   "address": "Beladula, Raigarh",
+   "phone": "9993391484",
+   "phones": "9993391484",
+   "source": "special-category"
+  },
+  {
+   "categoryCode": 118,
+   "name": "Indian Play School",
+   "address": "In Front of Carmel School Dhimrapur Road, Raigarh",
+   "phone": "8966996633",
+   "phones": "8966996633",
+   "source": "special-category"
+  },
+  {
+   "categoryCode": 118,
+   "name": "Mr. Sudhir Nandey",
+   "address": "Bhawani Shankar Shadangi School, Raigarh",
+   "phone": "9179877351",
+   "phones": "9179877351",
+   "source": "special-category"
+  },
+  {
+   "categoryCode": 118,
+   "name": "Nanhey Kadam Nursery School",
+   "address": "Vikas Nagar Gali No.3 Kotra Rod, Raigarh",
+   "phone": "9644633301",
+   "phones": "9644633301",
+   "source": "special-category"
+  },
+  {
+   "categoryCode": 118,
+   "name": "Shemrock Wonder World",
+   "address": "Dindayal Puram Colony, Raigarh",
+   "phone": "9993714455",
+   "phones": "9993714455",
+   "source": "special-category"
+  },
+  {
+   "categoryCode": 118,
+   "name": "Shri Sai Play School",
+   "address": "Dhimrapur Chowk, Raigarh",
+   "phone": "9407655093",
+   "phones": "9407655093",
+   "source": "special-category"
+  },
+  {
+   "categoryCode": 118,
+   "name": "Mini Mirecals Play School",
+   "address": "Handi Chowk Gousala Road, Raigarh",
+   "phone": "9669235200",
+   "phones": "9669235200",
+   "source": "special-category"
+  },
+  {
+   "categoryCode": 198,
+   "name": "Abhisekh Goyal",
+   "address": "Kotra Road, Raigarh",
+   "phone": "9691538071",
+   "phones": "9691538071",
+   "source": "special-category"
+  },
+  {
+   "categoryCode": 198,
+   "name": "Arun Sir",
+   "address": "Kotra Road, Raigarh",
+   "phone": "9981207993",
+   "phones": "9981207993",
+   "source": "special-category"
+  },
+  {
+   "categoryCode": 198,
+   "name": "Ramesh Padi",
+   "address": "Baikunthpur Raigarh",
+   "phone": "9907447520",
+   "phones": "9907447520",
+   "source": "special-category"
+  },
+  {
+   "categoryCode": 198,
+   "name": "Jayraam Sahu",
+   "address": "Raut Para Bangla Para, Raigarh",
+   "phone": "7869547604",
+   "phones": "7869547604",
+   "source": "special-category"
+  },
+  {
+   "categoryCode": 198,
+   "name": "Shyam Katorey (com.)",
+   "address": "Kotra Road, Raigarh",
+   "phone": "8349069121",
+   "phones": "8349069121",
+   "source": "special-category"
+  },
+  {
+   "categoryCode": 198,
+   "name": "Kashiram Dewangan (com.)",
+   "address": "Kosta Para, Raigarh",
+   "phone": "9981476787",
+   "phones": "9981476787",
+   "source": "special-category"
+  },
+  {
+   "categoryCode": 198,
+   "name": "Puspa Matani (com.)",
+   "address": "Sindhi Colony, Raigarh",
+   "phone": "9039875819",
+   "phones": "9039875819",
+   "source": "special-category"
+  },
+  {
+   "categoryCode": 198,
+   "name": "Abhishek Shukla",
+   "address": "Chakradhar Nagar, Raigarh",
+   "phone": "9770186850",
+   "phones": "9770186850",
+   "source": "special-category"
+  },
+  {
+   "categoryCode": 198,
+   "name": "Shikha Sharma (com.)",
+   "address": "Daroga Rapa, Raigarh",
+   "phone": "7566871474",
+   "phones": "7566871474",
+   "source": "special-category"
+  },
+  {
+   "categoryCode": 198,
+   "name": "Sandeep Manjhi",
+   "address": "Sonar Para Ganja Chowk, Raigarh",
+   "phone": "9098769189",
+   "phones": "9098769189",
+   "source": "special-category"
+  },
+  {
+   "categoryCode": 198,
+   "name": "Ravish Agrawal",
+   "address": "Daroga Rapa, Raigarh",
+   "phone": "9827112278",
+   "phones": "9827112278",
+   "source": "special-category"
+  },
+  {
+   "categoryCode": 198,
+   "name": "Thawait Sir",
+   "address": "Candani Chowk, Raigarh",
+   "phone": "9827114858",
+   "phones": "9827114858",
+   "source": "special-category"
+  },
+  {
+   "categoryCode": 198,
+   "name": "Saroj Kumbhkar (englah)",
+   "address": "Raigarh",
+   "phone": "9425755981",
+   "phones": "9425755981",
+   "source": "special-category"
+  },
+  {
+   "categoryCode": 198,
+   "name": "Uttam Sahu",
+   "address": "Behind Stadium Shriram Colony, Raigarh",
+   "phone": "7723007218",
+   "phones": "7723007218",
+   "source": "special-category"
+  },
+  {
+   "categoryCode": 198,
+   "name": "Mrs.rakhanda Mam",
+   "address": "Behind Stadium Shriram Colony, Raigarh",
+   "phone": "9926973654",
+   "phones": "9926973654",
+   "source": "special-category"
+  },
+  {
+   "categoryCode": 198,
+   "name": "Nirmal Paney",
+   "address": "Station Chowk, Raigarh",
+   "phone": "9907759847",
+   "phones": "9907759847",
+   "source": "special-category"
+  },
+  {
+   "categoryCode": 198,
+   "name": "Nishad Sir",
+   "address": "Panjari Plant, Raigarh",
+   "phone": "9098143997",
+   "phones": "9098143997",
+   "source": "special-category"
+  },
+  {
+   "categoryCode": 198,
+   "name": "Karan Manikpuri",
+   "address": "Kotra Road, Raigarh",
+   "phone": "9827179533",
+   "phones": "9827179533",
+   "source": "special-category"
+  },
+  {
+   "categoryCode": 198,
+   "name": "Miss Chetna Dewangan",
+   "address": "Sanjay Nagar, Chakradhar Nagar, Raigarh",
+   "phone": "9770730931",
+   "phones": "9770730931",
+   "source": "special-category"
+  },
+  {
+   "categoryCode": 198,
+   "name": "Mr. S.K. Shashak",
+   "address": "Govt. H.S. School, Chakradhar Nagar, Raigarh",
+   "phone": "9827916572",
+   "phones": "9827916572",
+   "source": "special-category"
+  },
+  {
+   "categoryCode": 198,
+   "name": "Mr. R. K. Sharma",
+   "address": "Govt. H.S. School, Chakradhar Nagar, Raigarh",
+   "phone": "9752685148",
+   "phones": "9752685148",
+   "source": "special-category"
+  },
+  {
+   "categoryCode": 198,
+   "name": "Mrs. Rashmi Pandey",
+   "address": "Govt. H.S. School, Chakradhar Nagar, Raigarh",
+   "phone": "9425570924",
+   "phones": "9425570924",
+   "source": "special-category"
+  },
+  {
+   "categoryCode": 198,
+   "name": "Suraj Girisgoswami",
+   "address": "Bajirao Para, Raigarh",
+   "phone": "8817567487",
+   "phones": "8817567487",
+   "source": "special-category"
+  },
+  {
+   "categoryCode": 198,
+   "name": "Venu Advani",
+   "address": "Raigarh",
+   "phone": "9179018986",
+   "phones": "9179018986",
+   "source": "special-category"
+  },
+  {
+   "categoryCode": 162,
+   "name": "Sandeep Sharma",
+   "address": "Kewdabadi Bus Stand, Raigarh",
+   "phone": "8349332222",
+   "phones": "8349332222",
+   "source": "special-category"
+  },
+  {
+   "categoryCode": 162,
+   "name": "Badal",
+   "address": "Prem Pratap Colony, Raigarh",
+   "phone": "9039772477",
+   "phones": "9039772477",
+   "source": "special-category"
+  },
+  {
+   "categoryCode": 162,
+   "name": "Vikash Agrawal",
+   "address": "Laxmipur Sabji Market, Raigarh",
+   "phone": "8349338888",
+   "phones": "8349338888",
+   "source": "special-category"
+  },
+  {
+   "categoryCode": 162,
+   "name": "Balaji Travels",
+   "address": "Dimrapur Chowk, Raigarh",
+   "phone": "9329547395",
+   "phones": "9329547395",
+   "source": "special-category"
+  },
+  {
+   "categoryCode": 162,
+   "name": "Vishnu Saraf",
+   "address": "Vikas Nagar Kotra Road, Raigarh",
+   "phone": "9329212894",
+   "phones": "9329212894",
+   "source": "special-category"
+  },
+  {
+   "categoryCode": 162,
+   "name": "Prince Agrawal",
+   "address": "Shri Shyam Baba Travels, Raigarh",
+   "phone": "9826705888",
+   "phones": "9826705888",
+   "source": "special-category"
+  },
+  {
+   "categoryCode": 162,
+   "name": "Arvind Singh Thakur",
+   "address": "Ramnivas Talkies",
+   "phone": "9770181511",
+   "phones": "9770181511",
+   "source": "special-category"
+  },
+  {
+   "categoryCode": 162,
+   "name": "Subham Alam",
+   "address": "Ramnivas Talkies Chowk, Raigarh",
+   "phone": "9977511812",
+   "phones": "9977511812",
+   "source": "special-category"
+  },
+  {
+   "categoryCode": 162,
+   "name": "Rahul Travels",
+   "address": "Sati Gudi Chowk, Raigarh",
+   "phone": "9098188889",
+   "phones": "9098188889",
+   "source": "special-category"
+  },
+  {
+   "categoryCode": 162,
+   "name": "Vishwakarma Tour & Travels",
+   "address": "Kotra Road near Chuna Bhatta, Raigarh",
+   "phone": "9981630544",
+   "phones": "9981630544",
+   "source": "special-category"
+  },
+  {
+   "categoryCode": 162,
+   "name": "Abk Travels",
+   "address": "Rambhata Road, Raigarh",
+   "phone": "9827173868",
+   "phones": "9827173868",
+   "source": "special-category"
+  },
+  {
+   "categoryCode": 162,
+   "name": "Sahil Tour & Travels",
+   "address": "Baikunthpur, Raigarh",
+   "phone": "9933194410",
+   "phones": "9933194410",
+   "source": "special-category"
+  },
+  {
+   "categoryCode": 162,
+   "name": "Umesh Travels",
+   "address": "Dimrapur near Jindal Regency, Raigarh",
+   "phone": "9425252042",
+   "phones": "9425252042",
+   "source": "special-category"
+  },
+  {
+   "categoryCode": 129,
+   "name": "SKILZ Yog Meditation & Adhyatma",
+   "address": "Anathlaya Road, Raigarh",
+   "phone": "9907079300",
+   "phones": "9907079300",
+   "source": "special-category"
+  },
+  {
+   "categoryCode": 115,
+   "name": "Canary Academy",
+   "address": "Housing Board Colony, Raigarh",
+   "phone": "9753165888",
+   "phones": "9753165888",
+   "source": "special-category"
+  },
+  {
+   "categoryCode": 115,
+   "name": "EEEI Spoken English Centre",
+   "address": "Sunday Market",
+   "phone": "9827177502",
+   "phones": "9827177502",
+   "source": "special-category"
+  },
+  {
+   "categoryCode": 116,
+   "name": "Maa Mangla College",
+   "address": "Jindal Road Raigarh",
+   "phone": "9300023158",
+   "phones": "9300023158, 9425223158, 9300082930",
+   "source": "special-category"
+  },
+  {
+   "categoryCode": 211,
+   "name": "Indu Motor Dr. iving School",
+   "address": "Kotra Road Bypass Gajandpuram Colony",
+   "phone": "9425275172",
+   "phones": "9425275172, 9826183453",
+   "source": "special-category"
+  },
+  {
+   "categoryCode": 211,
+   "name": "Lakshya Motor Training & Engi School",
+   "address": "Baba Dham Kalmi Kosamnara Basti",
+   "phone": "9977405354",
+   "phones": "9977405354, 9827119691",
+   "source": "special-category"
+  },
+  {
+   "categoryCode": 152,
+   "name": "Bada Ali",
+   "address": "Prem Pratap Colony, Raigarh",
+   "phone": "8435329747",
+   "phones": "8435329747",
+   "source": "special-category"
+  },
+  {
+   "categoryCode": 123,
+   "name": "Dr. umesh Sharma",
+   "address": "Raigarh",
+   "phone": "9893825282",
+   "phones": "9893825282",
+   "source": "special-category"
+  },
+  {
+   "categoryCode": 210,
+   "name": "Varun Kumar",
+   "address": "Sonar Para Ganja Chowk, Raigarh",
+   "phone": "9827982286",
+   "phones": "9827982286",
+   "source": "special-category"
+  },
+  {
+   "categoryCode": 210,
+   "name": "Sushil Ramdas Agrawal",
+   "address": "Candani Chowk, Raigarh",
+   "phone": "9755150000",
+   "phones": "9755150000",
+   "source": "special-category"
+  },
+  {
+   "categoryCode": 115,
+   "name": "Air Hostess Academy",
+   "address": "Rajeev Nagar, Shivam Vihar Colony, Raigarh",
+   "phone": "07762239191",
+   "phones": "07762239191",
+   "source": "special-category"
+  },
+  {
+   "categoryCode": 115,
+   "name": "Indian Television Institute",
+   "address": "Ramnivas Talkies Complex, Raigarh",
+   "phone": "9827934271",
+   "phones": "9827934271",
+   "source": "special-category"
+  },
+  {
+   "categoryCode": 106,
+   "name": "Indresh Gurula",
+   "address": "Bapu Nagar, Raigarh",
+   "phone": "9752739053",
+   "phones": "9752739053",
+   "source": "special-category"
+  },
+  {
+   "categoryCode": 106,
+   "name": "Rajendra Deep",
+   "address": "Bapu Nagar, Raigarh",
+   "phone": "8897279683",
+   "phones": "8897279683",
+   "source": "special-category"
+  },
+  {
+   "categoryCode": 112,
+   "name": "A.sharma",
+   "address": "Handi Chowk, Raigarh",
+   "phone": "9826115811",
+   "phones": "9826115811",
+   "source": "special-category"
+  },
+  {
+   "categoryCode": 165,
+   "name": "ID Security Zone",
+   "address": "Sattigudi Chowk Baikunthpur, Raigarh",
+   "phone": "8965031732",
+   "phones": "8965031732",
+   "source": "special-category"
+  },
+  {
+   "categoryCode": 147,
+   "name": "Shri Maruri Courier",
+   "address": "Ramniwas Talkies Coplex, Raigarh",
+   "phone": "8085093688",
+   "phones": "8085093688",
+   "source": "special-category"
+  },
+  {
+   "categoryCode": 152,
+   "name": "N.P. Event Planner & Organizer",
+   "address": "Bajirao Para, Raigarh",
+   "phone": "9098608015",
+   "phones": "9098608015",
+   "source": "special-category"
+  },
+  {
+   "categoryCode": 135,
+   "name": "Rak Academy",
+   "address": "Vikas Nagar Gali No.3 Kotra Rod, Raigarh",
+   "phone": "9827159977",
+   "phones": "9827159977",
+   "source": "special-category"
+  },
+  {
+   "categoryCode": 152,
+   "name": "Rishabh Jain",
+   "address": "Raigarh",
+   "phone": "9691512828",
+   "phones": "9691512828",
+   "source": "special-category"
+  },
+  {
+   "categoryCode": 194,
+   "name": "Game-station",
+   "address": "Shop no. 7 Anathlaya Complex, Raigarh",
+   "phone": "9827911144",
+   "phones": "9827911144",
+   "source": "special-category"
+  },
+  {
+   "categoryCode": 118,
+   "name": "Lion's Public School",
+   "address": "Odisha Road Garumriya Raigarh",
+   "phone": null,
+   "phones": null,
+   "source": "special-category"
+  },
+  {
+   "categoryCode": 159,
+   "name": "Sudip Thakur",
+   "address": "In Front of Gurunanak School, Raigarh",
+   "phone": "9993246195",
+   "phones": "9993246195",
+   "source": "special-category"
+  },
+  {
+   "categoryCode": 118,
+   "name": "Central School Raigarh",
+   "address": "Chandmari, Raigarh",
+   "phone": "07762223238",
+   "phones": "07762223238",
+   "source": "school-list"
+  },
+  {
+   "categoryCode": 118,
+   "name": "Govt. Ravishankar Prathmic Vidyalay",
+   "address": "Chandmari, Raigarh",
+   "phone": "9827891949",
+   "phones": "9827891949",
+   "source": "school-list"
+  },
+  {
+   "categoryCode": 118,
+   "name": "Bhawani Bal Vidya Mandir Hr. Sec. School",
+   "address": "Chandmari, Raigarh",
+   "phone": "7828064760",
+   "phones": "7828064760",
+   "source": "school-list"
+  },
+  {
+   "categoryCode": 118,
+   "name": "Tapasvini Vidya Mandir",
+   "address": "Chandmari, Raigarh",
+   "phone": "8817806033",
+   "phones": "8817806033",
+   "source": "school-list"
+  },
+  {
+   "categoryCode": 118,
+   "name": "Prathmik Sala Indira Nagar, Raigarh",
+   "address": "Indira Nagar, Raigarh",
+   "phone": "9589628644",
+   "phones": "9589628644",
+   "source": "school-list"
+  },
+  {
+   "categoryCode": 118,
+   "name": "Sarv Pragti Vidya Mandir",
+   "address": "Indira Nagar, Raigarh",
+   "phone": "7828065342",
+   "phones": "7828065342",
+   "source": "school-list"
+  },
+  {
+   "categoryCode": 118,
+   "name": "Kids Guru",
+   "address": "Prem Nagar, Raigarh",
+   "phone": "9893288286",
+   "phones": "9893288286",
+   "source": "school-list"
+  },
+  {
+   "categoryCode": 118,
+   "name": "Municpal School",
+   "address": "Ramlila Maidan, Raigarh",
+   "phone": "07762231409",
+   "phones": "07762231409",
+   "source": "school-list"
+  },
+  {
+   "categoryCode": 118,
+   "name": "Natwar Hr. Sec. School",
+   "address": "Station Chowk, Raigarh",
+   "phone": "07762226263",
+   "phones": "07762226263",
+   "source": "school-list"
+  },
+  {
+   "categoryCode": 118,
+   "name": "Shri Jagdamba Vidya Mandir, Raigarh",
+   "address": "TV Tower Chote Atarmuda, Raigarh",
+   "phone": "8817949781",
+   "phones": "8817949781",
+   "source": "school-list"
+  },
+  {
+   "categoryCode": 118,
+   "name": "Maharshi Vidya Mandir",
+   "address": "Vijaypur, Boirdadar, Raigarh",
+   "phone": "07762215666",
+   "phones": "07762215666",
+   "source": "school-list"
+  },
+  {
+   "categoryCode": 118,
+   "name": "D.A.V. Convent School",
+   "address": "Ward no. 6 H.no. 1027 Chandmari, Raigarh",
+   "phone": "9407753602",
+   "phones": "9407753602",
+   "source": "school-list"
+  }
+ ]
+}
