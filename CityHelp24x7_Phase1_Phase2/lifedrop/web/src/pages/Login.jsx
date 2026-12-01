@@ -443,7 +443,7 @@ export default function Login() {
           <p className="text-center text-xs text-slate-500 pt-5 border-t border-slate-100 mt-5">
             Don't have an account yet?{' '}
             <Link to="/register" className="text-primary-700 font-bold hover:underline">
-              Register as Donor or Recipient
+              Create a free account
             </Link>
           </p>
         </div>

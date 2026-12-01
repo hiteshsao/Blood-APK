@@ -94,7 +94,8 @@ public class User {
     private Boolean available = true;
 
     @Builder.Default
-    @Column(name = "donor_enabled", nullable = false)
+    // DB default lets the column be added to an existing users table (old rows get false).
+    @Column(name = "donor_enabled", nullable = false, columnDefinition = "boolean default false not null")
     private Boolean donorEnabled = false;
 
     @Column(name = "last_donated_date")
