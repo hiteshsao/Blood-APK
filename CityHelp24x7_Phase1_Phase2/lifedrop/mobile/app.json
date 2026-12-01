@@ -10,7 +10,7 @@
     "splash": {
       "image": "./assets/splash-icon.png",
       "resizeMode": "contain",
-      "backgroundColor": "#7F1D1D"
+      "backgroundColor": "#FFFFFF"
     },
     "ios": {
       "supportsTablet": true,
@@ -22,7 +22,7 @@
     "android": {
       "package": "com.lifedrop.app",
       "adaptiveIcon": {
-        "backgroundColor": "#B91C1C",
+        "backgroundColor": "#003131",
         "foregroundImage": "./assets/adaptive-icon.png"
       },
       "permissions": [
@@ -57,7 +57,15 @@
           "color": "#DC2626"
         }
       ],
-      "expo-splash-screen",
+      [
+        "expo-splash-screen",
+        {
+          "image": "./assets/splash-icon.png",
+          "imageWidth": 200,
+          "resizeMode": "contain",
+          "backgroundColor": "#FFFFFF"
+        }
+      ],
       "expo-status-bar"
     ],
     "extra": {

@@ -70,12 +70,30 @@ export default {
           '0%': { opacity: '1', transform: 'scale(1)' },
           '100%': { opacity: '0', transform: 'scale(1.08)', visibility: 'hidden' },
         },
+        // Logo intro: emblem spins in, then the banner unrolls while the logo slides into place
+        'spin-pop': {
+          '0%': { opacity: '0', transform: 'scale(0.25) rotate(-200deg)' },
+          '30%': { opacity: '1' },
+          '75%': { transform: 'scale(1.06) rotate(6deg)' },
+          '100%': { opacity: '1', transform: 'scale(1) rotate(0deg)' },
+        },
+        'unroll': {
+          '0%': { clipPath: 'inset(0 71.5% 0 0)' },
+          '100%': { clipPath: 'inset(0 0 0 0)' },
+        },
+        'logo-slide': {
+          '0%': { transform: 'translateX(34%)' },
+          '100%': { transform: 'translateX(0)' },
+        },
       },
       animation: {
         'fade-up': 'fade-up 0.6s cubic-bezier(0.22, 1, 0.36, 1) both',
         'pop-in': 'pop-in 0.55s cubic-bezier(0.22, 1, 0.36, 1) both',
         'ring-pulse': 'ring-pulse 1.8s ease-out infinite',
-        'intro-out': 'intro-out 0.45s ease-in 1.6s forwards',
+        'intro-out': 'intro-out 0.3s ease-in 1.4s forwards',
+        'spin-pop': 'spin-pop 0.5s cubic-bezier(0.22, 1, 0.36, 1) both',
+        'unroll': 'unroll 0.45s cubic-bezier(0.65, 0, 0.35, 1) 0.5s both',
+        'logo-slide': 'logo-slide 0.45s cubic-bezier(0.65, 0, 0.35, 1) 0.5s both',
       },
       backgroundImage: {
         'gradient-brand': 'linear-gradient(135deg, #7F1D1D 0%, #B91C1C 55%, #DC2626 100%)',

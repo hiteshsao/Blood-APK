@@ -1,7 +1,6 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import {
-  Building2,
   AlertTriangle,
   Menu,
   X,
@@ -154,21 +153,13 @@ export default function Navbar() {
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="flex items-center justify-between h-20">
           
-          {/* MyCityZone Logo */}
-          <Link to="/" className="flex items-center gap-3 group focus:outline-none rounded-lg">
-            <div className="relative w-11 h-11 rounded-2xl bg-gradient-brand p-2 flex items-center justify-center text-white shadow-md shadow-red-900/20 group-hover:scale-105 transition-transform">
-              <Building2 className="w-6 h-6" />
-              <span className="absolute -top-1 -right-1 w-3.5 h-3.5 rounded-full bg-red-500 border-2 border-white" />
-            </div>
-            <div className="flex flex-col">
-              <div className="flex items-baseline text-2xl font-black tracking-tight leading-none">
-                <span className="text-[#0F172A]">MyCity</span>
-                <span className="text-brand-600">Zone</span>
-              </div>
-              <span className="text-[9px] font-bold text-slate-400 tracking-widest uppercase mt-0.5">
-                Services • Blood • Help
-              </span>
-            </div>
+          {/* Brand logo: City Ads Solution / MYCITYZONES */}
+          <Link to="/" className="flex items-center group focus:outline-none rounded-lg" aria-label="MyCityZone home">
+            <img
+              src="/brand-logo.png"
+              alt="City Ads Solution - MYCITYZONES"
+              className="h-11 sm:h-12 w-auto group-hover:scale-[1.02] transition-transform"
+            />
           </Link>
 
           {/* Center Links (Desktop) */}

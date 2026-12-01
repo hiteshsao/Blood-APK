@@ -16,7 +16,6 @@ import { CityProvider } from './src/context/CityContext';
 import './src/modules/services';
 import './src/modules/directory';
 import AppNavigator from './src/navigation/AppNavigator';
-import { colors } from './src/theme/colors';
 
 export default function App() {
   const [fontsLoaded] = useFonts({
@@ -30,7 +29,7 @@ export default function App() {
   // Fonts load in a moment; keep the brand colour on screen so the animated intro
   // (AppNavigator -> SplashScreen) starts only once, with the right fonts.
   if (!fontsLoaded) {
-    return <View style={{ flex: 1, backgroundColor: colors.brand.dark }} />;
+    return <View style={{ flex: 1, backgroundColor: '#FFFFFF' }} />;
   }
 
   return (
