@@ -84,20 +84,23 @@ export const AuthProvider = ({ children }) => {
             }
           }
 
-          // Verify token against backend
-          try {
-            const verifiedUser = await authApi.getCurrentUser();
-            if (isMounted && verifiedUser) {
-              setUser(verifiedUser);
-              await saveToStorage(USER_STORAGE_KEY, JSON.stringify(verifiedUser));
-            }
-          } catch (apiErr) {
-            console.log('[LifeDrop Auth] Session validation error or offline:', apiErr?.message);
-            // If it's a 401, logout will be handled; otherwise preserve cached user for offline viewing
-            if (apiErr?.response?.status === 401) {
-              await logout();
-            }
-          }
+          // Verify the token in the BACKGROUND. The app opens right away with the cached user;
+          // the server may be asleep (Render free: ~50 s to wake) or the phone offline, and the
+          // opening animation must never wait for that. A 401 signs the user out automatically.
+          authApi
+            .getCurrentUser()
+            .then(async (verifiedUser) => {
+              if (isMounted && verifiedUser) {
+                setUser(verifiedUser);
+                await saveToStorage(USER_STORAGE_KEY, JSON.stringify(verifiedUser));
+              }
+            })
+            .catch(async (apiErr) => {
+              console.log('[MyCityZone Auth] Session check failed or offline:', apiErr?.message);
+              if (apiErr?.response?.status === 401) {
+                await logout();
+              }
+            });
         }
       } catch (err) {
         console.warn('[LifeDrop Auth] Restore session failed:', err?.message);

@@ -32,11 +32,21 @@ public class OtpConfig {
             Environment env,
             ObjectProvider<JavaMailSender> mailSenderProvider,
             @Value("${app.otp.mail-enabled:true}") boolean mailEnabled,
-            @Value("${app.mail.from:no-reply@lifedrop.app}") String fromAddress
+            @Value("${app.mail.from:no-reply@lifedrop.app}") String fromAddress,
+            @Value("${app.mail.from-name:MyCityZone}") String fromName,
+            @Value("${app.mail.brevo-api-key:}") String brevoApiKey,
+            @Value("${app.mail.brevo-url:https://api.brevo.com}") String brevoUrl,
+            ObjectProvider<org.springframework.web.client.RestClient.Builder> restClientBuilder
     ) {
         boolean isDev = Arrays.asList(env.getActiveProfiles()).contains("dev");
         if (isDev || !mailEnabled) {
             return new LoggingOtpMailSender();
+        }
+        // Preferred on Render free (SMTP ports are blocked there): Brevo HTTPS API
+        if (brevoApiKey != null && !brevoApiKey.isBlank()) {
+            org.springframework.web.client.RestClient.Builder b = restClientBuilder.getIfAvailable(
+                    org.springframework.web.client.RestClient::builder);
+            return new com.lifedrop.service.mail.BrevoOtpMailSender(b, brevoUrl, brevoApiKey.trim(), fromAddress, fromName);
         }
         JavaMailSender mailSender = mailSenderProvider.getIfAvailable();
         if (mailSender == null) {

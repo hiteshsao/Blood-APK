@@ -27,11 +27,11 @@ public class SmtpOtpMailSender implements OtpMailSender {
                 message.setFrom(fromAddress);
             }
             message.setTo(toEmail);
-            message.setSubject("Your LifeDrop login code");
-            message.setText("Your LifeDrop login code is " + otpCode + ". It expires in 5 minutes. If you did not request this, you can ignore this email.");
+            message.setSubject("Your MyCityZone code: " + otpCode);
+            message.setText(MailTexts.text(otpCode));
 
             mailSender.send(message);
-            log.info("Sent LifeDrop login OTP email to {}", toEmail);
+            log.info("Sent MyCityZone OTP email to {}", toEmail);
         } catch (Exception e) {
             // Per security specification: log error message only, never the code or full body
             log.error("Failed to send OTP email to {}: {}", toEmail, e.getMessage());
