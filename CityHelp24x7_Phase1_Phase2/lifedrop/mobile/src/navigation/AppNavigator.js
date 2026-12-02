@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { NavigationContainer } from '@react-navigation/native';
 import { useAuth } from '../context/AuthContext';
 import { NotificationProvider } from '../context/NotificationContext';
@@ -10,10 +10,17 @@ import MainNavigator from './MainNavigator';
 export const AppNavigator = () => {
   const { token, loading } = useAuth();
   const [introDone, setIntroDone] = useState(false);
+  const [maxWaitOver, setMaxWaitOver] = useState(false);
 
-  // 1. Animated opening: plays once, waits for auth to load, then fades into the app.
+  // Safety net: never keep the user on the intro for more than 5 s, whatever happens.
+  useEffect(() => {
+    const t = setTimeout(() => setMaxWaitOver(true), 5000);
+    return () => clearTimeout(t);
+  }, []);
+
+  // 1. Animated opening: plays once, waits for the saved login to be read, then fades into the app.
   if (!introDone) {
-    return <SplashScreen ready={!loading} onFinish={() => setIntroDone(true)} />;
+    return <SplashScreen ready={!loading || maxWaitOver} onFinish={() => setIntroDone(true)} />;
   }
 
   return (
