@@ -2,18 +2,23 @@ import React, { useCallback, useEffect, useState } from 'react';
 import {
   LayoutDashboard, Store, Users, Droplet, Flag, CheckCircle2, XCircle,
   Search, RefreshCw, Ban, Unlock, Phone, MapPin, BookOpen, Eye, EyeOff, Pencil, Plus, Star,
+  Siren, Megaphone, History,
 } from 'lucide-react';
 import axiosInstance from '../api/axiosInstance';
 import { useToast } from '../context/ToastContext';
 import { mediaUrl } from '../utils/media';
+import { ActivityLog, Broadcast, ExportButtons, Insights, LiveSos } from '../components/admin/DashboardSections';
 
 const TABS = [
   { key: 'overview', label: 'Overview', icon: LayoutDashboard },
+  { key: 'sos', label: 'Live SOS', icon: Siren },
   { key: 'businesses', label: 'Business approvals', icon: Store },
   { key: 'users', label: 'Users', icon: Users },
   { key: 'requests', label: 'Blood requests', icon: Droplet },
   { key: 'directory', label: 'Directory', icon: BookOpen },
   { key: 'reports', label: 'Reports', icon: Flag },
+  { key: 'broadcast', label: 'Broadcast', icon: Megaphone },
+  { key: 'activity', label: 'Activity log', icon: History },
 ];
 
 const STATUS_STYLE = {
@@ -83,6 +88,10 @@ function Overview({ goTo }) {
           </button>
         </div>
       )}
+      <Insights />
+      <div className="bg-white rounded-2xl border border-slate-100 shadow-card-soft p-4">
+        <ExportButtons />
+      </div>
     </div>
   );
 }
@@ -648,14 +657,14 @@ function Reports() {
 export default function Admin() {
   const [tab, setTab] = useState('overview');
   const [nonce, setNonce] = useState(0);
-  const Body = { overview: Overview, businesses: Businesses, users: UsersTab, requests: Requests, directory: DirectoryAdmin, reports: Reports }[tab];
+  const Body = { overview: Overview, businesses: Businesses, users: UsersTab, requests: Requests, directory: DirectoryAdmin, reports: Reports, sos: LiveSos, broadcast: Broadcast, activity: ActivityLog }[tab];
   return (
     <div className="min-h-screen bg-[#FFF8F8]">
       <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
         <div className="flex items-center justify-between">
           <div>
             <h1 className="text-3xl font-extrabold text-navy-900">Admin console</h1>
-            <p className="text-slate-500 text-sm mt-1">Approve businesses, moderate users and keep the directory genuine.</p>
+            <p className="text-slate-500 text-sm mt-1">Watch SOS, approve businesses, moderate users and keep the directory genuine.</p>
           </div>
           <button type="button" onClick={() => setNonce(nonce + 1)} className="flex items-center gap-1.5 text-sm font-bold text-brand-700 bg-white border border-brand-200 px-3 py-2 rounded-xl">
             <RefreshCw className="w-4 h-4" /> Refresh
