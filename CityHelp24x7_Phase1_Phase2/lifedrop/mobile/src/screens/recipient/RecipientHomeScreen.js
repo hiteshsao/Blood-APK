@@ -24,6 +24,7 @@ import Loader from '../../components/Loader';
 import NotificationBell from '../../components/NotificationBell';
 import SosBottomSheet from '../../components/SosBottomSheet';
 import { formatTimeAgo } from '../../utils/formatters';
+import { typeLabel } from '../../components/RequestTypeToggle';
 import { LAUNCH_AREA } from '../../config/launchArea';
 
 export const RecipientHomeScreen = ({ navigation }) => {
@@ -231,7 +232,7 @@ export const RecipientHomeScreen = ({ navigation }) => {
                   Patient: {latestRequest.patientName}
                 </Text>
                 <Text style={styles.latestUnits}>
-                  {latestRequest.unitsNeeded || 1} Unit(s) • 📍 {latestRequest.city || LAUNCH_AREA.city}
+                  {latestRequest.unitsNeeded || 1} unit(s) {typeLabel(latestRequest.requestType).toLowerCase()} • 📍 {latestRequest.mohalla || latestRequest.city || LAUNCH_AREA.city}
                 </Text>
                 <Text style={styles.latestTimeAgo}>
                   Created {formatTimeAgo(latestRequest.createdAt)}

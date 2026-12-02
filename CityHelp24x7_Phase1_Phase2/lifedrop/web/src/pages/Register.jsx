@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { Droplet, MapPin, AlertCircle, Navigation, BookOpen, Wrench, UserPlus } from 'lucide-react';
+import { Droplet, MapPin, AlertCircle, Navigation, BookOpen, Store, UserPlus } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import { useToast } from '../context/ToastContext';
 import { BLOOD_GROUPS } from '../utils/bloodCompatibility';
@@ -8,12 +8,12 @@ import { LAUNCH_AREA } from '../config/launchArea';
 
 const PERKS = [
   { icon: BookOpen, label: 'City directory' },
-  { icon: Wrench, label: 'Home services' },
+  { icon: Store, label: 'List your business' },
   { icon: Droplet, label: 'Blood help' },
 ];
 
 /**
- * One free account for everything (city directory, home services, blood help).
+ * One free account for everything (city directory, your business listing, blood help).
  * Becoming a blood donor is optional: blood group, age and location are asked only when the switch is on.
  */
 export default function Register() {
@@ -103,7 +103,13 @@ export default function Register() {
           ? { bloodGroup: formData.bloodGroup, age: parseInt(formData.age, 10), gender: formData.gender }
           : {}),
       };
-      await register(payload);
+      const data = await register(payload);
+      if (data?.verificationRequired) {
+        // Email code first; the site opens after the code is verified
+        toast.success(`Code sent to ${data.email}`);
+        navigate('/verify-email', { state: { email: data.email, next: isDonor ? '/donor/dashboard' : '/' } });
+        return;
+      }
       toast.success(`Welcome to MyCityZone, ${formData.name.trim().split(' ')[0]}!`);
       navigate(isDonor ? '/donor/dashboard' : '/', { replace: true });
     } catch (err) {

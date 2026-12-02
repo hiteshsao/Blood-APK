@@ -70,6 +70,50 @@ public class DirectoryListing {
     @Column(length = 40)
     private String source;
 
+    // ---------------------------------------------------------------- business profile (owner-managed)
+
+    /** User who owns and manages this business (null for imported listings nobody has claimed yet). */
+    @Column(name = "owner_id")
+    private Long ownerId;
+
+    /** Mohalla / ward / area, chosen from the city's locality list. */
+    @Column(length = 80)
+    private String mohalla;
+
+    @Column(length = 20)
+    private String whatsapp;
+
+    @Column(columnDefinition = "TEXT")
+    private String description;
+
+    /** Opening hours as the owner writes them, e.g. "10 AM - 9 PM, Sunday closed". */
+    @Column(length = 120)
+    private String hours;
+
+    /** Media id of the logo. */
+    @Column(name = "logo_id", length = 32)
+    private String logoId;
+
+    /** Media ids of the photos, comma-separated, in display order. */
+    @Column(name = "photo_ids", length = 200)
+    private String photoIds;
+
+    @Column(name = "latitude")
+    private Double latitude;
+
+    @Column(name = "longitude")
+    private Double longitude;
+
+    /** Admin can pin a listing to the top of its category. */
+    @Builder.Default
+    @Column(nullable = false, columnDefinition = "boolean default false not null")
+    private Boolean featured = false;
+
+    /** Owner's "open now" switch. */
+    @Builder.Default
+    @Column(name = "open_now", nullable = false, columnDefinition = "boolean default true not null")
+    private Boolean openNow = true;
+
     @Column(name = "created_at", nullable = false)
     private LocalDateTime createdAt;
 

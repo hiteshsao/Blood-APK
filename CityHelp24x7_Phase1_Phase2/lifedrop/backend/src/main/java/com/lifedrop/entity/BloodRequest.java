@@ -62,6 +62,26 @@ public class BloodRequest {
     @Column(name = "units_needed", nullable = false)
     private Integer unitsNeeded;
 
+    /** BLOOD or PLATELETS. DB default keeps old rows valid when the column is added. */
+    @Builder.Default
+    @Enumerated(EnumType.STRING)
+    @Column(name = "request_type", nullable = false, columnDefinition = "varchar(20) default 'BLOOD' not null")
+    private com.lifedrop.enums.RequestType requestType = com.lifedrop.enums.RequestType.BLOOD;
+
+    /** Patient address, Raigarh style: mohalla/ward, hospital, house/street, landmark. */
+    @Column(length = 120)
+    private String mohalla;
+
+    @Column(length = 160)
+    private String hospital;
+
+    /** House / street. Shown to the donor only after they accept. */
+    @Column(name = "address_line", length = 300)
+    private String addressLine;
+
+    @Column(length = 160)
+    private String landmark;
+
     @Enumerated(EnumType.STRING)
     @Column(nullable = false)
     private Urgency urgency;
@@ -113,6 +133,9 @@ public class BloodRequest {
         }
         if (status == null) {
             status = RequestStatus.PENDING;
+        }
+        if (requestType == null) {
+            requestType = com.lifedrop.enums.RequestType.BLOOD;
         }
         if (urgency == null) {
             urgency = Urgency.NORMAL;

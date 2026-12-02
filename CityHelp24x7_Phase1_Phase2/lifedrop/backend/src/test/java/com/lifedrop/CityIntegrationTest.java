@@ -221,6 +221,7 @@ class CityIntegrationTest {
     void testCreateRequest_copiesRequesterCityId() throws Exception {
         CreateBloodRequestDto dto = CreateBloodRequestDto.builder()
                 .patientName("City Patient")
+                .mohalla("Chakradhar Nagar")
                 .bloodGroup(BloodGroup.A_POSITIVE)
                 .unitsNeeded(1)
                 .urgency(Urgency.NORMAL)
@@ -306,6 +307,7 @@ class CityIntegrationTest {
         // Create request in Raipur
         CreateBloodRequestDto dto = CreateBloodRequestDto.builder()
                 .patientName("Raipur Patient")
+                .mohalla("Chakradhar Nagar")
                 .bloodGroup(BloodGroup.A_POSITIVE)
                 .unitsNeeded(1)
                 .urgency(Urgency.NORMAL)

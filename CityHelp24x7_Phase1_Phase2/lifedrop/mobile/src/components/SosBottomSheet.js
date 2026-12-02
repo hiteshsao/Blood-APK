@@ -22,6 +22,9 @@ import { colors } from '../theme/colors';
 import { fontFamilies } from '../theme/typography';
 import { spacing, radii } from '../theme/spacing';
 import { shadows } from '../theme/shadows';
+import { PatientAddressFields, EMPTY_ADDRESS, addressPayload } from './PatientAddressFields';
+import { RequestTypeToggle } from './RequestTypeToggle';
+import { usePhotoGate, isPhotoRequired } from './ProfilePhoto';
 
 export const SosBottomSheet = ({
   visible,
@@ -32,6 +35,9 @@ export const SosBottomSheet = ({
   const { location, city, loading: locLoading, requestLocation } = useLocation();
 
   const [patientName, setPatientName] = useState('');
+  const [requestType, setRequestType] = useState('BLOOD');
+  const [address, setAddress] = useState(EMPTY_ADDRESS);
+  const photoGate = usePhotoGate();
   const [bloodGroup, setBloodGroup] = useState('O+');
   const [detectedCity, setDetectedCity] = useState('');
   const [coords, setCoords] = useState(null);
@@ -46,7 +52,9 @@ export const SosBottomSheet = ({
       setPatientName(user?.name ? `${user.name} (Patient)` : '');
       const defaultGroup = user?.bloodGroup ? user.bloodGroup.replace('_POSITIVE', '+').replace('_NEGATIVE', '-') : 'O+';
       setBloodGroup(defaultGroup);
-      setMessage('URGENT: Patient needs voluntary blood donation immediately.');
+      setMessage('');
+      setRequestType('BLOOD');
+      setAddress({ ...EMPTY_ADDRESS, mohalla: user?.mohalla || '' });
 
       // Auto-detect location
       detectGps();
@@ -76,9 +84,17 @@ export const SosBottomSheet = ({
     }
   }, [location]);
 
-  const handleSendSos = async () => {
+  const handleSendSos = async (retried = false) => {
     if (!patientName.trim()) {
       setError('Please provide the patient name.');
+      return;
+    }
+    if (!address.mohalla.trim()) {
+      setError("Choose the patient's mohalla / area so nearby donors know where to come.");
+      return;
+    }
+    if (!(await photoGate.ask('Add your photo to send SOS. It takes 10 seconds and helps donors trust the alert.'))) {
+      setError('A profile photo is needed to send SOS.');
       return;
     }
 
@@ -97,7 +113,9 @@ export const SosBottomSheet = ({
         city: detectedCity.trim() || user?.city || 'Local Area',
         latitude: coords.latitude,
         longitude: coords.longitude,
-        message: message.trim() || 'Emergency SOS: Urgent blood required immediately.',
+        requestType,
+        ...addressPayload(address),
+        message: message.trim() || (requestType === 'PLATELETS' ? 'Emergency: platelets needed now.' : 'Emergency: blood needed now.'),
       };
 
       const result = await recipientApi.sendSos(payload);
@@ -110,11 +128,20 @@ export const SosBottomSheet = ({
           donorsNotified: result?.donorsNotified || 0,
           radiusKm: result?.radiusKm || 25,
           bloodGroup,
+          requestType,
+          mohalla: address.mohalla.trim(),
           patientName: patientName.trim(),
           city: payload.city,
         });
       }
     } catch (err) {
+      if (isPhotoRequired(err) && !retried) {
+        setSending(false);
+        if (await photoGate.force(err.response.data.message)) {
+          handleSendSos(true);
+        }
+        return;
+      }
       const msg = err?.response?.data?.message || err?.message || 'Failed to dispatch SOS alert.';
       setError(msg);
       if (err?.response?.status === 400 && msg.includes('already have an active SOS')) {
@@ -152,7 +179,7 @@ export const SosBottomSheet = ({
                 <Ionicons name="warning" size={14} color="#FFFFFF" />
                 <Text style={styles.urgentBadgeText}>EMERGENCY SOS ALERT</Text>
               </View>
-              <Text style={styles.sheetTitle}>Broadcast Urgent Blood Need</Text>
+              <Text style={styles.sheetTitle}>Urgent blood or platelets</Text>
             </View>
 
             <TouchableOpacity
@@ -199,6 +226,11 @@ export const SosBottomSheet = ({
                 <Text style={styles.errorText}>{error}</Text>
               </View>
             )}
+
+            <View style={styles.inputGroup}>
+              <Text style={styles.fieldLabel}>Patient needs *</Text>
+              <RequestTypeToggle value={requestType} onChange={setRequestType} />
+            </View>
 
             {/* 1. Blood Group Picker */}
             <View style={styles.inputGroup}>
@@ -264,14 +296,19 @@ export const SosBottomSheet = ({
               </View>
             </View>
 
+            <View style={styles.inputGroup}>
+              <Text style={styles.fieldLabel}>Patient address</Text>
+              <PatientAddressFields value={address} onChange={setAddress} />
+            </View>
+
             {/* 4. Note Line */}
             <View style={styles.inputGroup}>
-              <Text style={styles.fieldLabel}>Emergency Notes & Location Details</Text>
+              <Text style={styles.fieldLabel}>Note for donors (optional)</Text>
               <View style={[styles.inputWrapper, { height: 75, alignItems: 'flex-start' }]}>
                 <TextInput
                   value={message}
                   onChangeText={setMessage}
-                  placeholder="Mention location landmark, room bed number, or contact instructions..."
+                  placeholder="e.g. ICU, bed 4. Come to the main gate and call."
                   placeholderTextColor={colors.lightMuted}
                   multiline
                   numberOfLines={3}
@@ -291,7 +328,7 @@ export const SosBottomSheet = ({
             {/* Big Send SOS Button */}
             <TouchableOpacity
               activeOpacity={0.88}
-              onPress={handleSendSos}
+              onPress={() => handleSendSos()}
               disabled={sending}
               style={styles.sosButtonContainer}
             >
@@ -316,6 +353,7 @@ export const SosBottomSheet = ({
           </ScrollView>
         </KeyboardAvoidingView>
       </View>
+      {photoGate.sheet}
     </Modal>
   );
 };

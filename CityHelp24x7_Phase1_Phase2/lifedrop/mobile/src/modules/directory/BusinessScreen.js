@@ -1,0 +1,287 @@
+import React, { useCallback, useState } from 'react';
+import {
+  StyleSheet, View, Text, TouchableOpacity, ScrollView, Image, Switch, ActivityIndicator, RefreshControl,
+} from 'react-native';
+import { SafeAreaView } from 'react-native-safe-area-context';
+import { Ionicons } from '@expo/vector-icons';
+import { useFocusEffect } from '@react-navigation/native';
+import ScreenHeader from '../../components/ScreenHeader';
+import { businessApi, mediaUrl, errorText } from './directoryApi';
+import { toFormValues } from './BusinessFormScreen';
+import { colors } from '../../theme/colors';
+import { fontFamilies } from '../../theme/typography';
+import { spacing, radii } from '../../theme/spacing';
+import { shadows } from '../../theme/shadows';
+
+const brand = colors.brand;
+
+/**
+ * "Launch your business": shows where the owner stands.
+ *  - nothing yet: what it is + start button
+ *  - request pending / rejected: status (with the admin's reason)
+ *  - approved: Business Dashboard (open/closed switch, 30-day calls / WhatsApp / views / shares)
+ */
+export const BusinessScreen = ({ navigation }) => {
+  const [me, setMe] = useState(null);
+  const [error, setError] = useState('');
+  const [refreshing, setRefreshing] = useState(false);
+  const [toggling, setToggling] = useState(false);
+
+  const load = useCallback(async () => {
+    setError('');
+    try {
+      setMe(await businessApi.me());
+    } catch (e) {
+      setError(errorText(e));
+    }
+  }, []);
+
+  useFocusEffect(
+    useCallback(() => {
+      load();
+    }, [load])
+  );
+
+  const refresh = async () => {
+    setRefreshing(true);
+    await load();
+    setRefreshing(false);
+  };
+
+  const setOpen = async (open) => {
+    setToggling(true);
+    try {
+      await businessApi.setOpen(open);
+      await load();
+    } catch (e) {
+      setError(errorText(e, 'Could not update'));
+    } finally {
+      setToggling(false);
+    }
+  };
+
+  const sub = me?.latestSubmission;
+  const pending = sub?.status === 'PENDING';
+  const rejected = sub?.status === 'REJECTED';
+  const l = me?.listing;
+  const s = me?.stats;
+  const edit = (initial) => navigation.navigate('BusinessForm', { initial });
+
+  return (
+    <SafeAreaView style={styles.safe} edges={['top']}>
+      <ScreenHeader
+        title={me?.dashboardOpen ? 'Business Dashboard' : 'Launch your business'}
+        subtitle="Raigarh City Directory"
+        showBack
+        onBack={() => navigation.goBack()}
+      />
+      <ScrollView contentContainerStyle={styles.content} refreshControl={<RefreshControl refreshing={refreshing} onRefresh={refresh} />}>
+        {error ? <Text style={styles.error}>{error}</Text> : null}
+        {!me && !error ? <ActivityIndicator color={brand.main} style={{ marginTop: 40 }} /> : null}
+
+        {pending ? (
+          <View style={[styles.banner, styles.bannerWait]}>
+            <Ionicons name="time" size={20} color="#B45309" />
+            <View style={{ flex: 1, marginLeft: 10 }}>
+              <Text style={[styles.bannerTitle, { color: '#92400E' }]}>
+                {sub.type === 'EDIT' ? 'Your changes are waiting for approval' : sub.type === 'CLAIM' ? 'Your claim is waiting for approval' : 'Waiting for admin approval'}
+              </Text>
+              <Text style={styles.bannerText}>We check every business to keep the directory genuine. You will get a notification.</Text>
+            </View>
+          </View>
+        ) : null}
+        {rejected ? (
+          <View style={[styles.banner, styles.bannerBad]}>
+            <Ionicons name="alert-circle" size={20} color={colors.danger} />
+            <View style={{ flex: 1, marginLeft: 10 }}>
+              <Text style={[styles.bannerTitle, { color: brand.dark }]}>Not approved</Text>
+              <Text style={styles.bannerText}>Reason: {sub.rejectReason}</Text>
+              <TouchableOpacity onPress={() => edit(toFormValues(sub))}>
+                <Text style={styles.link}>Fix and send again</Text>
+              </TouchableOpacity>
+            </View>
+          </View>
+        ) : null}
+
+        {me && !me.dashboardOpen && !sub ? (
+          <View style={styles.card}>
+            <View style={styles.heroIcon}>
+              <Ionicons name="storefront" size={28} color="#FFFFFF" />
+            </View>
+            <Text style={styles.heroTitle}>Put your business on MyCityZone</Text>
+            {[
+              'Free listing in the Raigarh City Directory',
+              'Your logo, up to 5 photos, timing and map location',
+              'Customers call or WhatsApp you directly',
+              'See how many people viewed and called you',
+            ].map((t) => (
+              <View key={t} style={styles.point}>
+                <Ionicons name="checkmark-circle" size={16} color={colors.success} />
+                <Text style={styles.pointText}>{t}</Text>
+              </View>
+            ))}
+            <TouchableOpacity style={styles.primary} onPress={() => edit(null)} activeOpacity={0.9}>
+              <Text style={styles.primaryText}>Start: add your business</Text>
+            </TouchableOpacity>
+            <Text style={styles.small}>Already listed? Open it in the City Directory and tap "Claim".</Text>
+          </View>
+        ) : null}
+
+        {me && !me.dashboardOpen && pending ? <PendingPreview sub={sub} /> : null}
+
+        {me?.dashboardOpen && l ? (
+          <>
+            <View style={styles.card}>
+              <View style={styles.row}>
+                {l.logoUrl ? <Image source={{ uri: mediaUrl(l.logoUrl) }} style={styles.logo} /> : null}
+                <View style={{ flex: 1 }}>
+                  <Text style={styles.name}>
+                    {l.name} {l.verified ? <Ionicons name="checkmark-circle" size={16} color={colors.success} /> : null}
+                  </Text>
+                  <Text style={styles.sub}>{l.categoryName} · {l.mohalla}</Text>
+                </View>
+              </View>
+              <View style={[styles.row, styles.openRow]}>
+                <View style={{ flex: 1 }}>
+                  <Text style={styles.openTitle}>{l.openNow ? 'Open now' : 'Closed now'}</Text>
+                  <Text style={styles.small2}>Customers see this on your listing</Text>
+                </View>
+                <Switch
+                  value={!!l.openNow}
+                  disabled={toggling}
+                  onValueChange={setOpen}
+                  trackColor={{ true: '#86EFAC', false: '#E2E8F0' }}
+                  thumbColor={l.openNow ? colors.success : '#94A3B8'}
+                />
+              </View>
+              <View style={styles.btnRow}>
+                <TouchableOpacity
+                  style={styles.secondary}
+                  disabled={pending}
+                  onPress={() => edit(toFormValues(l))}
+                  activeOpacity={0.85}
+                >
+                  <Ionicons name="create-outline" size={16} color={brand.main} />
+                  <Text style={styles.secondaryText}>{pending ? 'Changes in review' : 'Edit details'}</Text>
+                </TouchableOpacity>
+                <TouchableOpacity style={styles.secondary} onPress={() => navigation.navigate('ListingDetail', { id: l.id })} activeOpacity={0.85}>
+                  <Ionicons name="eye-outline" size={16} color={brand.main} />
+                  <Text style={styles.secondaryText}>See live listing</Text>
+                </TouchableOpacity>
+              </View>
+            </View>
+
+            <Text style={styles.section}>Last 30 days</Text>
+            <View style={styles.stats}>
+              <Stat icon="eye" label="Views" value={s?.views} color="#2563EB" />
+              <Stat icon="call" label="Calls" value={s?.calls} color={brand.main} />
+              <Stat icon="logo-whatsapp" label="WhatsApp" value={s?.whatsapps} color="#16A34A" />
+              <Stat icon="share-social" label="Shares" value={s?.shares} color="#475569" />
+            </View>
+            <DailyBars days={s?.days || []} />
+          </>
+        ) : null}
+      </ScrollView>
+    </SafeAreaView>
+  );
+};
+
+const PendingPreview = ({ sub }) => (
+  <View style={styles.card}>
+    <Text style={styles.cardLabel}>What you sent</Text>
+    <View style={styles.row}>
+      {sub.logoUrl ? <Image source={{ uri: mediaUrl(sub.logoUrl) }} style={styles.logo} /> : null}
+      <View style={{ flex: 1 }}>
+        <Text style={styles.name}>{sub.details.name}</Text>
+        <Text style={styles.sub}>{sub.categoryName} · {sub.details.mohalla}</Text>
+      </View>
+    </View>
+    <Text style={styles.detail}>{sub.details.address}</Text>
+    <Text style={styles.detail}>{sub.details.phones}</Text>
+    <ScrollView horizontal showsHorizontalScrollIndicator={false} style={{ marginTop: 10 }}>
+      {(sub.photoUrls || []).map((u) => (
+        <Image key={u} source={{ uri: mediaUrl(u) }} style={styles.previewImg} />
+      ))}
+    </ScrollView>
+  </View>
+);
+
+const Stat = ({ icon, label, value, color }) => (
+  <View style={styles.stat}>
+    <Ionicons name={icon} size={18} color={color} />
+    <Text style={styles.statValue}>{value ?? 0}</Text>
+    <Text style={styles.statLabel}>{label}</Text>
+  </View>
+);
+
+const DailyBars = ({ days }) => {
+  const active = days.filter((d) => d.views + d.calls + d.whatsapps + d.shares > 0).slice(-10).reverse();
+  if (!active.length) {
+    return <Text style={styles.small}>No activity yet. Share your listing with customers to get started.</Text>;
+  }
+  const max = Math.max(...active.map((d) => d.views + d.calls + d.whatsapps));
+  return (
+    <View style={styles.card}>
+      <Text style={styles.cardLabel}>Daily activity</Text>
+      {active.map((d) => {
+        const total = d.views + d.calls + d.whatsapps;
+        return (
+          <View key={d.day} style={styles.barRow}>
+            <Text style={styles.barDay}>{String(d.day).slice(5)}</Text>
+            <View style={styles.barTrack}>
+              <View style={[styles.bar, { width: `${Math.max(4, (total / (max || 1)) * 100)}%` }]} />
+            </View>
+            <Text style={styles.barText}>{d.views}v {d.calls}c {d.whatsapps}w</Text>
+          </View>
+        );
+      })}
+    </View>
+  );
+};
+
+const styles = StyleSheet.create({
+  safe: { flex: 1, backgroundColor: colors.pageBg },
+  content: { padding: spacing.lg, paddingBottom: 100 },
+  error: { fontFamily: fontFamilies.semiBold, color: colors.danger, textAlign: 'center', marginBottom: spacing.md },
+  banner: { flexDirection: 'row', borderRadius: radii.card, padding: spacing.lg, marginBottom: spacing.md, borderWidth: 1 },
+  bannerWait: { backgroundColor: '#FFFBEB', borderColor: '#FDE68A' },
+  bannerBad: { backgroundColor: brand.soft, borderColor: brand.border },
+  bannerTitle: { fontFamily: fontFamilies.bold, fontSize: 14 },
+  bannerText: { fontFamily: fontFamilies.medium, fontSize: 12, color: colors.muted, marginTop: 3 },
+  link: { fontFamily: fontFamilies.bold, fontSize: 13, color: brand.main, marginTop: 8 },
+  card: { backgroundColor: '#FFFFFF', borderRadius: radii.card, padding: spacing.lg, marginBottom: spacing.md, ...shadows.cardSoft },
+  cardLabel: { fontFamily: fontFamilies.bold, fontSize: 12, color: colors.lightMuted, marginBottom: 8, textTransform: 'uppercase' },
+  heroIcon: { width: 54, height: 54, borderRadius: 18, backgroundColor: brand.main, alignItems: 'center', justifyContent: 'center', marginBottom: spacing.md },
+  heroTitle: { fontFamily: fontFamilies.extraBold, fontSize: 18, color: colors.ink, marginBottom: spacing.sm },
+  point: { flexDirection: 'row', alignItems: 'center', marginTop: 6 },
+  pointText: { fontFamily: fontFamilies.medium, fontSize: 13, color: colors.ink, marginLeft: 8, flex: 1 },
+  primary: { backgroundColor: brand.main, borderRadius: radii.button, paddingVertical: 14, alignItems: 'center', marginTop: spacing.lg },
+  primaryText: { fontFamily: fontFamilies.bold, fontSize: 15, color: '#FFFFFF' },
+  small: { fontFamily: fontFamilies.medium, fontSize: 12, color: colors.muted, textAlign: 'center', marginTop: spacing.md },
+  small2: { fontFamily: fontFamilies.medium, fontSize: 12, color: colors.muted },
+  row: { flexDirection: 'row', alignItems: 'center' },
+  logo: { width: 52, height: 52, borderRadius: 14, marginRight: spacing.md, backgroundColor: brand.soft },
+  name: { fontFamily: fontFamilies.extraBold, fontSize: 16, color: colors.ink },
+  sub: { fontFamily: fontFamilies.medium, fontSize: 12, color: colors.muted, marginTop: 2 },
+  detail: { fontFamily: fontFamilies.medium, fontSize: 13, color: colors.ink, marginTop: 6 },
+  previewImg: { width: 120, height: 90, borderRadius: 12, marginRight: 8 },
+  openRow: { marginTop: spacing.lg, paddingTop: spacing.md, borderTopWidth: 1, borderTopColor: '#F1F5F9' },
+  openTitle: { fontFamily: fontFamilies.bold, fontSize: 14, color: colors.ink },
+  btnRow: { flexDirection: 'row', marginTop: spacing.md },
+  secondary: {
+    flex: 1, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', borderWidth: 1, borderColor: brand.border, borderRadius: radii.button, paddingVertical: 10, marginRight: 8,
+  },
+  secondaryText: { fontFamily: fontFamilies.bold, fontSize: 13, color: brand.main, marginLeft: 6 },
+  section: { fontFamily: fontFamilies.extraBold, fontSize: 15, color: colors.ink, marginTop: spacing.sm, marginBottom: spacing.sm },
+  stats: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'space-between' },
+  stat: { width: '48%', backgroundColor: '#FFFFFF', borderRadius: 16, padding: spacing.md, marginBottom: spacing.sm, ...shadows.cardSoft },
+  statValue: { fontFamily: fontFamilies.extraBold, fontSize: 22, color: colors.ink, marginTop: 4 },
+  statLabel: { fontFamily: fontFamilies.medium, fontSize: 12, color: colors.muted },
+  barRow: { flexDirection: 'row', alignItems: 'center', marginVertical: 4 },
+  barDay: { width: 44, fontFamily: fontFamilies.semiBold, fontSize: 11, color: colors.muted },
+  barTrack: { flex: 1, height: 10, backgroundColor: '#F1F5F9', borderRadius: 5, overflow: 'hidden' },
+  bar: { height: 10, backgroundColor: brand.main, borderRadius: 5 },
+  barText: { width: 82, textAlign: 'right', fontFamily: fontFamilies.medium, fontSize: 11, color: colors.muted },
+});
+
+export default BusinessScreen;

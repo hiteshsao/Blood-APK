@@ -16,7 +16,7 @@ const TEAL = '#003131';
 
 const CHIPS = [
   { icon: 'water', label: 'Blood', color: colors.modules.blood.main },
-  { icon: 'construct', label: 'Services', color: colors.brand.main },
+  { icon: 'storefront', label: 'Business', color: colors.brand.main },
   { icon: 'book', label: 'Directory', color: TEAL },
 ];
 

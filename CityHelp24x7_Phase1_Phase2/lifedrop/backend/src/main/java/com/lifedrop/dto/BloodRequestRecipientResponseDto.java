@@ -26,6 +26,11 @@ public class BloodRequestRecipientResponseDto {
     private String patientName;
     private BloodGroup bloodGroup;
     private Integer unitsNeeded;
+    private com.lifedrop.enums.RequestType requestType;
+    private String mohalla;
+    private String hospital;
+    private String addressLine;
+    private String landmark;
     private Urgency urgency;
     private String city;
     private Long cityId;
@@ -51,6 +56,8 @@ public class BloodRequestRecipientResponseDto {
         private String phone;
         private BloodGroup bloodGroup;
         private String city;
+        private String photoUrl;
+        private Boolean canDonatePlatelets;
     }
 
     public static BloodRequestRecipientResponseDto fromEntity(BloodRequest request, Integer matchedDonorCount) {
@@ -67,6 +74,8 @@ public class BloodRequestRecipientResponseDto {
                     .phone(request.getAcceptedDonor().getPhone())
                     .bloodGroup(request.getAcceptedDonor().getBloodGroup())
                     .city(request.getAcceptedDonor().getCity())
+                    .photoUrl(request.getAcceptedDonor().getPhotoUrl())
+                    .canDonatePlatelets(request.getAcceptedDonor().getCanDonatePlatelets())
                     .build();
         }
 
@@ -75,6 +84,11 @@ public class BloodRequestRecipientResponseDto {
                 .patientName(request.getPatientName())
                 .bloodGroup(request.getBloodGroup())
                 .unitsNeeded(request.getUnitsNeeded())
+                .requestType(request.getRequestType())
+                .mohalla(request.getMohalla())
+                .hospital(request.getHospital())
+                .addressLine(request.getAddressLine())
+                .landmark(request.getLandmark())
                 .urgency(request.getUrgency())
                 .city(request.getCity())
                 .cityId(request.getCityRef() != null ? request.getCityRef().getId() : null)

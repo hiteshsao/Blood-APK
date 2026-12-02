@@ -25,6 +25,9 @@ import CustomButton from '../../components/CustomButton';
 import Loader from '../../components/Loader';
 import { formatDate, formatTimeAgo } from '../../utils/formatters';
 import { LAUNCH_AREA } from '../../config/launchArea';
+import { Avatar } from '../../components/ProfilePhoto';
+import { RequestTypeBadge, typeLabel } from '../../components/RequestTypeToggle';
+import { confirmAsync } from '../../utils/confirm';
 
 export const RequestStatusScreen = ({ route, navigation }) => {
   const { requestId } = route.params || {};
@@ -59,57 +62,39 @@ export const RequestStatusScreen = ({ route, navigation }) => {
     fetchDetails();
   };
 
-  const handleCancel = () => {
-    Alert.alert(
-      'Cancel Blood Request?',
-      'Are you sure you want to cancel this request? Any pending notifications to donors will be stopped.',
-      [
-        { text: 'Keep Active', style: 'cancel' },
-        {
-          text: 'Cancel Request',
-          style: 'destructive',
-          onPress: async () => {
-            try {
-              setActing(true);
-              const cancelled = await recipientApi.cancelRequest(requestId);
-              setRequest(cancelled);
-              Alert.alert('Request Cancelled', 'Your blood request has been cancelled.');
-            } catch (err) {
-              Alert.alert('Error', err?.response?.data?.message || 'Failed to cancel request.');
-            } finally {
-              setActing(false);
-            }
-          },
-        },
-      ]
-    );
+  const handleCancel = async () => {
+    const ok = await confirmAsync('Cancel this request?', 'Donors will stop getting it. You can send a new one any time.', 'Cancel request', true);
+    if (!ok) return;
+    try {
+      setActing(true);
+      const cancelled = await recipientApi.cancelRequest(requestId);
+      setRequest(cancelled);
+    } catch (err) {
+      Alert.alert('Error', err?.response?.data?.message || 'Failed to cancel request.');
+    } finally {
+      setActing(false);
+    }
   };
 
-  const handleComplete = () => {
+  const handleComplete = async () => {
     const donorName = request?.acceptedDonor?.name || 'the donor';
-    Alert.alert(
-      'Mark Blood Donation Completed? 🩸',
-      `Did ${donorName} complete the blood donation? Marking as completed will update the donor's 90-day recovery record in the system.`,
-      [
-        { text: 'Not Yet', style: 'cancel' },
-        {
-          text: 'Yes, Completed!',
-          style: 'default',
-          onPress: async () => {
-            try {
-              setActing(true);
-              const completed = await recipientApi.completeRequest(requestId);
-              setRequest(completed);
-              Alert.alert('Thank You! 🎉', 'Blood donation marked as completed. You saved a life!');
-            } catch (err) {
-              Alert.alert('Error', err?.response?.data?.message || 'Failed to complete request.');
-            } finally {
-              setActing(false);
-            }
-          },
-        },
-      ]
+    const what = typeLabel(request?.requestType).toLowerCase();
+    const ok = await confirmAsync(
+      'Donation done?',
+      `Did ${donorName} give ${what}? This marks the request finished and starts the donor's rest period.`,
+      'Yes, done'
     );
+    if (!ok) return;
+    try {
+      setActing(true);
+      const completed = await recipientApi.completeRequest(requestId);
+      setRequest(completed);
+      Alert.alert('Thank you', `Marked as done. Please thank ${donorName}.`);
+    } catch (err) {
+      Alert.alert('Error', err?.response?.data?.message || 'Failed to complete request.');
+    } finally {
+      setActing(false);
+    }
   };
 
   const handleCall = (phone) => {
@@ -204,9 +189,13 @@ export const RequestStatusScreen = ({ route, navigation }) => {
 
             <View style={{ flex: 1, marginLeft: spacing.md }}>
               <Text style={styles.patientName}>{request.patientName}</Text>
+              <RequestTypeBadge type={request.requestType} />
               <Text style={styles.unitsSubtitle}>
-                {request.unitsNeeded || 1} Unit(s) Needed • 📍 {request.city || LAUNCH_AREA.city}
+                {request.unitsNeeded || 1} unit(s) of {typeLabel(request.requestType).toLowerCase()} • {[request.hospital, request.mohalla].filter(Boolean).join(', ') || request.city || LAUNCH_AREA.city}
               </Text>
+              {request.addressLine || request.landmark ? (
+                <Text style={styles.postedTime}>{[request.addressLine, request.landmark].filter(Boolean).join(' • ')}</Text>
+              ) : null}
               <Text style={styles.postedTime}>
                 Created {formatTimeAgo(request.createdAt)}
               </Text>
@@ -250,10 +239,18 @@ export const RequestStatusScreen = ({ route, navigation }) => {
             <View style={styles.acceptedDonorHeader}>
               <Ionicons name="checkmark-circle" size={26} color={colors.success} />
               <View style={{ flex: 1, marginLeft: spacing.sm }}>
-                <Text style={styles.acceptedDonorTitle}>Donor Accepted! 🎉</Text>
+                <Text style={styles.acceptedDonorTitle}>A donor accepted</Text>
                 <Text style={styles.acceptedDonorSubtitle}>
-                  Please call the donor immediately to coordinate meeting location.
+                  Call the donor now and share the exact place to meet.
                 </Text>
+              </View>
+            </View>
+
+            <View style={styles.donorPhotoRow}>
+              <Avatar uri={acceptedDonor.photoUrl} name={acceptedDonor.name} size={56} />
+              <View style={{ flex: 1, marginLeft: spacing.md }}>
+                <Text style={styles.donorFieldValue}>{acceptedDonor.name}</Text>
+                {request.requestType === 'PLATELETS' ? <Text style={styles.donorPhotoSub}>Platelet donor</Text> : null}
               </View>
             </View>
 
@@ -469,14 +466,14 @@ export const RequestStatusScreen = ({ route, navigation }) => {
         {/* Share the request (WhatsApp, SMS...) so friends and groups can help find donors */}
         {(isPending || isAccepted) && (
           <CustomButton tone="blood"
-            title="Share on WhatsApp / Groups"
+            title="Share on WhatsApp / groups"
             icon={<Ionicons name="share-social" size={18} color="#FFFFFF" />}
             onPress={() => {
               const g = String(request.bloodGroup || '').replace('_POSITIVE', '+').replace('_NEGATIVE', '-');
               const msg =
-                `URGENT: ${g} blood needed
+                `URGENT: ${g} ${typeLabel(request.requestType).toLowerCase()} needed
 ` +
-                `${request.unitsNeeded || 1} unit(s) in ${request.city || 'my city'}` +
+                `${request.unitsNeeded || 1} unit(s) at ${[request.hospital, request.mohalla].filter(Boolean).join(', ') || request.city || 'Raigarh'}` +
                 (request.patientName ? ` for ${request.patientName}` : '') +
                 `.
 
@@ -491,7 +488,7 @@ If you can donate, please help. Find and contact verified donors on the MyCityZo
         {isPending && (
           <View style={styles.cancelSection}>
             <CustomButton tone="blood"
-              title="Cancel Blood Request"
+              title="Cancel request"
               onPress={handleCancel}
               loading={acting}
               variant="outline"
@@ -517,6 +514,8 @@ If you can donate, please help. Find and contact verified donors on the MyCityZo
 };
 
 const styles = StyleSheet.create({
+  donorPhotoRow: { flexDirection: 'row', alignItems: 'center', marginTop: spacing.md, marginBottom: spacing.sm },
+  donorPhotoSub: { fontFamily: fontFamilies.semiBold, fontSize: 12, color: '#7C3AED', marginTop: 2 },
   safeArea: {
     flex: 1,
     backgroundColor: colors.pageBg,

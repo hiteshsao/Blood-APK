@@ -2,6 +2,7 @@ import React, { createContext, useContext, useState, useEffect, useCallback, use
 import notificationApi from '../api/notificationApi';
 import { useAuth } from './AuthContext';
 import { useNotifications } from '../hooks/useNotifications';
+import { showSosAlert } from '../components/SosAlertPopup';
 
 const NotificationContext = createContext(null);
 
@@ -100,7 +101,12 @@ export const NotificationProvider = ({ children }) => {
   }, []);
 
   // Hook push notifications with callback on foreground notification received
-  const onForegroundNotification = useCallback(() => {
+  const onForegroundNotification = useCallback((notification) => {
+    // Urgent new request while the app is open: full-screen SOS popup
+    const data = notification?.request?.content?.data;
+    if (data?.type === 'NEW_REQUEST' && data?.urgency === 'URGENT') {
+      showSosAlert(data);
+    }
     // When a new push arrives in foreground, refresh badge count and notification list
     fetchUnreadCount();
     fetchNotifications(0, true);

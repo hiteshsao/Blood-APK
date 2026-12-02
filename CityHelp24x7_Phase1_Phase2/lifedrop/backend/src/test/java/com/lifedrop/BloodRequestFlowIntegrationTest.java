@@ -49,6 +49,10 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 @ActiveProfiles("test")
 class BloodRequestFlowIntegrationTest {
 
+    /** These tests check distance matching with Delhi coordinates; the Raigarh patient-location rule is tested in PatientLocationResolverTest. */
+    @org.springframework.boot.test.mock.mockito.MockBean
+    private com.lifedrop.service.PatientLocationResolver patientLocationResolver;
+
     @Autowired
     private MockMvc mockMvc;
 
@@ -184,6 +188,7 @@ class BloodRequestFlowIntegrationTest {
         // =========================================================================
         CreateBloodRequestDto createDto = CreateBloodRequestDto.builder()
                 .patientName("Aarav Verma")
+                .mohalla("Chakradhar Nagar")
                 .bloodGroup(BloodGroup.A_POSITIVE)
                 .unitsNeeded(2)
                 .urgency(Urgency.NORMAL)
@@ -323,6 +328,7 @@ class BloodRequestFlowIntegrationTest {
     void testOutsiderDonorAccessForbidden() throws Exception {
         CreateBloodRequestDto createDto = CreateBloodRequestDto.builder()
                 .patientName("Priya Verma")
+                .mohalla("Chakradhar Nagar")
                 .bloodGroup(BloodGroup.A_POSITIVE)
                 .unitsNeeded(1)
                 .urgency(Urgency.NORMAL)
@@ -357,6 +363,7 @@ class BloodRequestFlowIntegrationTest {
     void testRecipientCancelRequest() throws Exception {
         CreateBloodRequestDto createDto = CreateBloodRequestDto.builder()
                 .patientName("Karan Verma")
+                .mohalla("Chakradhar Nagar")
                 .bloodGroup(BloodGroup.A_POSITIVE)
                 .unitsNeeded(1)
                 .urgency(Urgency.NORMAL)
@@ -393,6 +400,7 @@ class BloodRequestFlowIntegrationTest {
     void testCompleteFailsIfNotAccepted() throws Exception {
         CreateBloodRequestDto createDto = CreateBloodRequestDto.builder()
                 .patientName("Simran Verma")
+                .mohalla("Chakradhar Nagar")
                 .bloodGroup(BloodGroup.A_POSITIVE)
                 .unitsNeeded(1)
                 .urgency(Urgency.NORMAL)
@@ -424,6 +432,7 @@ class BloodRequestFlowIntegrationTest {
         BloodRequest oldRequest = bloodRequestRepository.save(BloodRequest.builder()
                 .recipient(recipient)
                 .patientName("Old Patient")
+                .mohalla("Chakradhar Nagar")
                 .bloodGroup(BloodGroup.A_POSITIVE)
                 .unitsNeeded(1)
                 .urgency(Urgency.NORMAL)

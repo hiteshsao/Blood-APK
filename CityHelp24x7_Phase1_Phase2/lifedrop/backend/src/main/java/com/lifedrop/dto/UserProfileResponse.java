@@ -38,6 +38,10 @@ public class UserProfileResponse {
     private Double longitude;
     private Boolean available;
     private LocalDate lastDonatedDate;
+    private Boolean canDonatePlatelets;
+    private LocalDate lastPlateletDate;
+    private String photoUrl;
+    private String mohalla;
     private String pushToken;
     private Boolean active;
     private LocalDateTime createdAt;
@@ -63,6 +67,10 @@ public class UserProfileResponse {
                 .longitude(user.getLongitude())
                 .available(user.getAvailable())
                 .lastDonatedDate(user.getLastDonatedDate())
+                .canDonatePlatelets(Boolean.TRUE.equals(user.getCanDonatePlatelets()))
+                .lastPlateletDate(user.getLastPlateletDate())
+                .photoUrl(user.getPhotoUrl())
+                .mohalla(user.getMohalla())
                 .pushToken(user.getPushToken())
                 .active(user.getActive())
                 .createdAt(user.getCreatedAt())

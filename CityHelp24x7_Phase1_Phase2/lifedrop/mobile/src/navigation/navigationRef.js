@@ -75,12 +75,8 @@ export async function handleNotificationTap(data, role) {
     }
   }
 
-  if (type.startsWith('BOOKING_') && requestId) {
-    navigate('BookingDetail', { id: requestId });
-    return;
-  }
-  if (type.startsWith('PROVIDER_')) {
-    navigate('ProviderHub');
+  if (type.startsWith('BUSINESS_')) {
+    navigate('Business');
     return;
   }
 

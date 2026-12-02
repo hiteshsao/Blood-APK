@@ -23,6 +23,7 @@ import CustomButton from '../../components/CustomButton';
 import Loader from '../../components/Loader';
 import NotificationBell from '../../components/NotificationBell';
 import { formatTimeAgo, formatDistance } from '../../utils/formatters';
+import { typeLabel } from '../../components/RequestTypeToggle';
 import { LAUNCH_AREA } from '../../config/launchArea';
 
 export const DonorHomeScreen = ({ navigation }) => {
@@ -293,7 +294,7 @@ export const DonorHomeScreen = ({ navigation }) => {
                       {req.patientName || 'Emergency Patient'}
                     </Text>
                     <Text style={styles.reqDistance}>
-                      📍 {req.city || LAUNCH_AREA.city} {req.distanceKm != null ? `• ${formatDistance(req.distanceKm)}` : ''}
+                      {req.requestType === 'PLATELETS' ? 'Platelets • ' : ''}📍 {[req.hospital, req.mohalla].filter(Boolean).join(', ') || req.city || LAUNCH_AREA.city} {req.distanceKm != null ? `• ${formatDistance(req.distanceKm)}` : ''}
                     </Text>
                     <Text style={styles.reqTimeAgo}>
                       {formatTimeAgo(req.createdAt)}

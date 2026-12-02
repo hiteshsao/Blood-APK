@@ -26,12 +26,15 @@ public class MatchingService {
     private final UserRepository userRepository;
     private final CityRepository cityRepository;
     private final int donationGapDays;
+    private final int plateletGapDays;
 
     public MatchingService(
             UserRepository userRepository,
             CityRepository cityRepository,
-            @Value("${donation.gap-days:90}") int donationGapDays
+            @Value("${donation.gap-days:90}") int donationGapDays,
+            @Value("${donation.platelet-gap-days:7}") int plateletGapDays
     ) {
+        this.plateletGapDays = plateletGapDays;
         this.userRepository = userRepository;
         this.cityRepository = cityRepository;
         this.donationGapDays = donationGapDays;
@@ -48,7 +51,8 @@ public class MatchingService {
             Double lng,
             double radiusKm,
             Long cityId,
-            Long excludeUserId
+            Long excludeUserId,
+            boolean platelets
     ) {
         if (recipientBloodGroup == null) {
             throw new BadRequestException("Recipient blood group is required");
@@ -58,6 +62,7 @@ public class MatchingService {
         }
 
         LocalDate eligibleBefore = LocalDate.now().minusDays(donationGapDays);
+        LocalDate plateletBefore = LocalDate.now().minusDays(plateletGapDays);
         List<String> compatibleGroups = BloodCompatibility.getCompatibleDonorNames(recipientBloodGroup);
 
         if (compatibleGroups.isEmpty()) {
@@ -76,16 +81,16 @@ public class MatchingService {
                     throw new BadRequestException("Longitude must be between -180 and 180 degrees");
                 }
                 projections = userRepository.findNearbyDonorsByCity(
-                        compatibleGroups, lat, lng, radiusKm, eligibleBefore, cityId, excludedId
+                        compatibleGroups, lat, lng, radiusKm, eligibleBefore, plateletBefore, platelets, cityId, excludedId
                 );
             } else {
                 City city = cityRepository.findById(cityId).orElse(null);
                 if (city != null && city.getLatitude() != null && city.getLongitude() != null) {
                     projections = userRepository.findNearbyDonorsByCity(
-                            compatibleGroups, city.getLatitude(), city.getLongitude(), radiusKm, eligibleBefore, cityId, excludedId
+                            compatibleGroups, city.getLatitude(), city.getLongitude(), radiusKm, eligibleBefore, plateletBefore, platelets, cityId, excludedId
                     );
                 } else {
-                    projections = userRepository.findDonorsByCity(compatibleGroups, cityId, eligibleBefore, excludedId);
+                    projections = userRepository.findDonorsByCity(compatibleGroups, cityId, eligibleBefore, plateletBefore, platelets, excludedId);
                 }
             }
         } else {
@@ -104,6 +109,8 @@ public class MatchingService {
                     lng,
                     radiusKm,
                     eligibleBefore,
+                    plateletBefore,
+                    platelets,
                     excludedId
             );
         }
@@ -111,6 +118,19 @@ public class MatchingService {
         return projections.stream()
                 .map(this::toDonorResponseDto)
                 .toList();
+    }
+
+    /** Whole-blood search (no platelet filter). */
+    @Transactional(readOnly = true)
+    public List<DonorResponseDto> findCompatibleDonors(
+            BloodGroup recipientBloodGroup,
+            Double lat,
+            Double lng,
+            double radiusKm,
+            Long cityId,
+            Long excludeUserId
+    ) {
+        return findCompatibleDonors(recipientBloodGroup, lat, lng, radiusKm, cityId, excludeUserId, false);
     }
 
     /**

@@ -341,6 +341,7 @@ class UnifiedAccountIntegrationTest {
 
         CreateBloodRequestDto dto = CreateBloodRequestDto.builder()
                 .patientName("Self Patient")
+                .mohalla("Chakradhar Nagar")
                 .bloodGroup(BloodGroup.A_POSITIVE)
                 .unitsNeeded(1)
                 .urgency(Urgency.NORMAL)

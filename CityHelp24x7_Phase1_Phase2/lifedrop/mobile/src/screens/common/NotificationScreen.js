@@ -56,17 +56,9 @@ export const NotificationScreen = ({ navigation }) => {
         markAsRead(item.id);
       }
 
-      // 2a. Service module notifications
-      if (item.type === 'BOOKING_MESSAGE' && item.relatedRequestId) {
-        navigation.navigate('BookingChat', { id: Number(item.relatedRequestId), title: 'Booking chat' });
-        return;
-      }
-      if (typeof item.type === 'string' && item.type.startsWith('BOOKING_') && item.relatedRequestId) {
-        navigation.navigate('BookingDetail', { id: Number(item.relatedRequestId) });
-        return;
-      }
-      if (typeof item.type === 'string' && item.type.startsWith('PROVIDER_')) {
-        navigation.navigate('ProviderHub');
+      // 2a. Business approval notifications (owner side)
+      if (typeof item.type === 'string' && item.type.startsWith('BUSINESS_')) {
+        navigation.navigate('Business');
         return;
       }
 

@@ -6,6 +6,7 @@ import { navigationRef, consumePendingNavigation } from './navigationRef';
 import SplashScreen from '../screens/common/SplashScreen';
 import AuthNavigator from './AuthNavigator';
 import MainNavigator from './MainNavigator';
+import SosAlertPopup from '../components/SosAlertPopup';
 
 export const AppNavigator = () => {
   const { token, loading } = useAuth();
@@ -36,6 +37,7 @@ export const AppNavigator = () => {
         ) : (
           <MainNavigator />
         )}
+        {!!token && <SosAlertPopup />}
       </NavigationContainer>
     </NotificationProvider>
   );

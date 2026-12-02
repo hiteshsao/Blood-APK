@@ -42,6 +42,10 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 @ActiveProfiles("test")
 class EmergencySosIntegrationTest {
 
+    /** These tests check distance matching with Delhi coordinates; the Raigarh patient-location rule is tested in PatientLocationResolverTest. */
+    @org.springframework.boot.test.mock.mockito.MockBean
+    private com.lifedrop.service.PatientLocationResolver patientLocationResolver;
+
     @Autowired
     private MockMvc mockMvc;
 
@@ -136,6 +140,7 @@ class EmergencySosIntegrationTest {
     void testCreateSosSuccess() throws Exception {
         SosRequestDto sos = SosRequestDto.builder()
                 .patientName("Sunita Sharma")
+                .mohalla("Chakradhar Nagar")
                 .bloodGroup(BloodGroup.O_POSITIVE)
                 .city("Delhi")
                 .latitude(28.6139)
@@ -169,6 +174,7 @@ class EmergencySosIntegrationTest {
         // Distance to donorClose (28.7041, 77.1025) is ~28.2 km (>25 km, <50 km)
         SosRequestDto sos = SosRequestDto.builder()
                 .patientName("Emergency Patient")
+                .mohalla("Chakradhar Nagar")
                 .bloodGroup(BloodGroup.O_POSITIVE)
                 .city("Gurgaon")
                 .latitude(28.4595)
@@ -194,6 +200,7 @@ class EmergencySosIntegrationTest {
     void testOneActiveSosLimit() throws Exception {
         SosRequestDto sos = SosRequestDto.builder()
                 .patientName("Patient One")
+                .mohalla("Chakradhar Nagar")
                 .bloodGroup(BloodGroup.O_POSITIVE)
                 .city("Delhi")
                 .latitude(28.6139)
@@ -212,6 +219,7 @@ class EmergencySosIntegrationTest {
         // 2nd SOS while 1st is still active -> 400 Bad Request
         SosRequestDto secondSos = SosRequestDto.builder()
                 .patientName("Patient Two")
+                .mohalla("Chakradhar Nagar")
                 .bloodGroup(BloodGroup.O_POSITIVE)
                 .city("Delhi")
                 .latitude(28.6139)
@@ -233,6 +241,7 @@ class EmergencySosIntegrationTest {
     void testGetActiveSos() throws Exception {
         SosRequestDto sos = SosRequestDto.builder()
                 .patientName("Patient Three")
+                .mohalla("Chakradhar Nagar")
                 .bloodGroup(BloodGroup.O_POSITIVE)
                 .city("Delhi")
                 .latitude(28.6139)
@@ -260,6 +269,7 @@ class EmergencySosIntegrationTest {
     void testDonorCanCreateSosAndAdminForbidden() throws Exception {
         SosRequestDto sos = SosRequestDto.builder()
                 .patientName("Donor Requesting SOS")
+                .mohalla("Chakradhar Nagar")
                 .bloodGroup(BloodGroup.O_POSITIVE)
                 .city("Delhi")
                 .latitude(28.6139)

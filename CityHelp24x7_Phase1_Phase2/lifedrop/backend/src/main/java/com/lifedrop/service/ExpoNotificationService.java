@@ -18,6 +18,11 @@ import org.springframework.http.MediaType;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.client.RestClient;
+import org.springframework.transaction.support.TransactionSynchronization;
+import org.springframework.transaction.support.TransactionSynchronizationManager;
+import com.fasterxml.jackson.databind.JsonNode;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
 
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -40,6 +45,26 @@ public class ExpoNotificationService implements NotificationService {
     private final RestClient restClient;
     private final ObjectMapper objectMapper;
     private final String expoPushEndpoint;
+
+    /** Expo accepts up to 100 messages per request. */
+    static final int BATCH_SIZE = 100;
+    /** SOS pushes are useless after 6 hours. */
+    static final int SOS_TTL_SECONDS = 6 * 60 * 60;
+
+    /** Pushes go out on this thread after the database commit, so a slow push never slows the request. */
+    private final ExecutorService pushExecutor = Executors.newFixedThreadPool(2, r -> {
+        Thread t = new Thread(r, "expo-push");
+        t.setDaemon(true);
+        return t;
+    });
+
+    /** Optional: clears push tokens Expo reports as dead (app uninstalled). */
+    private com.lifedrop.repository.UserRepository userRepository;
+
+    @org.springframework.beans.factory.annotation.Autowired(required = false)
+    public void setUserRepository(com.lifedrop.repository.UserRepository userRepository) {
+        this.userRepository = userRepository;
+    }
 
     public ExpoNotificationService(
             NotificationRepository notificationRepository,
@@ -66,11 +91,15 @@ public class ExpoNotificationService implements NotificationService {
         }
 
         String bloodGroupLabel = request.getBloodGroup() != null ? request.getBloodGroup().getLabel() : "";
-        String title = String.format("%s blood needed near you", bloodGroupLabel);
-        String body = String.format("A patient in %s needs %d unit(s) of %s blood.",
-                request.getCity() != null ? request.getCity() : "your area",
-                request.getUnitsNeeded(),
-                bloodGroupLabel);
+        String what = request.getRequestType() == com.lifedrop.enums.RequestType.PLATELETS ? "platelets" : "blood";
+        boolean sos = request.getUrgency() == Urgency.URGENT;
+        String title = String.format("%s%s %s needed near you", sos ? "SOS: " : "", bloodGroupLabel, what);
+        String place = request.getMohalla() != null ? request.getMohalla() : (request.getCity() != null ? request.getCity() : "your area");
+        if (request.getHospital() != null) {
+            place = request.getHospital() + ", " + place;
+        }
+        String body = String.format("A patient at %s needs %d unit(s) of %s %s. Tap to help.",
+                place, request.getUnitsNeeded(), bloodGroupLabel, what);
         boolean isUrgent = request.getUrgency() == Urgency.URGENT;
 
         log.info("📢 [NOTIFICATION] Dispatching new blood request alert #{} ({}) to {} nearby donor(s)",
@@ -89,19 +118,24 @@ public class ExpoNotificationService implements NotificationService {
         }
         notificationRepository.saveAll(inAppList);
 
-        // Send push notifications to donors who have a registered pushToken
+        // One batched push for every donor with a token (SOS: high priority, urgent channel, 6h TTL)
+        Map<String, Object> data = requestData(request, "NEW_REQUEST");
+        List<ExpoPushMessageDto> messages = new ArrayList<>();
         for (User donor : donors) {
             if (hasPushToken(donor)) {
-                sendPushNotification(
-                        donor.getPushToken(),
-                        title,
-                        body,
-                        request.getId(),
-                        "NEW_REQUEST",
-                        isUrgent
-                );
+                messages.add(ExpoPushMessageDto.builder()
+                        .to(donor.getPushToken().trim())
+                        .title(title)
+                        .body(body)
+                        .sound("default")
+                        .data(data)
+                        .priority(isUrgent ? "high" : "default")
+                        .channelId(isUrgent ? "urgent" : null)
+                        .ttl(isUrgent ? SOS_TTL_SECONDS : null)
+                        .build());
             }
         }
+        afterCommit(() -> sendBatch(messages));
     }
 
     @Override
@@ -110,8 +144,9 @@ public class ExpoNotificationService implements NotificationService {
         User recipient = request.getRecipient();
         String bloodGroupLabel = request.getBloodGroup() != null ? request.getBloodGroup().getLabel() : "";
         String title = "A donor accepted your request";
-        String body = String.format("%s has accepted your request for %s blood. Tap to view contact details.",
-                donor.getName(), bloodGroupLabel);
+        String body = String.format("%s has accepted your request for %s %s. Tap to call them.",
+                donor.getName(), bloodGroupLabel,
+                request.getRequestType() == com.lifedrop.enums.RequestType.PLATELETS ? "platelets" : "blood");
         boolean isUrgent = request.getUrgency() == Urgency.URGENT;
 
         // In-app notification
@@ -300,6 +335,84 @@ public class ExpoNotificationService implements NotificationService {
         } catch (Exception ex) {
             log.error("⚠️ [EXPO PUSH] Failed to send push notification to token '{}': {}", pushToken, ex.getMessage());
             // Intentionally suppress: Never fail the main request because of a push error
+        }
+    }
+
+    /** Popup details for the app: SOS screen can render without another API call. */
+    private Map<String, Object> requestData(BloodRequest request, String type) {
+        Map<String, Object> data = new HashMap<>();
+        data.put("requestId", request.getId());
+        data.put("type", type);
+        data.put("urgency", request.getUrgency() != null ? request.getUrgency().name() : "NORMAL");
+        if (request.getBloodGroup() != null) {
+            data.put("bloodGroup", request.getBloodGroup().getLabel());
+        }
+        data.put("requestType", request.getRequestType() != null ? request.getRequestType().name() : "BLOOD");
+        if (request.getUnitsNeeded() != null) {
+            data.put("units", request.getUnitsNeeded());
+        }
+        if (request.getMohalla() != null) {
+            data.put("mohalla", request.getMohalla());
+        }
+        if (request.getHospital() != null) {
+            data.put("hospital", request.getHospital());
+        }
+        return data;
+    }
+
+    /** Runs the task after the surrounding transaction commits (in the background), or right away without one. */
+    private void afterCommit(Runnable task) {
+        if (TransactionSynchronizationManager.isSynchronizationActive()) {
+            TransactionSynchronizationManager.registerSynchronization(new TransactionSynchronization() {
+                @Override
+                public void afterCommit() {
+                    pushExecutor.submit(task);
+                }
+            });
+        } else {
+            task.run();
+        }
+    }
+
+    /** Sends messages in chunks of 100 and clears tokens Expo reports as DeviceNotRegistered. Never throws. */
+    public void sendBatch(List<ExpoPushMessageDto> messages) {
+        for (int from = 0; from < messages.size(); from += BATCH_SIZE) {
+            List<ExpoPushMessageDto> chunk = messages.subList(from, Math.min(messages.size(), from + BATCH_SIZE));
+            try {
+                String response = restClient.post()
+                        .uri(expoPushEndpoint)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .accept(MediaType.APPLICATION_JSON)
+                        .body(chunk)
+                        .retrieve()
+                        .body(String.class);
+                log.info("✅ [EXPO PUSH] Batch of {} sent", chunk.size());
+                clearDeadTokens(chunk, response);
+            } catch (Exception ex) {
+                log.error("⚠️ [EXPO PUSH] Batch of {} failed: {}", chunk.size(), ex.getMessage());
+            }
+        }
+    }
+
+    private void clearDeadTokens(List<ExpoPushMessageDto> chunk, String response) {
+        if (userRepository == null || response == null) {
+            return;
+        }
+        try {
+            JsonNode tickets = objectMapper.readTree(response).path("data");
+            if (!tickets.isArray()) {
+                return;
+            }
+            for (int k = 0; k < tickets.size() && k < chunk.size(); k++) {
+                JsonNode t = tickets.get(k);
+                if ("error".equals(t.path("status").asText())
+                        && "DeviceNotRegistered".equals(t.path("details").path("error").asText())) {
+                    int n = userRepository.clearPushToken(chunk.get(k).getTo());
+                    log.info("[EXPO PUSH] Cleared {} dead push token(s)", n);
+                }
+            }
+        } catch (Exception ex) {
+            log.debug("[EXPO PUSH] Could not read tickets: {}", ex.getMessage());
         }
     }
 

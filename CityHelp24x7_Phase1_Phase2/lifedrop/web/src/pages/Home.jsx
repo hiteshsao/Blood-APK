@@ -3,16 +3,15 @@ import { Link, useNavigate } from 'react-router-dom';
 import {
   Search,
   ShieldCheck,
-  Star,
-  IndianRupee,
+  Phone,
+  MessageCircle,
   HeartPulse,
   AlertTriangle,
   Droplet,
   Users,
   Hospital,
   ArrowRight,
-  Briefcase,
-  CalendarCheck,
+  Store,
   BadgeCheck,
   LayoutGrid,
 } from 'lucide-react';
@@ -24,16 +23,16 @@ import Reveal from '../components/Reveal';
 import { SERVICE_CATEGORIES } from '../data/serviceCategories';
 
 const TRUST = [
-  { icon: ShieldCheck, label: 'Verified professionals' },
-  { icon: Star, label: 'Rated by your neighbours' },
-  { icon: IndianRupee, label: 'Clear starting prices' },
+  { icon: ShieldCheck, label: 'Businesses checked by admin' },
+  { icon: Phone, label: 'Call directly, no middleman' },
+  { icon: MessageCircle, label: 'WhatsApp in one tap' },
   { icon: HeartPulse, label: 'Blood help, 24x7' },
 ];
 
 const STEPS = [
-  { icon: LayoutGrid, title: 'Pick a service', text: 'Electrician, plumber, AC repair and more, in your city.' },
-  { icon: BadgeCheck, title: 'Choose a verified pro', text: 'Compare ratings, experience and starting prices.' },
-  { icon: CalendarCheck, title: 'Book and relax', text: 'Contact details unlock only after the pro accepts.' },
+  { icon: Search, title: 'Search what you need', text: 'Electrician, doctor, school, shop... by name, category or mohalla.' },
+  { icon: BadgeCheck, title: 'Pick a local business', text: 'See photos, timing, address and the Verified badge.' },
+  { icon: Phone, title: 'Call or WhatsApp', text: 'Talk to the owner directly. MyCityZone only connects you.' },
 ];
 
 export default function Home() {
@@ -45,7 +44,7 @@ export default function Home() {
   const onSearch = (e) => {
     e.preventDefault();
     const term = q.trim();
-    navigate(term ? `/services?q=${encodeURIComponent(term)}` : '/services');
+    navigate(term ? `/directory?q=${encodeURIComponent(term)}` : '/directory');
   };
 
   const tiles = SERVICE_CATEGORIES.slice(0, 7);
@@ -63,7 +62,7 @@ export default function Home() {
             style={{ animationDelay: '0ms' }}
           >
             <Droplet className="w-3.5 h-3.5 fill-white" />
-            <span>Blood help 24x7 • Home services</span>
+            <span>Blood help 24x7 • City directory</span>
           </div>
 
           <h1
@@ -80,8 +79,8 @@ export default function Home() {
             className="animate-fade-up text-red-100 text-base sm:text-lg md:text-xl max-w-2xl mx-auto leading-relaxed mb-9"
             style={{ animationDelay: '240ms' }}
           >
-            Free and direct: compatible donors nearby are alerted instantly. And when you need a plumber or electrician,
-            book a verified pro right here.
+            Free and direct: compatible donors nearby are alerted instantly. And when you need a plumber, doctor or shop,
+            find them in the Raigarh City Directory and call directly.
           </p>
 
           <div
@@ -134,10 +133,10 @@ export default function Home() {
         <div className="max-w-6xl mx-auto bg-white rounded-3xl shadow-xl shadow-slate-300/40 border border-slate-100 p-6 sm:p-8">
           <div className="flex items-center justify-between mb-6">
             <div>
-              <h2 className="text-xl sm:text-2xl font-extrabold text-navy-900">Home services</h2>
-              <p className="text-sm text-slate-500 mt-0.5">Verified professionals, right in your city</p>
+              <h2 className="text-xl sm:text-2xl font-extrabold text-navy-900">Raigarh City Directory</h2>
+              <p className="text-sm text-slate-500 mt-0.5">Local businesses and professionals. Call them directly.</p>
             </div>
-            <Link to="/services" className="text-sm font-bold text-brand-700 hover:text-brand-900 flex items-center gap-1">
+            <Link to="/directory" className="text-sm font-bold text-brand-700 hover:text-brand-900 flex items-center gap-1">
               View all <ArrowRight className="w-4 h-4" />
             </Link>
           </div>
@@ -147,9 +146,9 @@ export default function Home() {
             <input
               value={q}
               onChange={(e) => setQ(e.target.value)}
-              placeholder="Search electrician, plumber, AC repair..."
+              placeholder="Search electrician, doctor, school, shop..."
               className="flex-1 min-w-0 px-3 py-2.5 text-slate-800 placeholder:text-slate-400 text-sm sm:text-base font-medium outline-none bg-transparent"
-              aria-label="Search services"
+              aria-label="Search the city directory"
             />
             <button type="submit" className="bg-brand-700 hover:bg-brand-800 text-white font-bold text-sm px-5 py-2.5 rounded-xl transition-colors">
               Search
@@ -162,7 +161,7 @@ export default function Home() {
               return (
                 <Link
                   key={c.name}
-                  to={`/services?category=${encodeURIComponent(c.name)}`}
+                  to={`/directory?q=${encodeURIComponent(c.search || c.name)}`}
                   className="animate-pop-in group flex flex-col items-center text-center"
                   style={{ animationDelay: `${600 + i * 70}ms` }}
                 >
@@ -174,7 +173,7 @@ export default function Home() {
               );
             })}
             <Link
-              to="/services"
+              to="/directory"
               className="animate-pop-in group flex flex-col items-center text-center"
               style={{ animationDelay: `${600 + tiles.length * 70}ms` }}
             >
@@ -201,12 +200,12 @@ export default function Home() {
         </div>
       </section>
 
-      {/* ── How booking works ─────────────────────────────── */}
+      {/* ── How the directory works ───────────────────────── */}
       <section id="how-it-works" className="py-20 px-4 sm:px-6 lg:px-8">
         <div className="max-w-6xl mx-auto">
           <Reveal className="text-center mb-12">
             <span className="text-xs font-black tracking-widest text-brand-700 uppercase">How it works</span>
-            <h2 className="text-3xl sm:text-4xl font-extrabold text-navy-900 mt-2">Book a pro in three steps</h2>
+            <h2 className="text-3xl sm:text-4xl font-extrabold text-navy-900 mt-2">Find anyone in Raigarh in three steps</h2>
           </Reveal>
           <div className="grid md:grid-cols-3 gap-6">
             {STEPS.map((s, i) => {
@@ -236,25 +235,26 @@ export default function Home() {
       {/* Blood group compatibility (blood module reference) */}
       <BloodCompatibilityChart />
 
-      {/* ── Partner CTA ───────────────────────────────────── */}
+      {/* ── Launch your business CTA ─────────────────────── */}
       <section className="px-4 sm:px-6 lg:px-8 py-16">
         <Reveal className="max-w-6xl mx-auto rounded-3xl bg-gradient-to-br from-navy-900 to-navy-800 text-white p-8 sm:p-12 flex flex-col md:flex-row items-start md:items-center gap-6 justify-between">
           <div className="flex items-start gap-4">
             <span className="w-14 h-14 rounded-2xl bg-white/10 flex items-center justify-center shrink-0">
-              <Briefcase className="w-7 h-7" />
+              <Store className="w-7 h-7" />
             </span>
             <div>
-              <h2 className="text-2xl sm:text-3xl font-extrabold">Are you a professional?</h2>
+              <h2 className="text-2xl sm:text-3xl font-extrabold">Own a business in Raigarh?</h2>
               <p className="text-slate-300 mt-1 max-w-xl">
-                Join MyCityZone as a verified partner and get bookings from people in your city. Register from the MyCityZone app.
+                Add it to the City Directory for free with photos, timing and WhatsApp. After the admin approves it,
+                your Business Dashboard shows how many people viewed and called you.
               </p>
             </div>
           </div>
           <Link
-            to={isAuthenticated ? '/services' : '/register'}
+            to={isAuthenticated ? '/business' : '/register'}
             className="bg-white text-navy-900 hover:bg-brand-50 font-bold px-6 py-3 rounded-xl flex items-center gap-2 shrink-0 transition-colors"
           >
-            Become a partner <ArrowRight className="w-4 h-4" />
+            Launch your business <ArrowRight className="w-4 h-4" />
           </Link>
         </Reveal>
       </section>

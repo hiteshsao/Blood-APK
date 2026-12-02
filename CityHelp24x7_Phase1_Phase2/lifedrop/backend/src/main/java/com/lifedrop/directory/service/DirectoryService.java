@@ -3,12 +3,18 @@ package com.lifedrop.directory.service;
 import com.lifedrop.config.FeatureProperties;
 import com.lifedrop.directory.entity.DirectoryCategory;
 import com.lifedrop.directory.entity.DirectoryListing;
+import com.lifedrop.directory.entity.ListingDailyStat;
+import com.lifedrop.directory.entity.Locality;
 import com.lifedrop.directory.repository.DirectoryCategoryRepository;
 import com.lifedrop.directory.repository.DirectoryListingRepository;
+import com.lifedrop.directory.repository.ListingDailyStatRepository;
+import com.lifedrop.directory.repository.LocalityRepository;
 import com.lifedrop.dto.PageResponse;
 import com.lifedrop.entity.City;
 import com.lifedrop.exception.BadRequestException;
+import com.lifedrop.exception.ConflictException;
 import com.lifedrop.exception.ResourceNotFoundException;
+import com.lifedrop.media.MediaService;
 import com.lifedrop.repository.CityRepository;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
@@ -19,42 +25,70 @@ import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.time.LocalDate;
+import java.time.ZoneId;
+import java.util.Arrays;
 import java.util.Comparator;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
-/** City directory: browse categories, search listings, and admin maintenance. */
+/** City directory: browse categories and areas, search listings, track contact clicks, and admin maintenance. */
 @Service
 public class DirectoryService {
+
+    public static final ZoneId IST = ZoneId.of("Asia/Kolkata");
 
     public record CategoryDto(Long id, Integer code, String name, String section, long count) {
     }
 
+    public record LocalityDto(Long id, String name, boolean active) {
+    }
+
     public record ListingDto(Long id, Long categoryId, String categoryName, String section, String name,
-                             String address, String phone, String phones, boolean verified, boolean active) {
+                             String mohalla, String address, String phone, String phones, String whatsapp,
+                             String description, String hours, String logoUrl, List<String> photoUrls,
+                             Double latitude, Double longitude,
+                             boolean verified, boolean active, boolean featured, boolean openNow, boolean claimed) {
     }
 
     public record ListingRequest(
             @NotNull(message = "Category is required") Long categoryId,
             @NotBlank(message = "Name is required") @Size(max = 150, message = "Name is too long") String name,
+            @Size(max = 80, message = "Area name is too long") String mohalla,
             @Size(max = 255, message = "Address is too long") String address,
             @Size(max = 120, message = "Phone list is too long") String phones,
-            Boolean verified
+            @Size(max = 20, message = "WhatsApp number is too long") String whatsapp,
+            @Size(max = 1500, message = "Description is too long") String description,
+            @Size(max = 120, message = "Hours text is too long") String hours,
+            Boolean verified,
+            Boolean featured
     ) {
     }
 
+    public record LocalityRequest(@NotBlank(message = "Area name is required") @Size(max = 80) String name) {
+    }
+
+    /** What a user did on a listing. */
+    public enum TrackType { VIEW, CALL, WHATSAPP, SHARE }
+
     private final DirectoryCategoryRepository categoryRepository;
     private final DirectoryListingRepository listingRepository;
+    private final LocalityRepository localityRepository;
+    private final ListingDailyStatRepository statRepository;
     private final CityRepository cityRepository;
     private final FeatureProperties features;
 
     public DirectoryService(DirectoryCategoryRepository categoryRepository,
                             DirectoryListingRepository listingRepository,
+                            LocalityRepository localityRepository,
+                            ListingDailyStatRepository statRepository,
                             CityRepository cityRepository,
                             FeatureProperties features) {
         this.categoryRepository = categoryRepository;
         this.listingRepository = listingRepository;
+        this.localityRepository = localityRepository;
+        this.statRepository = statRepository;
         this.cityRepository = cityRepository;
         this.features = features;
     }
@@ -94,24 +128,72 @@ public class DirectoryService {
     }
 
     @Transactional(readOnly = true)
-    public PageResponse<ListingDto> search(Long cityId, Long categoryId, String q, int page, int size, boolean includeHidden) {
+    public List<LocalityDto> localities(Long cityId, boolean includeHidden) {
         requireEnabled();
         City city = resolveCity(cityId);
-        Page<DirectoryListing> p = listingRepository.search(city.getId(), categoryId, q == null ? "" : q.trim(), includeHidden,
+        return localityRepository.findByCityIdOrderByNameAsc(city.getId()).stream()
+                .filter(l -> includeHidden || Boolean.TRUE.equals(l.getActive()))
+                .map(l -> new LocalityDto(l.getId(), l.getName(), Boolean.TRUE.equals(l.getActive())))
+                .toList();
+    }
+
+    /** Returns the canonical area name if it is in the city's list; "Other" text is allowed as typed. */
+    public String normaliseMohalla(Long cityId, String mohalla) {
+        if (mohalla == null || mohalla.isBlank()) {
+            return null;
+        }
+        String m = mohalla.trim().replaceAll("\\s+", " ");
+        return localityRepository.findByCityIdAndNameIgnoreCase(cityId, m).map(Locality::getName).orElse(m);
+    }
+
+    @Transactional(readOnly = true)
+    public PageResponse<ListingDto> search(Long cityId, Long categoryId, String mohalla, String q, int page, int size,
+                                           boolean includeHidden) {
+        requireEnabled();
+        City city = resolveCity(cityId);
+        Page<DirectoryListing> p = listingRepository.search(city.getId(), categoryId,
+                mohalla == null ? "" : mohalla.trim(), q == null ? "" : q.trim(), includeHidden,
                 PageRequest.of(Math.max(page, 0), Math.min(Math.max(size, 1), 100),
-                        Sort.by(Sort.Order.desc("verified"), Sort.Order.asc("name"))));
+                        Sort.by(Sort.Order.desc("featured"), Sort.Order.desc("verified"), Sort.Order.asc("name"))));
         Map<Long, DirectoryCategory> cats = new HashMap<>();
         categoryRepository.findAll().forEach(c -> cats.put(c.getId(), c));
         return PageResponse.from(p.map(l -> toDto(l, cats.get(l.getCategoryId()))));
     }
 
-    @Transactional(readOnly = true)
-    public ListingDto get(Long id) {
+    /** One visible listing. Counts a view unless the viewer is the owner. */
+    @Transactional
+    public ListingDto get(Long id, Long viewerId) {
         requireEnabled();
         DirectoryListing l = listingRepository.findById(id)
                 .filter(x -> Boolean.TRUE.equals(x.getActive()))
                 .orElseThrow(() -> new ResourceNotFoundException("Listing not found"));
+        if (viewerId == null || !viewerId.equals(l.getOwnerId())) {
+            bump(l.getId(), TrackType.VIEW);
+        }
         return toDto(l, categoryRepository.findById(l.getCategoryId()).orElse(null));
+    }
+
+    /** Records a call / WhatsApp / share tap on a visible listing. */
+    @Transactional
+    public void track(Long id, TrackType type) {
+        requireEnabled();
+        DirectoryListing l = listingRepository.findById(id)
+                .filter(x -> Boolean.TRUE.equals(x.getActive()))
+                .orElseThrow(() -> new ResourceNotFoundException("Listing not found"));
+        bump(l.getId(), type);
+    }
+
+    synchronized void bump(Long listingId, TrackType type) {
+        LocalDate today = LocalDate.now(IST);
+        ListingDailyStat s = statRepository.findByListingIdAndDay(listingId, today)
+                .orElseGet(() -> ListingDailyStat.builder().listingId(listingId).day(today).build());
+        switch (type) {
+            case VIEW -> s.setViews(s.getViews() + 1);
+            case CALL -> s.setCalls(s.getCalls() + 1);
+            case WHATSAPP -> s.setWhatsapps(s.getWhatsapps() + 1);
+            case SHARE -> s.setShares(s.getShares() + 1);
+        }
+        statRepository.save(s);
     }
 
     // ------------------------------------------------------------------ admin
@@ -139,29 +221,93 @@ public class DirectoryService {
         return toDto(listingRepository.save(l), category(l.getCategoryId()));
     }
 
+    @Transactional
+    public ListingDto setFeatured(Long id, boolean featured) {
+        DirectoryListing l = listingRepository.findById(id).orElseThrow(() -> new ResourceNotFoundException("Listing not found"));
+        l.setFeatured(featured);
+        return toDto(listingRepository.save(l), category(l.getCategoryId()));
+    }
+
+    @Transactional
+    public LocalityDto addLocality(LocalityRequest req) {
+        City city = resolveCity(null);
+        String name = req.name().trim().replaceAll("\\s+", " ");
+        if (localityRepository.findByCityIdAndNameIgnoreCase(city.getId(), name).isPresent()) {
+            throw new ConflictException("This area is already in the list");
+        }
+        Locality l = localityRepository.save(Locality.builder().cityId(city.getId()).name(name).active(true).build());
+        return new LocalityDto(l.getId(), l.getName(), true);
+    }
+
+    @Transactional
+    public LocalityDto setLocalityActive(Long id, boolean active) {
+        Locality l = localityRepository.findById(id).orElseThrow(() -> new ResourceNotFoundException("Area not found"));
+        l.setActive(active);
+        localityRepository.save(l);
+        return new LocalityDto(l.getId(), l.getName(), active);
+    }
+
     private void apply(DirectoryListing l, ListingRequest req) {
         category(req.categoryId());
         l.setCategoryId(req.categoryId());
         l.setName(req.name().trim());
-        l.setAddress(req.address() == null || req.address().isBlank() ? null : req.address().trim());
+        l.setMohalla(normaliseMohalla(l.getCityId(), req.mohalla()));
+        l.setAddress(blankToNull(req.address()));
         List<String> nums = PhoneNumbers.extract(req.phones());
         if (req.phones() != null && !req.phones().isBlank() && nums.isEmpty()) {
             throw new BadRequestException("Enter a valid 10-digit mobile or landline number");
         }
         l.setPhone(nums.isEmpty() ? null : nums.get(0));
         l.setPhones(nums.isEmpty() ? null : String.join(", ", nums));
+        l.setWhatsapp(mobileOrNull(req.whatsapp()));
+        l.setDescription(blankToNull(req.description()));
+        l.setHours(blankToNull(req.hours()));
         if (req.verified() != null) {
             l.setVerified(req.verified());
         }
+        if (req.featured() != null) {
+            l.setFeatured(req.featured());
+        }
     }
 
-    private DirectoryCategory category(Long id) {
+    DirectoryCategory category(Long id) {
         return categoryRepository.findById(id).orElseThrow(() -> new BadRequestException("Unknown category"));
     }
 
-    private static ListingDto toDto(DirectoryListing l, DirectoryCategory c) {
+    static String blankToNull(String s) {
+        return s == null || s.isBlank() ? null : s.trim();
+    }
+
+    /** A 10-digit Indian mobile number, or null if blank. Rejects anything else. */
+    static String mobileOrNull(String s) {
+        if (s == null || s.isBlank()) {
+            return null;
+        }
+        List<String> nums = PhoneNumbers.extract(s);
+        if (nums.isEmpty() || !nums.get(0).matches("[6-9]\\d{9}")) {
+            throw new BadRequestException("Enter a valid 10-digit WhatsApp number");
+        }
+        return nums.get(0);
+    }
+
+    static List<String> photoIds(DirectoryListing l) {
+        if (l.getPhotoIds() == null || l.getPhotoIds().isBlank()) {
+            return List.of();
+        }
+        return Arrays.stream(l.getPhotoIds().split(",")).map(String::trim).filter(s -> !s.isEmpty()).toList();
+    }
+
+    public ListingDto toDto(DirectoryListing l) {
+        return toDto(l, categoryRepository.findById(l.getCategoryId()).orElse(null));
+    }
+
+    static ListingDto toDto(DirectoryListing l, DirectoryCategory c) {
         return new ListingDto(l.getId(), l.getCategoryId(), c == null ? null : c.getName(), c == null ? null : c.getSection(),
-                l.getName(), l.getAddress(), l.getPhone(), l.getPhones(),
-                Boolean.TRUE.equals(l.getVerified()), Boolean.TRUE.equals(l.getActive()));
+                l.getName(), l.getMohalla(), l.getAddress(), l.getPhone(), l.getPhones(), l.getWhatsapp(),
+                l.getDescription(), l.getHours(), MediaService.url(l.getLogoId()),
+                photoIds(l).stream().map(MediaService::url).toList(),
+                l.getLatitude(), l.getLongitude(),
+                Boolean.TRUE.equals(l.getVerified()), Boolean.TRUE.equals(l.getActive()),
+                Boolean.TRUE.equals(l.getFeatured()), !Boolean.FALSE.equals(l.getOpenNow()), l.getOwnerId() != null);
     }
 }

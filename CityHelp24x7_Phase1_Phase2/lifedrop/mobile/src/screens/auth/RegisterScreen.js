@@ -159,8 +159,11 @@ export const RegisterScreen = ({ navigation }) => {
           : {}),
       };
 
-      await register(payload);
-      // AuthContext updates token and user which navigates automatically
+      const data = await register(payload);
+      // Email code first; after verifying, AuthContext gets the token and the app opens
+      if (data?.verificationRequired) {
+        navigation.navigate('VerifyEmail', { email: data.email || payload.email });
+      }
     } catch (err) {
       console.log('[Register Error]', err?.response?.data || err?.message);
       const msg =
@@ -188,7 +191,7 @@ export const RegisterScreen = ({ navigation }) => {
           <View style={styles.header}>
             <Text style={styles.headerTitle}>Create Account</Text>
             <Text style={styles.headerSubtitle}>
-              Book trusted local services and get blood help when it matters.
+              Find blood donors fast and call any Raigarh business directly.
             </Text>
           </View>
 

@@ -2,11 +2,13 @@ import React, { useEffect, useMemo, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import {
   Search, Phone, MapPin, MessageCircle, LogIn, Wrench, GraduationCap, Stethoscope, Briefcase, Car,
-  UtensilsCrossed, Users, Store, CheckCircle2, BookOpen,
+  UtensilsCrossed, Users, Store, BadgeCheck, BookOpen, Navigation, Share2, Clock, X, Star, ArrowRight,
 } from 'lucide-react';
 import axiosInstance from '../api/axiosInstance';
 import { useAuth } from '../context/AuthContext';
+import { useToast } from '../context/ToastContext';
 import Reveal from '../components/Reveal';
+import { mediaUrl, trackListing } from '../utils/media';
 
 const SECTION_ICON = {
   'Home Services': Wrench,
@@ -19,24 +21,33 @@ const SECTION_ICON = {
   'Shops & More': Store,
 };
 const isMobile = (n) => /^[6-9]\d{9}$/.test(n || '');
+const waNumber = (l) => l.whatsapp || (isMobile(l.phone) ? l.phone : null);
+const mapsUrl = (l) => (l.latitude != null
+  ? `https://www.google.com/maps/search/?api=1&query=${l.latitude},${l.longitude}`
+  : `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(`${l.name}, ${l.address || l.mohalla || ''}, Raigarh`)}`);
 
-/** Raigarh City Directory: categories are public, listings (with numbers) need sign-in. */
+/** Raigarh City Directory: categories and areas are public, listings (with numbers) need sign-in. */
 export default function Directory() {
   const { isAuthenticated } = useAuth();
   const [params, setParams] = useSearchParams();
   const categoryId = params.get('category') || '';
   const query = params.get('q') || '';
+  const mohalla = params.get('area') || '';
+  const openId = params.get('listing');
   const [q, setQ] = useState(query);
   const [cats, setCats] = useState([]);
+  const [areas, setAreas] = useState([]);
   const [data, setData] = useState(null);
   const [page, setPage] = useState(0);
   const [error, setError] = useState('');
 
   useEffect(() => {
     axiosInstance.get('/api/directory/categories').then((r) => setCats(r.data?.data || [])).catch(() => setCats([]));
+    axiosInstance.get('/api/directory/localities').then((r) => setAreas(r.data?.data || [])).catch(() => setAreas([]));
   }, []);
+  useEffect(() => setQ(query), [query]);
 
-  const browsing = !categoryId && !query;
+  const browsing = !categoryId && !query && !mohalla;
   const activeCat = cats.find((c) => String(c.id) === categoryId);
 
   useEffect(() => {
@@ -44,10 +55,12 @@ export default function Directory() {
     setData(null);
     setError('');
     axiosInstance
-      .get('/api/directory/listings', { params: { page, size: 30, ...(categoryId ? { categoryId } : {}), ...(query ? { q: query } : {}) } })
+      .get('/api/directory/listings', {
+        params: { page, size: 30, ...(categoryId ? { categoryId } : {}), ...(query ? { q: query } : {}), ...(mohalla ? { mohalla } : {}) },
+      })
       .then((r) => setData(r.data?.data))
       .catch((e) => setError(e?.response?.data?.message || 'Could not load listings.'));
-  }, [browsing, isAuthenticated, categoryId, query, page]);
+  }, [browsing, isAuthenticated, categoryId, query, mohalla, page]);
 
   const sections = useMemo(() => {
     const map = {};
@@ -61,7 +74,13 @@ export default function Directory() {
     const p = new URLSearchParams();
     if (next.category) p.set('category', next.category);
     if (next.q) p.set('q', next.q);
+    if (next.area) p.set('area', next.area);
     setParams(p);
+  };
+  const openListing = (id) => {
+    const p = new URLSearchParams(params);
+    if (id) p.set('listing', id); else p.delete('listing');
+    setParams(p, { replace: true });
   };
 
   return (
@@ -73,16 +92,23 @@ export default function Directory() {
           </p>
           <h1 className="animate-fade-up text-3xl sm:text-5xl font-extrabold tracking-tight mt-2">City Directory</h1>
           <p className="animate-fade-up text-red-100 mt-2" style={{ animationDelay: '100ms' }}>
-            {total ? `${total} local businesses, schools and professionals. One tap to call.` : 'Local businesses and professionals near you.'}
+            {total ? `${total} local businesses, services, schools and professionals. Call them directly.` : 'Local businesses and professionals near you.'}
           </p>
           <form
-            onSubmit={(e) => { e.preventDefault(); go({ q: q.trim(), category: categoryId }); }}
-            className="animate-fade-up mt-6 max-w-xl flex items-center bg-white rounded-2xl p-1.5"
+            onSubmit={(e) => { e.preventDefault(); go({ q: q.trim(), category: categoryId, area: mohalla }); }}
+            className="animate-fade-up mt-6 max-w-2xl flex flex-col sm:flex-row gap-2 bg-white rounded-2xl p-1.5"
             style={{ animationDelay: '200ms' }}
           >
-            <Search className="w-5 h-5 text-slate-400 ml-3" />
-            <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search plumber, school, CA, hospital..."
-              className="flex-1 min-w-0 px-3 py-2.5 text-slate-800 outline-none bg-transparent font-medium" aria-label="Search directory" />
+            <div className="flex items-center flex-1 min-w-0">
+              <Search className="w-5 h-5 text-slate-400 ml-3 shrink-0" />
+              <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search plumber, school, doctor, shop..."
+                className="flex-1 min-w-0 px-3 py-2.5 text-slate-800 outline-none bg-transparent font-medium" aria-label="Search directory" />
+            </div>
+            <select value={mohalla} onChange={(e) => go({ q: query, category: categoryId, area: e.target.value })}
+              className="sm:w-48 px-3 py-2.5 rounded-xl bg-slate-50 text-slate-700 font-semibold outline-none" aria-label="Filter by mohalla">
+              <option value="">All areas</option>
+              {areas.map((a) => <option key={a.id} value={a.name}>{a.name}</option>)}
+            </select>
             <button type="submit" className="bg-brand-700 hover:bg-brand-800 text-white font-bold px-5 py-2.5 rounded-xl">Search</button>
           </form>
         </div>
@@ -95,13 +121,14 @@ export default function Directory() {
               ← All categories
             </button>
             <h2 className="text-xl font-extrabold text-navy-900">
-              {activeCat ? activeCat.name : 'Search'}{query ? `: "${query}"` : ''}
+              {activeCat ? activeCat.name : query ? `"${query}"` : 'Businesses'}{mohalla ? ` in ${mohalla}` : ''}
             </h2>
           </div>
         )}
 
         {browsing ? (
           <div className="space-y-8">
+            <LaunchBanner isAuthenticated={isAuthenticated} />
             {sections.map(([section, list], i) => {
               const Icon = SECTION_ICON[section] || Store;
               return (
@@ -123,7 +150,8 @@ export default function Directory() {
               );
             })}
             <p className="text-xs text-slate-500">
-              Listings come from the Raigarh city directory. Please call to confirm details before visiting.
+              Most listings come from the Raigarh city directory. Businesses with the Verified badge were checked by the admin.
+              Please call to confirm details before visiting.
             </p>
           </div>
         ) : !isAuthenticated ? (
@@ -139,43 +167,17 @@ export default function Directory() {
           <p className="text-red-600 font-semibold">{error}</p>
         ) : !data ? (
           <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-4">
-            {[0, 1, 2].map((i) => <div key={i} className="h-40 bg-white rounded-2xl border border-slate-100 animate-pulse" />)}
+            {[0, 1, 2].map((i) => <div key={i} className="h-48 bg-white rounded-2xl border border-slate-100 animate-pulse" />)}
           </div>
         ) : data.content.length === 0 ? (
-          <div className="bg-white rounded-2xl border border-slate-100 p-8 text-center text-slate-500">Nothing found. Try another word.</div>
+          <div className="bg-white rounded-2xl border border-slate-100 p-8 text-center text-slate-500">Nothing found. Try another word or area.</div>
         ) : (
           <>
             <p className="text-sm font-semibold text-slate-500 mb-3">{data.totalElements} result(s)</p>
             <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-4">
               {data.content.map((l, i) => (
-                <Reveal key={l.id} delay={(i % 6) * 50} className="bg-white rounded-2xl border border-slate-100 shadow-card-soft p-5 flex flex-col">
-                  <div className="flex items-start gap-3">
-                    <span className="w-11 h-11 rounded-xl bg-brand-50 text-brand-700 font-extrabold flex items-center justify-center shrink-0">
-                      {(l.name || '?').replace(/^(Mr\.|Dr\.)\s*/i, '').charAt(0)}
-                    </span>
-                    <div className="min-w-0">
-                      <h3 className="font-extrabold text-navy-900 leading-snug flex items-center gap-1">
-                        {l.name} {l.verified && <CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0" />}
-                      </h3>
-                      <p className="text-xs text-slate-500">{l.categoryName}</p>
-                    </div>
-                  </div>
-                  {l.address && <p className="text-sm text-slate-600 mt-3 flex gap-1.5"><MapPin className="w-4 h-4 shrink-0 mt-0.5 text-slate-400" />{l.address}</p>}
-                  <div className="flex flex-wrap gap-2 mt-auto pt-4">
-                    {l.phone ? (
-                      <>
-                        <a href={`tel:${l.phone}`} className="inline-flex items-center gap-1.5 bg-brand-700 hover:bg-brand-800 text-white text-sm font-bold px-3 py-2 rounded-lg">
-                          <Phone className="w-4 h-4" /> {l.phone}
-                        </a>
-                        {isMobile(l.phone) && (
-                          <a href={`https://wa.me/91${l.phone}`} target="_blank" rel="noreferrer"
-                            className="inline-flex items-center gap-1.5 bg-emerald-50 text-emerald-700 text-sm font-bold px-3 py-2 rounded-lg">
-                            <MessageCircle className="w-4 h-4" /> WhatsApp
-                          </a>
-                        )}
-                      </>
-                    ) : <span className="text-xs text-slate-400">No phone number listed</span>}
-                  </div>
+                <Reveal key={l.id} delay={(i % 6) * 50}>
+                  <ListingCard l={l} onOpen={() => openListing(l.id)} />
                 </Reveal>
               ))}
             </div>
@@ -187,6 +189,177 @@ export default function Directory() {
               </div>
             )}
           </>
+        )}
+      </div>
+
+      {openId && isAuthenticated && <ListingModal id={openId} onClose={() => openListing(null)} />}
+    </div>
+  );
+}
+
+function LaunchBanner({ isAuthenticated }) {
+  return (
+    <div className="rounded-3xl bg-gradient-to-br from-navy-900 to-navy-800 text-white p-6 flex flex-col sm:flex-row sm:items-center gap-4 justify-between">
+      <div className="flex items-start gap-3">
+        <span className="w-12 h-12 rounded-2xl bg-white/10 flex items-center justify-center shrink-0"><Store className="w-6 h-6" /></span>
+        <div>
+          <p className="text-lg font-extrabold">Own a business in Raigarh?</p>
+          <p className="text-slate-300 text-sm">Add it free with photos, timing and WhatsApp. Live after admin approval.</p>
+        </div>
+      </div>
+      <Link to={isAuthenticated ? '/business' : '/register'} className="bg-white text-navy-900 font-bold px-5 py-2.5 rounded-xl inline-flex items-center gap-2 shrink-0">
+        Launch your business <ArrowRight className="w-4 h-4" />
+      </Link>
+    </div>
+  );
+}
+
+function ContactButtons({ l, compact }) {
+  const wa = waNumber(l);
+  const btn = compact ? 'px-3 py-2 text-sm' : 'px-4 py-2.5';
+  if (!l.phone && !wa) return <span className="text-xs text-slate-400">No phone number listed</span>;
+  return (
+    <div className="flex flex-wrap gap-2">
+      {l.phone && (
+        <a href={`tel:${l.phone}`} onClick={(e) => { e.stopPropagation(); trackListing(l.id, 'CALL'); }}
+          className={`inline-flex items-center gap-1.5 bg-brand-700 hover:bg-brand-800 text-white font-bold rounded-lg ${btn}`}>
+          <Phone className="w-4 h-4" /> {compact ? 'Call' : l.phone}
+        </a>
+      )}
+      {wa && (
+        <a href={`https://wa.me/91${wa}`} target="_blank" rel="noreferrer" onClick={(e) => { e.stopPropagation(); trackListing(l.id, 'WHATSAPP'); }}
+          className={`inline-flex items-center gap-1.5 bg-emerald-50 hover:bg-emerald-100 text-emerald-700 font-bold rounded-lg ${btn}`}>
+          <MessageCircle className="w-4 h-4" /> WhatsApp
+        </a>
+      )}
+    </div>
+  );
+}
+
+function ListingCard({ l, onOpen }) {
+  const cover = l.photoUrls?.[0] || l.logoUrl;
+  return (
+    <div
+      role="button"
+      tabIndex={0}
+      onClick={onOpen}
+      onKeyDown={(e) => { if (e.key === 'Enter') onOpen(); }}
+      className="bg-white rounded-2xl border border-slate-100 shadow-card-soft overflow-hidden flex flex-col h-full cursor-pointer hover:border-brand-200 transition-colors"
+    >
+      {cover && <img src={mediaUrl(cover)} alt="" loading="lazy" className="w-full h-36 object-cover" />}
+      <div className="p-5 flex flex-col flex-1">
+        <div className="flex items-start gap-3">
+          {l.logoUrl ? (
+            <img src={mediaUrl(l.logoUrl)} alt="" className="w-11 h-11 rounded-xl object-cover border shrink-0" />
+          ) : (
+            <span className="w-11 h-11 rounded-xl bg-brand-50 text-brand-700 font-extrabold flex items-center justify-center shrink-0">
+              {(l.name || '?').replace(/^(Mr\.|Dr\.)\s*/i, '').charAt(0)}
+            </span>
+          )}
+          <div className="min-w-0">
+            <h3 className="font-extrabold text-navy-900 leading-snug flex items-center gap-1">
+              {l.name} {l.verified && <BadgeCheck className="w-4 h-4 text-emerald-600 shrink-0" aria-label="Verified" />}
+            </h3>
+            <p className="text-xs text-slate-500">{l.categoryName}{l.mohalla ? ` • ${l.mohalla}` : ''}</p>
+          </div>
+          {l.featured && <span className="ml-auto text-[10px] font-black uppercase bg-amber-100 text-amber-800 rounded-md px-1.5 py-0.5 flex items-center gap-0.5 shrink-0"><Star className="w-3 h-3" />Top</span>}
+        </div>
+        {l.address && <p className="text-sm text-slate-600 mt-3 flex gap-1.5"><MapPin className="w-4 h-4 shrink-0 mt-0.5 text-slate-400" />{l.address}</p>}
+        {l.claimed && (
+          <p className={`text-xs font-bold mt-2 ${l.openNow ? 'text-emerald-700' : 'text-slate-500'}`}>{l.openNow ? '● Open now' : '● Closed now'}</p>
+        )}
+        <div className="mt-auto pt-4"><ContactButtons l={l} compact /></div>
+      </div>
+    </div>
+  );
+}
+
+function ListingModal({ id, onClose }) {
+  const { toast } = useToast();
+  const [l, setL] = useState(null);
+  const [err, setErr] = useState('');
+  const [photo, setPhoto] = useState(0);
+
+  useEffect(() => {
+    setL(null);
+    setErr('');
+    axiosInstance.get(`/api/directory/listings/${id}`).then((r) => setL(r.data?.data)).catch(() => setErr('This listing is not available.'));
+  }, [id]);
+  useEffect(() => {
+    const onKey = (e) => { if (e.key === 'Escape') onClose(); };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [onClose]);
+
+  const share = async () => {
+    const url = `${window.location.origin}/directory?listing=${l.id}`;
+    const text = `${l.name} (${l.categoryName}), ${l.mohalla || 'Raigarh'}. Phone: ${l.phone || '-'}`;
+    trackListing(l.id, 'SHARE');
+    try {
+      if (navigator.share) await navigator.share({ title: l.name, text, url });
+      else { await navigator.clipboard.writeText(`${text}\n${url}`); toast.success('Link copied'); }
+    } catch { /* user cancelled */ }
+  };
+
+  const photos = l ? [...(l.photoUrls || [])] : [];
+
+  return (
+    <div className="fixed inset-0 z-50 bg-black/50 flex items-end sm:items-center justify-center p-0 sm:p-6" onClick={onClose} role="presentation">
+      <div className="bg-white w-full sm:max-w-2xl max-h-[92vh] overflow-y-auto rounded-t-3xl sm:rounded-3xl shadow-2xl" onClick={(e) => e.stopPropagation()}
+        role="dialog" aria-modal="true" aria-label={l?.name || 'Business'}>
+        <div className="sticky top-0 bg-white/95 backdrop-blur flex justify-end p-3 border-b border-slate-100">
+          <button type="button" onClick={onClose} className="w-9 h-9 rounded-full hover:bg-slate-100 flex items-center justify-center" aria-label="Close"><X className="w-5 h-5" /></button>
+        </div>
+        {err && <p className="p-6 text-red-600 font-semibold">{err}</p>}
+        {!l && !err && <div className="h-72 animate-pulse bg-slate-50" />}
+        {l && (
+          <div className="p-6 space-y-5">
+            {photos.length > 0 && (
+              <div>
+                <img src={mediaUrl(photos[photo])} alt={l.name} className="w-full h-64 object-cover rounded-2xl" />
+                {photos.length > 1 && (
+                  <div className="flex gap-2 mt-2 overflow-x-auto">
+                    {photos.map((u, i) => (
+                      <button key={u} type="button" onClick={() => setPhoto(i)} className={`shrink-0 rounded-lg overflow-hidden border-2 ${i === photo ? 'border-brand-600' : 'border-transparent'}`}>
+                        <img src={mediaUrl(u)} alt="" className="w-20 h-14 object-cover" />
+                      </button>
+                    ))}
+                  </div>
+                )}
+              </div>
+            )}
+            <div className="flex items-start gap-4">
+              {l.logoUrl && <img src={mediaUrl(l.logoUrl)} alt="" className="w-16 h-16 rounded-2xl object-cover border shrink-0" />}
+              <div className="min-w-0">
+                <h2 className="text-2xl font-extrabold text-navy-900 flex items-center gap-2">
+                  {l.name} {l.verified && <BadgeCheck className="w-6 h-6 text-emerald-600" aria-label="Verified" />}
+                </h2>
+                <p className="text-sm text-slate-500">{l.categoryName}{l.mohalla ? ` • ${l.mohalla}` : ''}</p>
+                {l.claimed && <p className={`text-sm font-bold mt-1 ${l.openNow ? 'text-emerald-700' : 'text-slate-500'}`}>{l.openNow ? '● Open now' : '● Closed now'}</p>}
+              </div>
+            </div>
+            {l.description && <p className="text-slate-700 whitespace-pre-line">{l.description}</p>}
+            <div className="space-y-2 text-sm text-slate-700">
+              {l.address && <p className="flex gap-2"><MapPin className="w-4 h-4 mt-0.5 shrink-0 text-slate-400" />{l.address}</p>}
+              {l.hours && <p className="flex gap-2"><Clock className="w-4 h-4 mt-0.5 shrink-0 text-slate-400" />{l.hours}</p>}
+              {l.phones && l.phones !== l.phone && <p className="flex gap-2"><Phone className="w-4 h-4 mt-0.5 shrink-0 text-slate-400" />{l.phones}</p>}
+            </div>
+            <div className="flex flex-wrap gap-2">
+              <ContactButtons l={l} />
+              <a href={mapsUrl(l)} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1.5 bg-sky-50 hover:bg-sky-100 text-sky-700 font-bold rounded-lg px-4 py-2.5">
+                <Navigation className="w-4 h-4" /> Directions
+              </a>
+              <button type="button" onClick={share} className="inline-flex items-center gap-1.5 bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold rounded-lg px-4 py-2.5">
+                <Share2 className="w-4 h-4" /> Share
+              </button>
+            </div>
+            {!l.claimed && (
+              <div className="border-t border-slate-100 pt-4 text-sm text-slate-600 flex flex-wrap items-center gap-2 justify-between">
+                <span>Is this your business? Add photos, timing and WhatsApp.</span>
+                <Link to={`/business?claim=${l.id}`} className="font-bold text-brand-700">Claim this business →</Link>
+              </div>
+            )}
+          </div>
         )}
       </div>
     </div>

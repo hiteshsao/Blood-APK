@@ -36,8 +36,8 @@ export default function Navbar() {
   // Navigation Links
   const navLinks = [
     { name: 'Home', path: '/' },
-    { name: 'Services', path: '/services' },
     { name: 'Directory', path: '/directory' },
+    { name: 'My Business', path: '/business', auth: true },
     { name: 'Find Donors', path: '/find-donors' },
     { name: 'Blood Requests', path: '/requests' },
   ];
@@ -164,7 +164,7 @@ export default function Navbar() {
 
           {/* Center Links (Desktop) */}
           <div className="hidden md:flex items-center gap-1">
-            {navLinks.map((link) => {
+            {navLinks.filter((l) => !l.auth || isAuthenticated).map((link) => {
               const active = isActive(link.path);
               return (
                 <Link
@@ -362,7 +362,7 @@ export default function Navbar() {
       {mobileMenuOpen && (
         <div className="md:hidden border-t border-slate-200 bg-white px-4 pt-3 pb-6 shadow-xl space-y-3">
           <div className="flex flex-col space-y-1">
-            {navLinks.map((link) => {
+            {navLinks.filter((l) => !l.auth || isAuthenticated).map((link) => {
               const active = isActive(link.path);
               return (
                 <Link

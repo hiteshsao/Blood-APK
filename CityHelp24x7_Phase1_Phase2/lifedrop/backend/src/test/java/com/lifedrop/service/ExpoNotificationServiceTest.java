@@ -136,13 +136,17 @@ class ExpoNotificationServiceTest {
         mockServer.expect(requestTo(ExpoNotificationService.EXPO_PUSH_URL))
                 .andExpect(method(HttpMethod.POST))
                 .andExpect(content().contentType(MediaType.APPLICATION_JSON))
-                .andExpect(jsonPath("$.to").value("ExponentPushToken[donor-token-456]"))
-                .andExpect(jsonPath("$.title").value("A+ blood needed near you"))
-                .andExpect(jsonPath("$.sound").value("default"))
-                .andExpect(jsonPath("$.priority").value("high"))
-                .andExpect(jsonPath("$.channelId").value("urgent"))
-                .andExpect(jsonPath("$.data.requestId").value(101))
-                .andExpect(jsonPath("$.data.type").value("NEW_REQUEST"))
+                .andExpect(jsonPath("$[0].to").value("ExponentPushToken[donor-token-456]"))
+                .andExpect(jsonPath("$[0].title").value("SOS: A+ blood needed near you"))
+                .andExpect(jsonPath("$[0].sound").value("default"))
+                .andExpect(jsonPath("$[0].priority").value("high"))
+                .andExpect(jsonPath("$[0].channelId").value("urgent"))
+                .andExpect(jsonPath("$[0].data.requestId").value(101))
+                .andExpect(jsonPath("$[0].data.type").value("NEW_REQUEST"))
+                .andExpect(jsonPath("$[0].data.urgency").value("URGENT"))
+                .andExpect(jsonPath("$[0].data.bloodGroup").value("A+"))
+                .andExpect(jsonPath("$[0].ttl").value(21600))
+                .andExpect(jsonPath("$.length()").value(1))
                 .andRespond(withSuccess("{\"data\":{\"status\":\"ok\"}}", MediaType.APPLICATION_JSON));
 
         notificationService.notifyDonorsOfNewRequest(urgentRequest, List.of(donorWithToken, donorWithoutToken));
@@ -159,15 +163,30 @@ class ExpoNotificationServiceTest {
     }
 
     @Test
+    @DisplayName("1b. Expo says DeviceNotRegistered: that dead token is cleared")
+    void testDeadTokenIsCleared() {
+        com.lifedrop.repository.UserRepository users = org.mockito.Mockito.mock(com.lifedrop.repository.UserRepository.class);
+        notificationService.setUserRepository(users);
+        mockServer.expect(requestTo(ExpoNotificationService.EXPO_PUSH_URL))
+                .andRespond(withSuccess("{\"data\":[{\"status\":\"error\",\"details\":{\"error\":\"DeviceNotRegistered\"}}]}", MediaType.APPLICATION_JSON));
+
+        notificationService.notifyDonorsOfNewRequest(urgentRequest, List.of(donorWithToken));
+
+        verify(users).clearPushToken("ExponentPushToken[donor-token-456]");
+        mockServer.verify();
+    }
+
+    @Test
     @DisplayName("2. New NORMAL request: sends push with priority default and no channelId")
     void testNotifyDonorsOfNewNormalRequest() {
         mockServer.expect(requestTo(ExpoNotificationService.EXPO_PUSH_URL))
                 .andExpect(method(HttpMethod.POST))
-                .andExpect(jsonPath("$.to").value("ExponentPushToken[donor-token-456]"))
-                .andExpect(jsonPath("$.title").value("O- blood needed near you"))
-                .andExpect(jsonPath("$.priority").value("default"))
-                .andExpect(jsonPath("$.channelId").doesNotExist())
-                .andExpect(jsonPath("$.data.requestId").value(102))
+                .andExpect(jsonPath("$[0].to").value("ExponentPushToken[donor-token-456]"))
+                .andExpect(jsonPath("$[0].title").value("O- blood needed near you"))
+                .andExpect(jsonPath("$[0].priority").value("default"))
+                .andExpect(jsonPath("$[0].channelId").doesNotExist())
+                .andExpect(jsonPath("$[0].ttl").doesNotExist())
+                .andExpect(jsonPath("$[0].data.requestId").value(102))
                 .andRespond(withSuccess("{\"data\":{\"status\":\"ok\"}}", MediaType.APPLICATION_JSON));
 
         notificationService.notifyDonorsOfNewRequest(normalRequest, List.of(donorWithToken));

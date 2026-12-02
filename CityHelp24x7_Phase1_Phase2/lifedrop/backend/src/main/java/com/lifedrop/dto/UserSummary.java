@@ -26,6 +26,9 @@ public class UserSummary {
     private String city;
     private Long cityId;
     private Boolean available;
+    private String photoUrl;
+    private Boolean canDonatePlatelets;
+    private String mohalla;
 
     public static UserSummary fromUser(User user) {
         if (user == null) {
@@ -41,6 +44,9 @@ public class UserSummary {
                 .city(user.getCity())
                 .cityId(user.getCityId())
                 .available(user.getAvailable())
+                .photoUrl(user.getPhotoUrl())
+                .canDonatePlatelets(Boolean.TRUE.equals(user.getCanDonatePlatelets()))
+                .mohalla(user.getMohalla())
                 .build();
     }
 }

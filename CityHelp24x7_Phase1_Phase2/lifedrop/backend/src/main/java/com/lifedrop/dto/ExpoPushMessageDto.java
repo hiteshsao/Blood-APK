@@ -53,4 +53,7 @@ public class ExpoPushMessageDto {
      * Android notification channel ID: for URGENT requests, set to "urgent".
      */
     private String channelId;
+
+    /** Seconds Expo/FCM keeps trying to deliver; SOS alerts expire after a few hours. */
+    private Integer ttl;
 }

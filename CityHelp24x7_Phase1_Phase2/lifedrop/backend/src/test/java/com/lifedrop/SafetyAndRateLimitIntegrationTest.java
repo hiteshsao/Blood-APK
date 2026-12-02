@@ -144,6 +144,7 @@ class SafetyAndRateLimitIntegrationTest {
     void testRecipientRateLimitEnforced() throws Exception {
         CreateBloodRequestDto dto = CreateBloodRequestDto.builder()
                 .patientName("Patient")
+                .mohalla("Chakradhar Nagar")
                 .bloodGroup(BloodGroup.A_POSITIVE)
                 .unitsNeeded(1)
                 .urgency(Urgency.NORMAL)
@@ -189,6 +190,7 @@ class SafetyAndRateLimitIntegrationTest {
         // Create 1 request
         CreateBloodRequestDto dto = CreateBloodRequestDto.builder()
                 .patientName("Fraud Suspect")
+                .mohalla("Chakradhar Nagar")
                 .bloodGroup(BloodGroup.A_POSITIVE)
                 .unitsNeeded(1)
                 .urgency(Urgency.NORMAL)

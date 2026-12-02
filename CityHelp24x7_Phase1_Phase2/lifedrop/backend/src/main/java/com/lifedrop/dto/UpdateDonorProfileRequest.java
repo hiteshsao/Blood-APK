@@ -29,5 +29,7 @@ public class UpdateDonorProfileRequest {
     private String gender;
 
     private Boolean available;
-}
 
+    /** Donor can also give platelets (apheresis). */
+    private Boolean canDonatePlatelets;
+}

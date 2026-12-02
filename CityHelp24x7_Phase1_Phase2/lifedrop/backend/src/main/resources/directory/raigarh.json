@@ -552,6 +552,21 @@
    "code": 211,
    "name": "Driving Schools",
    "section": "Education"
+  },
+  {
+   "code": 301,
+   "name": "Mobile Repair",
+   "section": "Home Services"
+  },
+  {
+   "code": 302,
+   "name": "Car Wash",
+   "section": "Travel & Transport"
+  },
+  {
+   "code": 303,
+   "name": "CCTV & Security",
+   "section": "Home Services"
   }
  ],
  "listings": [

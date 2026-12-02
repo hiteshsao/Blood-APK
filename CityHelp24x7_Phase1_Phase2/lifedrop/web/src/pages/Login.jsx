@@ -73,6 +73,12 @@ export default function Login() {
       toast.success(`Welcome back, ${data?.user?.name || 'User'}!`);
       navigateAfterLogin(data);
     } catch (err) {
+      const d = err.response?.data?.data;
+      if (d?.code === 'EMAIL_NOT_VERIFIED') {
+        toast.info?.('Verify your email to continue. We sent you a code.');
+        navigate('/verify-email', { state: { email: d.email, next: location.state?.from?.pathname } });
+        return;
+      }
       const msg = err.response?.data?.message || 'Invalid email or password.';
       setPasswordError(msg);
       toast.error(msg);
@@ -224,7 +230,7 @@ export default function Login() {
             Sign In to MyCityZone
           </h1>
           <p className="text-slate-600 text-xs sm:text-sm mt-1">
-            Book local services and get blood help, all in one account.
+            Find local businesses and get blood help, all in one account.
           </p>
         </div>
 

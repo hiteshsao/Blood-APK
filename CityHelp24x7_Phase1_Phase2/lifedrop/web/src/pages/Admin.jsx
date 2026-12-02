@@ -1,14 +1,15 @@
 import React, { useCallback, useEffect, useState } from 'react';
 import {
-  LayoutDashboard, Wrench, Users, Droplet, Flag, CheckCircle2, XCircle, PauseCircle, PlayCircle,
-  Search, RefreshCw, Ban, Unlock, Phone, MapPin, BookOpen, Eye, EyeOff, Pencil, Plus,
+  LayoutDashboard, Store, Users, Droplet, Flag, CheckCircle2, XCircle,
+  Search, RefreshCw, Ban, Unlock, Phone, MapPin, BookOpen, Eye, EyeOff, Pencil, Plus, Star,
 } from 'lucide-react';
 import axiosInstance from '../api/axiosInstance';
 import { useToast } from '../context/ToastContext';
+import { mediaUrl } from '../utils/media';
 
 const TABS = [
   { key: 'overview', label: 'Overview', icon: LayoutDashboard },
-  { key: 'providers', label: 'Providers', icon: Wrench },
+  { key: 'businesses', label: 'Business approvals', icon: Store },
   { key: 'users', label: 'Users', icon: Users },
   { key: 'requests', label: 'Blood requests', icon: Droplet },
   { key: 'directory', label: 'Directory', icon: BookOpen },
@@ -56,8 +57,6 @@ function Overview({ goTo }) {
   }, []);
   if (!d) return <Loading />;
   const req = d.bloodRequests || {};
-  const prov = d.providers || {};
-  const book = d.bookings || {};
   return (
     <div className="space-y-6">
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
@@ -67,19 +66,19 @@ function Overview({ goTo }) {
         <Card label="Lives helped" value={req.COMPLETED} tone="green" />
       </div>
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
-        <button type="button" onClick={() => goTo('providers')} className="text-left">
-          <Card label="Providers waiting" value={prov.PENDING} tone="amber" />
+        <button type="button" onClick={() => goTo('businesses')} className="text-left">
+          <Card label="Businesses waiting" value={d.pendingBusinesses} tone="amber" />
         </button>
-        <Card label="Verified providers" value={prov.VERIFIED} tone="green" />
-        <Card label="Bookings done" value={book.COMPLETED} tone="green" />
+        <Card label="Owner-managed businesses" value={d.ownerBusinesses} tone="green" />
+        <Card label="Directory listings" value={d.listings} tone="slate" />
         <button type="button" onClick={() => goTo('reports')} className="text-left">
           <Card label="Reports" value={d.reports} tone={d.reports ? 'brand' : 'slate'} />
         </button>
       </div>
-      {prov.PENDING > 0 && (
+      {d.pendingBusinesses > 0 && (
         <div className="bg-amber-50 border border-amber-200 rounded-2xl p-4 text-sm font-semibold text-amber-800 flex items-center justify-between">
-          {prov.PENDING} provider profile(s) are waiting for verification.
-          <button type="button" onClick={() => goTo('providers')} className="bg-amber-600 text-white px-3 py-1.5 rounded-lg font-bold">
+          {d.pendingBusinesses} business request(s) are waiting for your approval.
+          <button type="button" onClick={() => goTo('businesses')} className="bg-amber-600 text-white px-3 py-1.5 rounded-lg font-bold">
             Review
           </button>
         </div>
@@ -96,39 +95,47 @@ function Empty({ children }) {
   return <div className="bg-white rounded-2xl border border-slate-100 p-10 text-center text-slate-500">{children}</div>;
 }
 
-function Providers() {
+function Businesses() {
   const { toast } = useToast();
   const [status, setStatus] = useState('PENDING');
   const [rows, setRows] = useState(null);
+  const [busy, setBusy] = useState(null);
   const load = useCallback(() => {
     setRows(null);
     axiosInstance
-      .get('/api/admin/services/providers', { params: status ? { status } : {} })
+      .get('/api/admin/business/submissions', { params: status ? { status } : {} })
       .then((r) => setRows(r.data?.data || []))
       .catch(() => setRows([]));
   }, [status]);
   useEffect(load, [load]);
 
-  const act = async (p, action) => {
+  const act = async (row, action) => {
+    const s = row.submission;
     let body;
-    if (action === 'reject' || action === 'suspend') {
-      const reason = window.prompt(`Reason to ${action} "${p.displayName}" (shown to the provider):`, '');
+    if (action === 'reject') {
+      const reason = window.prompt(`Why is "${s.details.name}" not approved? The owner will see this.`, '');
       if (reason === null) return;
+      if (!reason.trim()) { toast.error('Write a reason so the owner can fix it.'); return; }
       body = { reason };
     }
+    setBusy(s.id);
     try {
-      await axiosInstance.put(`/api/admin/services/providers/${p.id}/${action}`, body);
-      toast.success(`${p.displayName}: ${action} done`);
+      await axiosInstance.put(`/api/admin/business/submissions/${s.id}/${action}`, body);
+      toast.success(`${s.details.name}: ${action === 'approve' ? 'approved and live' : 'rejected'}`);
       load();
     } catch (e) {
       toast.error(errMsg(e, 'Action failed'));
+    } finally {
+      setBusy(null);
     }
   };
+
+  const TYPE = { NEW: 'New business', EDIT: 'Changes to live business', CLAIM: 'Claim of existing listing' };
 
   return (
     <div>
       <div className="flex flex-wrap gap-2 mb-4">
-        {['PENDING', 'VERIFIED', 'SUSPENDED', 'REJECTED', ''].map((s) => (
+        {['PENDING', 'APPROVED', 'REJECTED', ''].map((s) => (
           <button
             key={s || 'ALL'}
             type="button"
@@ -139,51 +146,84 @@ function Providers() {
           </button>
         ))}
       </div>
-      {!rows ? <Loading /> : rows.length === 0 ? <Empty>No providers here.</Empty> : (
-        <div className="grid md:grid-cols-2 gap-4">
-          {rows.map((p) => (
-            <div key={p.id} className="bg-white rounded-2xl border border-slate-100 shadow-card-soft p-5">
-              <div className="flex items-start justify-between gap-2">
-                <div>
-                  <h3 className="font-extrabold text-navy-900">{p.displayName}</h3>
-                  <p className="text-sm text-slate-500">
-                    {p.categoryName}{p.experienceYears != null ? ` · ${p.experienceYears} yrs` : ''}
-                    {p.priceFrom != null ? ` · from ₹${p.priceFrom}` : ''}
-                  </p>
+      {!rows ? <Loading /> : rows.length === 0 ? <Empty>{status === 'PENDING' ? 'Nothing waiting for approval.' : 'No requests here.'}</Empty> : (
+        <div className="space-y-4">
+          {rows.map((row) => {
+            const s = row.submission;
+            const d = s.details;
+            const cur = row.currentListing;
+            const changed = (k, v) => cur && (cur[k] || '') !== (v || '');
+            return (
+              <div key={s.id} className="bg-white rounded-2xl border border-slate-100 shadow-card-soft p-5">
+                <div className="flex flex-wrap items-start justify-between gap-3">
+                  <div className="flex items-start gap-3 min-w-0">
+                    {s.logoUrl && <img src={mediaUrl(s.logoUrl)} alt="" className="w-16 h-16 rounded-xl object-cover border shrink-0" />}
+                    <div className="min-w-0">
+                      <p className="text-xs font-bold uppercase tracking-wider text-brand-700">{TYPE[s.type]}</p>
+                      <h3 className="text-lg font-extrabold text-navy-900">{d.name}</h3>
+                      <p className="text-sm text-slate-500">{s.categoryName} · {d.mohalla} · sent {fmtDate(s.createdAt)}</p>
+                    </div>
+                  </div>
+                  <Pill value={s.status} />
                 </div>
-                <Pill value={p.verificationStatus} />
-              </div>
-              {p.description && <p className="text-sm text-slate-600 mt-2">{p.description}</p>}
-              <div className="text-xs text-slate-500 mt-3 space-y-1">
-                {p.phone && <p className="flex items-center gap-1.5"><Phone className="w-3.5 h-3.5" /> {p.phone}</p>}
-                {p.address && <p className="flex items-center gap-1.5"><MapPin className="w-3.5 h-3.5" /> {p.address}</p>}
-                {p.statusReason && <p className="font-semibold text-slate-600">Note: {p.statusReason}</p>}
-                <p>Joined {fmtDate(p.createdAt)}</p>
-              </div>
-              <div className="flex flex-wrap gap-2 mt-4">
-                {p.verificationStatus === 'PENDING' && (
-                  <>
-                    <Btn onClick={() => act(p, 'verify')} icon={CheckCircle2} tone="green">Verify</Btn>
-                    <Btn onClick={() => act(p, 'reject')} icon={XCircle}>Reject</Btn>
-                  </>
+
+                <div className="grid md:grid-cols-2 gap-4 mt-4 text-sm">
+                  <div className="space-y-1.5 text-slate-700">
+                    <p className={changed('address', d.address) ? 'bg-amber-50 rounded px-1' : ''}><MapPin className="w-3.5 h-3.5 inline mr-1" />{d.address}</p>
+                    <p className={changed('phones', d.phones) ? 'bg-amber-50 rounded px-1' : ''}><Phone className="w-3.5 h-3.5 inline mr-1" />{d.phones}{d.whatsapp ? ` · WhatsApp ${d.whatsapp}` : ''}</p>
+                    {d.hours && <p>Timing: {d.hours}</p>}
+                    {d.description && <p className="text-slate-600 whitespace-pre-line">{d.description}</p>}
+                    {d.latitude != null && (
+                      <a className="text-brand-700 font-bold" href={`https://www.google.com/maps/search/?api=1&query=${d.latitude},${d.longitude}`} target="_blank" rel="noreferrer">See location on map</a>
+                    )}
+                  </div>
+                  <div className="bg-slate-50 rounded-xl p-3 text-slate-700">
+                    <p className="text-xs font-bold uppercase tracking-wider text-slate-400 mb-1">Owner</p>
+                    {row.owner ? (
+                      <>
+                        <p className="font-bold">{row.owner.name}</p>
+                        <p>{row.owner.email}</p>
+                        <p>{row.owner.phone || 'No phone'} · joined {fmtDate(row.owner.joinedAt)}</p>
+                      </>
+                    ) : <p>Account deleted</p>}
+                    {cur && (
+                      <>
+                        <p className="text-xs font-bold uppercase tracking-wider text-slate-400 mt-3 mb-1">Listing now</p>
+                        <p className="font-bold">{cur.name}</p>
+                        <p>{cur.address || '-'} · {cur.phones || '-'}</p>
+                      </>
+                    )}
+                  </div>
+                </div>
+
+                <div className="flex gap-2 mt-4 overflow-x-auto">
+                  {s.photoUrls.map((u) => (
+                    <a key={u} href={mediaUrl(u)} target="_blank" rel="noreferrer" className="shrink-0">
+                      <img src={mediaUrl(u)} alt="" className="w-36 h-28 object-cover rounded-xl border" />
+                    </a>
+                  ))}
+                </div>
+
+                {s.rejectReason && <p className="text-sm font-semibold text-slate-600 mt-3">Reason given: {s.rejectReason}</p>}
+                {s.status === 'PENDING' && (
+                  <div className="flex flex-wrap gap-2 mt-4">
+                    <Btn onClick={() => act(row, 'approve')} icon={CheckCircle2} tone="green" disabled={busy === s.id}>Approve</Btn>
+                    <Btn onClick={() => act(row, 'reject')} icon={XCircle} disabled={busy === s.id}>Reject</Btn>
+                  </div>
                 )}
-                {p.verificationStatus === 'VERIFIED' && <Btn onClick={() => act(p, 'suspend')} icon={PauseCircle}>Suspend</Btn>}
-                {(p.verificationStatus === 'SUSPENDED' || p.verificationStatus === 'REJECTED') && (
-                  <Btn onClick={() => act(p, 'reinstate')} icon={PlayCircle} tone="green">Reinstate</Btn>
-                )}
               </div>
-            </div>
-          ))}
+            );
+          })}
         </div>
       )}
     </div>
   );
 }
 
-function Btn({ onClick, icon: Icon, tone = 'red', children }) {
+function Btn({ onClick, icon: Icon, tone = 'red', disabled, children }) {
   const cls = tone === 'green' ? 'bg-emerald-600 hover:bg-emerald-700 text-white' : 'bg-white border border-red-200 text-red-700 hover:bg-red-50';
   return (
-    <button type="button" onClick={onClick} className={`inline-flex items-center gap-1.5 text-sm font-bold px-3 py-1.5 rounded-lg ${cls}`}>
+    <button type="button" onClick={onClick} disabled={disabled} className={`inline-flex items-center gap-1.5 text-sm font-bold px-3 py-1.5 rounded-lg disabled:opacity-50 ${cls}`}>
       <Icon className="w-4 h-4" /> {children}
     </button>
   );
@@ -329,7 +369,58 @@ function Requests() {
   );
 }
 
-const EMPTY_FORM = { id: null, categoryId: '', name: '', address: '', phones: '', verified: false };
+const EMPTY_FORM = {
+  id: null, categoryId: '', name: '', mohalla: '', address: '', phones: '', whatsapp: '', hours: '', description: '', verified: false, featured: false,
+};
+
+function AreasManager({ areas, reload }) {
+  const { toast } = useToast();
+  const [open, setOpen] = useState(false);
+  const [name, setName] = useState('');
+  const add = async (e) => {
+    e.preventDefault();
+    if (!name.trim()) return;
+    try {
+      await axiosInstance.post('/api/admin/directory/localities', { name: name.trim() });
+      toast.success('Area added');
+      setName('');
+      reload();
+    } catch (err) {
+      toast.error(errMsg(err, 'Could not add'));
+    }
+  };
+  const toggle = async (a) => {
+    try {
+      await axiosInstance.put(`/api/admin/directory/localities/${a.id}/${a.active ? 'hide' : 'show'}`);
+      reload();
+    } catch (err) {
+      toast.error(errMsg(err, 'Action failed'));
+    }
+  };
+  return (
+    <div className="bg-white rounded-2xl border border-slate-100 shadow-card-soft p-4 mb-4">
+      <button type="button" onClick={() => setOpen(!open)} className="font-extrabold text-navy-900 text-sm flex items-center gap-2">
+        <MapPin className="w-4 h-4 text-brand-700" /> Mohallas / areas ({areas.filter((a) => a.active).length}) {open ? '▲' : '▼'}
+      </button>
+      {open && (
+        <div className="mt-3">
+          <form onSubmit={add} className="flex gap-2 mb-3 max-w-md">
+            <input value={name} onChange={(e) => setName(e.target.value)} placeholder="New area name" className="flex-1 bg-slate-50 border border-slate-200 rounded-lg px-3 py-2 text-sm" aria-label="New area name" />
+            <button className="bg-brand-700 text-white text-sm font-bold px-4 py-2 rounded-lg">Add</button>
+          </form>
+          <div className="flex flex-wrap gap-2">
+            {areas.map((a) => (
+              <button key={a.id} type="button" onClick={() => toggle(a)} title={a.active ? 'Click to hide' : 'Click to show'}
+                className={`text-xs font-bold px-2.5 py-1 rounded-full border ${a.active ? 'bg-brand-50 border-brand-100 text-brand-800' : 'bg-slate-50 border-slate-200 text-slate-400 line-through'}`}>
+                {a.name}
+              </button>
+            ))}
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}
 
 function DirectoryAdmin() {
   const { toast } = useToast();
@@ -342,9 +433,14 @@ function DirectoryAdmin() {
   const [form, setForm] = useState(null);
   const [saving, setSaving] = useState(false);
 
+  const [areas, setAreas] = useState([]);
+  const loadAreas = useCallback(() => {
+    axiosInstance.get('/api/admin/directory/localities').then((r) => setAreas(r.data?.data || [])).catch(() => setAreas([]));
+  }, []);
   useEffect(() => {
     axiosInstance.get('/api/admin/directory/categories').then((r) => setCats(r.data?.data || [])).catch(() => setCats([]));
-  }, []);
+    loadAreas();
+  }, [loadAreas]);
 
   const load = useCallback(() => {
     setData(null);
@@ -364,7 +460,10 @@ function DirectoryAdmin() {
     e.preventDefault();
     if (!form.categoryId || !form.name.trim()) return toast.error('Category and name are required.');
     setSaving(true);
-    const body = { categoryId: Number(form.categoryId), name: form.name, address: form.address, phones: form.phones, verified: form.verified };
+    const body = {
+      categoryId: Number(form.categoryId), name: form.name, mohalla: form.mohalla, address: form.address, phones: form.phones,
+      whatsapp: form.whatsapp, hours: form.hours, description: form.description, verified: form.verified, featured: form.featured,
+    };
     try {
       if (form.id) await axiosInstance.put(`/api/admin/directory/listings/${form.id}`, body);
       else await axiosInstance.post('/api/admin/directory/listings', body);
@@ -375,6 +474,16 @@ function DirectoryAdmin() {
       toast.error(errMsg(err, 'Could not save'));
     } finally {
       setSaving(false);
+    }
+  };
+
+  const feature = async (l) => {
+    try {
+      await axiosInstance.put(`/api/admin/directory/listings/${l.id}/${l.featured ? 'unfeature' : 'feature'}`);
+      toast.success(l.featured ? 'No longer on top' : 'Pinned to the top of its category');
+      load();
+    } catch (err) {
+      toast.error(errMsg(err, 'Action failed'));
     }
   };
 
@@ -427,8 +536,17 @@ function DirectoryAdmin() {
             {sortedCats.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}
           </select>
           <input value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} placeholder="Business or person name" className={field} aria-label="Name" />
+          <input value={form.mohalla} onChange={(e) => setForm({ ...form, mohalla: e.target.value })} placeholder="Mohalla / area" className={field} aria-label="Mohalla" list="admin-areas" />
+          <datalist id="admin-areas">{areas.map((a) => <option key={a.id} value={a.name} />)}</datalist>
           <input value={form.address} onChange={(e) => setForm({ ...form, address: e.target.value })} placeholder="Address, Raigarh" className={field} aria-label="Address" />
           <input value={form.phones} onChange={(e) => setForm({ ...form, phones: e.target.value })} placeholder="Phone(s), comma separated" className={field} aria-label="Phones" />
+          <input value={form.whatsapp} onChange={(e) => setForm({ ...form, whatsapp: e.target.value })} placeholder="WhatsApp (10-digit)" className={field} aria-label="WhatsApp" />
+          <input value={form.hours} onChange={(e) => setForm({ ...form, hours: e.target.value })} placeholder="Timing" className={field} aria-label="Timing" />
+          <textarea value={form.description} onChange={(e) => setForm({ ...form, description: e.target.value })} placeholder="About" className={`${field} sm:col-span-2`} aria-label="About" />
+          <label className="flex items-center gap-2 text-sm font-semibold text-slate-600">
+            <input type="checkbox" checked={form.featured} onChange={(e) => setForm({ ...form, featured: e.target.checked })} />
+            Featured (shown at the top)
+          </label>
           <label className="flex items-center gap-2 text-sm font-semibold text-slate-600">
             <input type="checkbox" checked={form.verified} onChange={(e) => setForm({ ...form, verified: e.target.checked })} />
             Details confirmed with the business (shows a verified tick)
@@ -442,12 +560,14 @@ function DirectoryAdmin() {
         </form>
       )}
 
+      <AreasManager areas={areas} reload={loadAreas} />
+
       {!data ? <Loading /> : data.content.length === 0 ? <Empty>No listings found.</Empty> : (
         <div className="bg-white rounded-2xl border border-slate-100 shadow-card-soft overflow-x-auto">
           <table className="w-full text-sm">
             <thead className="bg-slate-50 text-left text-xs uppercase tracking-wider text-slate-500">
               <tr>
-                <th className="px-4 py-3">Name</th><th className="px-4 py-3">Category</th><th className="px-4 py-3">Address</th>
+                <th className="px-4 py-3">Name</th><th className="px-4 py-3">Category</th><th className="px-4 py-3">Area / address</th>
                 <th className="px-4 py-3">Phone</th><th className="px-4 py-3">Status</th><th className="px-4 py-3" />
               </tr>
             </thead>
@@ -456,19 +576,28 @@ function DirectoryAdmin() {
                 <tr key={l.id} className={l.active ? '' : 'opacity-50'}>
                   <td className="px-4 py-3 font-bold text-navy-900">
                     {l.name}{l.verified && <CheckCircle2 className="inline w-4 h-4 text-emerald-600 ml-1" />}
+                    {l.featured && <Star className="inline w-4 h-4 text-amber-500 ml-1" />}
+                    {l.claimed && <span className="block text-[11px] font-bold text-emerald-700">Owner managed</span>}
                   </td>
                   <td className="px-4 py-3 text-slate-600">{l.categoryName}</td>
-                  <td className="px-4 py-3 text-slate-500 text-xs max-w-[220px]">{l.address}</td>
+                  <td className="px-4 py-3 text-slate-500 text-xs max-w-[220px]">{l.mohalla && <b className="text-slate-700">{l.mohalla}. </b>}{l.address}</td>
                   <td className="px-4 py-3 text-slate-600 text-xs">{l.phones || '-'}</td>
                   <td className="px-4 py-3">{l.active ? <Pill value="ACTIVE" /> : <Pill value="HIDDEN" />}</td>
                   <td className="px-4 py-3 text-right whitespace-nowrap">
                     <button
                       type="button"
                       title="Edit"
-                      onClick={() => setForm({ id: l.id, categoryId: String(l.categoryId), name: l.name, address: l.address || '', phones: l.phones || '', verified: l.verified })}
+                      onClick={() => setForm({
+                        id: l.id, categoryId: String(l.categoryId), name: l.name, mohalla: l.mohalla || '', address: l.address || '',
+                        phones: l.phones || '', whatsapp: l.whatsapp || '', hours: l.hours || '', description: l.description || '',
+                        verified: l.verified, featured: l.featured,
+                      })}
                       className="p-1.5 rounded-lg hover:bg-slate-100"
                     >
                       <Pencil className="w-4 h-4 text-slate-600" />
+                    </button>
+                    <button type="button" title={l.featured ? 'Remove from top' : 'Pin to top'} onClick={() => feature(l)} className="p-1.5 rounded-lg hover:bg-slate-100">
+                      <Star className={`w-4 h-4 ${l.featured ? 'text-amber-500 fill-amber-400' : 'text-slate-500'}`} />
                     </button>
                     <button type="button" title={l.active ? 'Hide' : 'Show'} onClick={() => toggle(l)} className="p-1.5 rounded-lg hover:bg-slate-100">
                       {l.active ? <EyeOff className="w-4 h-4 text-red-600" /> : <Eye className="w-4 h-4 text-emerald-600" />}
@@ -504,7 +633,7 @@ function Reports() {
         <div key={`${r.kind}-${r.id}`} className="bg-white rounded-2xl border border-slate-100 shadow-card-soft p-4">
           <div className="flex items-center justify-between gap-2">
             <p className="font-extrabold text-navy-900">
-              {r.kind === 'BLOOD_REQUEST' ? 'Blood request' : 'Service provider'}: {r.targetLabel}
+              {r.kind === 'BLOOD_REQUEST' ? 'Blood request' : 'Business'}: {r.targetLabel}
             </p>
             <span className="text-xs text-slate-400">{fmtDate(r.createdAt)}</span>
           </div>
@@ -519,14 +648,14 @@ function Reports() {
 export default function Admin() {
   const [tab, setTab] = useState('overview');
   const [nonce, setNonce] = useState(0);
-  const Body = { overview: Overview, providers: Providers, users: UsersTab, requests: Requests, directory: DirectoryAdmin, reports: Reports }[tab];
+  const Body = { overview: Overview, businesses: Businesses, users: UsersTab, requests: Requests, directory: DirectoryAdmin, reports: Reports }[tab];
   return (
     <div className="min-h-screen bg-[#FFF8F8]">
       <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
         <div className="flex items-center justify-between">
           <div>
             <h1 className="text-3xl font-extrabold text-navy-900">Admin console</h1>
-            <p className="text-slate-500 text-sm mt-1">Verify providers, moderate users and keep blood requests genuine.</p>
+            <p className="text-slate-500 text-sm mt-1">Approve businesses, moderate users and keep the directory genuine.</p>
           </div>
           <button type="button" onClick={() => setNonce(nonce + 1)} className="flex items-center gap-1.5 text-sm font-bold text-brand-700 bg-white border border-brand-200 px-3 py-2 rounded-xl">
             <RefreshCw className="w-4 h-4" /> Refresh

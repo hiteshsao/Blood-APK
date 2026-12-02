@@ -24,15 +24,21 @@ public class UserService {
     private final UserRepository userRepository;
     private final CityRepository cityRepository;
     private final com.lifedrop.services.repository.ServiceProviderRepository serviceProviderRepository;
+    private final com.lifedrop.media.MediaService mediaService;
+    private final boolean requirePhoto;
 
     public UserService(
             UserRepository userRepository,
             CityRepository cityRepository,
-            com.lifedrop.services.repository.ServiceProviderRepository serviceProviderRepository
+            com.lifedrop.services.repository.ServiceProviderRepository serviceProviderRepository,
+            com.lifedrop.media.MediaService mediaService,
+            @org.springframework.beans.factory.annotation.Value("${app.blood.require-photo:true}") boolean requirePhoto
     ) {
         this.userRepository = userRepository;
         this.cityRepository = cityRepository;
         this.serviceProviderRepository = serviceProviderRepository;
+        this.mediaService = mediaService;
+        this.requirePhoto = requirePhoto;
     }
 
     @Transactional(readOnly = true)
@@ -73,6 +79,19 @@ public class UserService {
             user.setBloodGroup(request.getBloodGroup());
         }
 
+        if (request.getPhotoUrl() != null && !request.getPhotoUrl().isBlank()) {
+            user.setPhotoUrl(ownedPhotoUrl(userId, request.getPhotoUrl(), user.getPhotoUrl()));
+        }
+
+        if (request.getCanDonatePlatelets() != null) {
+            user.setCanDonatePlatelets(request.getCanDonatePlatelets());
+        }
+
+        if (request.getMohalla() != null) {
+            String m = request.getMohalla().trim();
+            user.setMohalla(m.isEmpty() ? null : m);
+        }
+
         // Note: email and role are deliberately never modified
         User saved = userRepository.save(user);
         return UserProfileResponse.fromUser(saved);
@@ -89,8 +108,15 @@ public class UserService {
             throw new BadRequestException("Donor must be between 18 and 65 years old");
         }
 
+        if (requirePhoto && !user.hasPhoto()) {
+            throw new com.lifedrop.exception.PhotoRequiredException("Add your profile photo before becoming a donor.");
+        }
+
         user.setBloodGroup(request.getBloodGroup());
         user.setAge(request.getAge());
+        if (request.getCanDonatePlatelets() != null) {
+            user.setCanDonatePlatelets(request.getCanDonatePlatelets());
+        }
         if (request.getGender() != null && !request.getGender().isBlank()) {
             user.setGender(request.getGender().trim());
         }
@@ -154,6 +180,8 @@ public class UserService {
         user.setEmail("deleted_" + user.getId() + "_" + anonymizedId + "@anonymized.local");
         user.setPhone("0000000000");
         user.setPushToken(null);
+        user.setPhotoUrl(null);
+        user.setMohalla(null);
         user.setLatitude(null);
         user.setLongitude(null);
         user.setActive(false);
@@ -173,6 +201,21 @@ public class UserService {
         });
 
         userRepository.save(user);
+    }
+
+    /** Accepts "/api/media/{id}" (or a full URL ending in it) for a photo this user uploaded. */
+    private String ownedPhotoUrl(Long userId, String raw, String current) {
+        String value = raw.trim();
+        if (value.equals(current)) {
+            return current;
+        }
+        int at = value.indexOf(com.lifedrop.media.MediaService.URL_PREFIX);
+        if (at < 0) {
+            throw new BadRequestException("Upload the photo again and retry.");
+        }
+        String id = value.substring(at + com.lifedrop.media.MediaService.URL_PREFIX.length());
+        mediaService.requireOwned(userId, java.util.List.of(id), null);
+        return com.lifedrop.media.MediaService.url(id);
     }
 
     private User getUserById(Long userId) {
