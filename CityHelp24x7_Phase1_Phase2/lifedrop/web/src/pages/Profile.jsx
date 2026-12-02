@@ -22,7 +22,10 @@ import { useToast } from '../context/ToastContext';
 import { BLOOD_GROUPS } from '../utils/bloodCompatibility';
 import { Skeleton } from '../components/Skeleton';
 import AccountSecurityCard from '../components/AccountSecurityCard';
+import LaunchBusinessCard from '../components/LaunchBusinessCard';
 import { LAUNCH_AREA } from '../config/launchArea';
+import { Avatar, ChangePhotoButton } from '../components/ProfilePhoto';
+import { Camera, FlaskConical } from 'lucide-react';
 
 export default function Profile() {
   const { user, refreshUser, logout } = useAuth();
@@ -184,8 +187,15 @@ export default function Profile() {
         {/* User Card */}
         <div className="bg-white rounded-3xl p-6 sm:p-8 shadow-sm border border-slate-200 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-6">
           <div className="flex items-center gap-5">
-            <div className="w-16 h-16 rounded-2xl bg-gradient-to-br from-[#991B1B] to-[#C62828] text-white flex items-center justify-center font-black text-2xl shadow-md">
-              {profile?.bloodGroup ? profile.bloodGroup.replace('_POSITIVE', '+').replace('_NEGATIVE', '-') : <User className="w-8 h-8" />}
+            <div className="relative shrink-0">
+              <Avatar src={profile?.photoUrl} name={profile?.name} size={72} />
+              <ChangePhotoButton
+                onDone={() => { loadProfileData(); toast.success('Profile photo updated.'); }}
+                onError={(m) => toast.error(m)}
+                className="absolute -bottom-1 -right-1 flex h-8 w-8 items-center justify-center rounded-full border-2 border-white bg-brand-600 text-white hover:bg-brand-700"
+              >
+                <Camera className="h-4 w-4" />
+              </ChangePhotoButton>
             </div>
             <div>
               <div className="flex items-center gap-2">
@@ -230,6 +240,12 @@ export default function Profile() {
             </button>
           </div>
         </div>
+
+        {!profile?.photoUrl && (
+          <div className="rounded-2xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm font-semibold text-amber-800">
+            Add your profile photo (camera button above). It is needed to ask for blood or to donate.
+          </div>
+        )}
 
         {/* Edit Profile Form */}
         {isEditing && (
@@ -348,6 +364,35 @@ export default function Profile() {
           </div>
         )}
 
+        {isDonorUser(profile) && (
+          <div className="bg-white rounded-3xl p-6 shadow-sm border border-slate-200 flex items-center justify-between gap-4">
+            <div className="flex items-start gap-3">
+              <FlaskConical className="mt-0.5 h-5 w-5 text-violet-600" />
+              <div>
+                <h2 className="text-base font-bold text-navy-900">I can give platelets</h2>
+                <p className="text-xs text-slate-500 mt-0.5">Platelet requests (dengue, cancer care, surgery) reach only donors who turn this on. You can give again after 7 days.</p>
+              </div>
+            </div>
+            <button
+              type="button"
+              role="switch"
+              aria-checked={!!profile?.canDonatePlatelets}
+              onClick={async () => {
+                try {
+                  await axiosInstance.put('/api/users/me', { canDonatePlatelets: !profile?.canDonatePlatelets });
+                  await loadProfileData();
+                  refreshUser();
+                } catch (err) {
+                  toast.error(err.response?.data?.message || 'Could not save.');
+                }
+              }}
+              className={`relative h-7 w-12 shrink-0 rounded-full transition ${profile?.canDonatePlatelets ? 'bg-violet-600' : 'bg-slate-300'}`}
+            >
+              <span className={`absolute top-1 h-5 w-5 rounded-full bg-white transition-all ${profile?.canDonatePlatelets ? 'left-6' : 'left-1'}`} />
+            </button>
+          </div>
+        )}
+
         {/* Donor Operations (Availability & Eligibility) */}
         {isDonorUser(profile) && (
           <div className="bg-white rounded-3xl p-6 sm:p-8 shadow-sm border border-slate-200 space-y-6">
@@ -407,6 +452,8 @@ export default function Profile() {
             )}
           </div>
         )}
+
+        <LaunchBusinessCard />
 
         <AccountSecurityCard />
 

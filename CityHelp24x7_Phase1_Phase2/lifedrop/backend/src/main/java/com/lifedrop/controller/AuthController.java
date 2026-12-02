@@ -43,11 +43,17 @@ public class AuthController {
 
     @PostMapping("/register")
     @Operation(summary = "Register a new Donor or Recipient")
-    public ResponseEntity<ApiResponse<AuthResponse>> register(@Valid @RequestBody RegisterRequest request) {
-        AuthResponse response = authService.register(request);
+    public ResponseEntity<ApiResponse<AuthResponse>> register(
+            @Valid @RequestBody RegisterRequest request,
+            HttpServletRequest servletRequest
+    ) {
+        AuthResponse response = authService.register(request, extractClientIp(servletRequest));
+        String message = response.isVerificationRequired()
+                ? "We have sent a 6-digit code to " + response.getEmail() + ". Enter it to finish sign-up."
+                : "Registration successful";
         return ResponseEntity
                 .status(HttpStatus.CREATED)
-                .body(ApiResponse.success("Registration successful", response));
+                .body(ApiResponse.success(message, response));
     }
 
     @PostMapping("/login")

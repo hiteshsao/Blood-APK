@@ -58,19 +58,25 @@ public class AdminController {
     private final ServiceProviderRepository providerRepository;
     private final BookingRepository bookingRepository;
     private final ServiceReportRepository serviceReportRepository;
+    private final com.lifedrop.directory.repository.DirectoryListingRepository listingRepository;
+    private final com.lifedrop.directory.repository.BusinessSubmissionRepository submissionRepository;
 
     public AdminController(UserRepository userRepository,
                            BloodRequestRepository bloodRequestRepository,
                            ReportRepository reportRepository,
                            ServiceProviderRepository providerRepository,
                            BookingRepository bookingRepository,
-                           ServiceReportRepository serviceReportRepository) {
+                           ServiceReportRepository serviceReportRepository,
+                           com.lifedrop.directory.repository.DirectoryListingRepository listingRepository,
+                           com.lifedrop.directory.repository.BusinessSubmissionRepository submissionRepository) {
         this.userRepository = userRepository;
         this.bloodRequestRepository = bloodRequestRepository;
         this.reportRepository = reportRepository;
         this.providerRepository = providerRepository;
         this.bookingRepository = bookingRepository;
         this.serviceReportRepository = serviceReportRepository;
+        this.listingRepository = listingRepository;
+        this.submissionRepository = submissionRepository;
     }
 
     public record UserRow(Long id, String name, String email, String phone, String role, boolean donor,
@@ -116,6 +122,10 @@ public class AdminController {
         }
         m.put("bookings", book);
         m.put("reports", reportRepository.count() + serviceReportRepository.count());
+        m.put("listings", listingRepository.count());
+        m.put("ownerBusinesses", listingRepository.countByOwnerIdIsNotNull());
+        m.put("pendingBusinesses", submissionRepository.countByStatus(
+                com.lifedrop.directory.entity.BusinessSubmission.Status.PENDING));
         return ResponseEntity.ok(ApiResponse.success("Overview", m));
     }
 

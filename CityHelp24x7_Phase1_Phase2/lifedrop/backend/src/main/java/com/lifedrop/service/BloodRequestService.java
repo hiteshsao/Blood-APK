@@ -12,6 +12,7 @@ import com.lifedrop.entity.BloodRequest;
 import com.lifedrop.entity.RequestResponse;
 import com.lifedrop.entity.User;
 import com.lifedrop.enums.RequestStatus;
+import com.lifedrop.enums.RequestType;
 import com.lifedrop.enums.ResponseStatus;
 import com.lifedrop.enums.Urgency;
 import com.lifedrop.exception.BadRequestException;
@@ -43,6 +44,7 @@ public class BloodRequestService {
     private final MatchingService matchingService;
     private final NotificationService notificationService;
     private final com.lifedrop.repository.ReportRepository reportRepository;
+    private final boolean requirePhoto;
 
     public BloodRequestService(
             BloodRequestRepository bloodRequestRepository,
@@ -50,14 +52,36 @@ public class BloodRequestService {
             UserRepository userRepository,
             MatchingService matchingService,
             NotificationService notificationService,
-            com.lifedrop.repository.ReportRepository reportRepository
+            com.lifedrop.repository.ReportRepository reportRepository,
+            @org.springframework.beans.factory.annotation.Value("${app.blood.require-photo:true}") boolean requirePhoto
     ) {
+        this.requirePhoto = requirePhoto;
         this.bloodRequestRepository = bloodRequestRepository;
         this.requestResponseRepository = requestResponseRepository;
         this.userRepository = userRepository;
         this.matchingService = matchingService;
         this.notificationService = notificationService;
         this.reportRepository = reportRepository;
+    }
+
+    /** Optional so hand-built services in unit tests keep working. */
+    private PatientLocationResolver locationResolver;
+
+    @org.springframework.beans.factory.annotation.Autowired(required = false)
+    public void setLocationResolver(PatientLocationResolver locationResolver) {
+        this.locationResolver = locationResolver;
+    }
+
+    /** Donors are searched near the patient (hospital / Raigarh), never near a far-away sender. */
+    private PatientLocationResolver.Place patientPlace(Double lat, Double lng, String hospital) {
+        if (locationResolver == null) {
+            return null;
+        }
+        PatientLocationResolver.Place place = locationResolver.resolve(lat, lng, hospital);
+        if (place != null) {
+            log.info("Patient location from {}: {}, {}", place.source(), place.latitude(), place.longitude());
+        }
+        return place;
     }
 
     // ==========================================
@@ -72,6 +96,7 @@ public class BloodRequestService {
     public BloodRequestRecipientResponseDto createRequest(Long recipientId, CreateBloodRequestDto dto) {
         User recipient = userRepository.findById(recipientId)
                 .orElseThrow(() -> new NotFoundException("Recipient not found"));
+        requirePhoto(recipient, "Add your profile photo before asking for blood. Donors trust a real face.");
 
         // Rate limit: a recipient may create at most 3 requests per 24 hours
         LocalDateTime cutoff24Hours = LocalDateTime.now().minusHours(24);
@@ -89,18 +114,28 @@ public class BloodRequestService {
             radiusKm = (dto.getUrgency() == Urgency.URGENT) ? 25.0 : 10.0;
         }
 
-        String city = (dto.getCity() != null && !dto.getCity().trim().isEmpty())
-                ? dto.getCity().trim()
-                : recipient.getCity();
+        PatientLocationResolver.Place place = patientPlace(dto.getLatitude(), dto.getLongitude(), dto.getHospital());
+        if (place != null) {
+            dto.setLatitude(place.latitude());
+            dto.setLongitude(place.longitude());
+        }
+        String city = place != null && place.city() != null
+                ? place.city().getName()
+                : (dto.getCity() != null && !dto.getCity().trim().isEmpty()) ? dto.getCity().trim() : recipient.getCity();
 
         BloodRequest request = BloodRequest.builder()
                 .recipient(recipient)
                 .patientName(dto.getPatientName().trim())
                 .bloodGroup(dto.getBloodGroup())
                 .unitsNeeded(dto.getUnitsNeeded())
+                .requestType(typeOf(dto.getRequestType()))
+                .mohalla(clean(dto.getMohalla()))
+                .hospital(clean(dto.getHospital()))
+                .addressLine(clean(dto.getAddressLine()))
+                .landmark(clean(dto.getLandmark()))
                 .urgency(dto.getUrgency())
                 .city(city)
-                .cityRef(recipient.getCityRef())
+                .cityRef(place != null && place.city() != null ? place.city() : recipient.getCityRef())
                 .latitude(dto.getLatitude())
                 .longitude(dto.getLongitude())
                 .radiusKm(radiusKm)
@@ -118,7 +153,8 @@ public class BloodRequestService {
                 dto.getLongitude(),
                 radiusKm,
                 null,
-                recipientId
+                recipientId,
+                request.getRequestType() == RequestType.PLATELETS
         );
 
         int matchedCount = 0;
@@ -158,6 +194,7 @@ public class BloodRequestService {
     public SosResponseDto createSosRequest(Long recipientId, SosRequestDto dto) {
         User recipient = userRepository.findById(recipientId)
                 .orElseThrow(() -> new NotFoundException("Recipient not found"));
+        requirePhoto(recipient, "Add your profile photo to send SOS. It takes 10 seconds and helps donors trust the alert.");
 
         // Limit: one active SOS per recipient at a time
         List<BloodRequest> activeSosList = bloodRequestRepository.findByRecipientIdAndUrgencyAndStatusIn(
@@ -173,8 +210,14 @@ public class BloodRequestService {
             ));
         }
 
-        String city = (dto.getCity() != null && !dto.getCity().trim().isEmpty())
-                ? dto.getCity().trim()
+        PatientLocationResolver.Place place = patientPlace(dto.getLatitude(), dto.getLongitude(), dto.getHospital());
+        if (place != null) {
+            dto.setLatitude(place.latitude());
+            dto.setLongitude(place.longitude());
+        }
+        String city = place != null && place.city() != null
+                ? place.city().getName()
+                : (dto.getCity() != null && !dto.getCity().trim().isEmpty()) ? dto.getCity().trim()
                 : (recipient.getCity() != null ? recipient.getCity() : "Nearby Area");
 
         BloodRequest request = BloodRequest.builder()
@@ -182,9 +225,14 @@ public class BloodRequestService {
                 .patientName(dto.getPatientName().trim())
                 .bloodGroup(dto.getBloodGroup())
                 .unitsNeeded(1)
+                .requestType(typeOf(dto.getRequestType()))
+                .mohalla(clean(dto.getMohalla()))
+                .hospital(clean(dto.getHospital()))
+                .addressLine(clean(dto.getAddressLine()))
+                .landmark(clean(dto.getLandmark()))
                 .urgency(Urgency.URGENT)
                 .city(city)
-                .cityRef(recipient.getCityRef())
+                .cityRef(place != null && place.city() != null ? place.city() : recipient.getCityRef())
                 .latitude(dto.getLatitude())
                 .longitude(dto.getLongitude())
                 .radiusKm(25.0)
@@ -202,7 +250,8 @@ public class BloodRequestService {
                 dto.getLongitude(),
                 25.0,
                 null,
-                recipientId
+                recipientId,
+                request.getRequestType() == RequestType.PLATELETS
         );
 
         // 2. If no donor is found in 25 km, automatically retry once with 50 km
@@ -214,7 +263,8 @@ public class BloodRequestService {
                     dto.getLongitude(),
                     50.0,
                     null,
-                    recipientId
+                    recipientId,
+                    request.getRequestType() == RequestType.PLATELETS
             );
             if (!matched.isEmpty()) {
                 request.setRadiusKm(50.0);
@@ -364,7 +414,11 @@ public class BloodRequestService {
 
         User donor = request.getAcceptedDonor();
         if (donor != null) {
-            donor.setLastDonatedDate(LocalDate.now());
+            if (request.getRequestType() == RequestType.PLATELETS) {
+                donor.setLastPlateletDate(LocalDate.now());
+            } else {
+                donor.setLastDonatedDate(LocalDate.now());
+            }
             userRepository.save(donor);
             notificationService.notifyRequestCompleted(request, donor);
             log.info("Donor ID: {} lastDonatedDate updated to {} upon request completion", donor.getId(), LocalDate.now());
@@ -415,6 +469,9 @@ public class BloodRequestService {
                             .patientName(req.getPatientName())
                             .bloodGroup(req.getBloodGroup())
                             .unitsNeeded(req.getUnitsNeeded())
+                            .requestType(req.getRequestType())
+                            .mohalla(req.getMohalla())
+                            .hospital(req.getHospital())
                             .urgency(req.getUrgency())
                             .city(req.getCity())
                             .cityId(req.getCityRef() != null ? req.getCityRef().getId() : null)
@@ -441,24 +498,25 @@ public class BloodRequestService {
 
         User donor = rr.getDonor();
         BloodRequest req = rr.getRequest();
-        Double distance = calculateDistanceBetween(donor, req);
+        boolean hasAccepted = rr.getStatus() == ResponseStatus.ACCEPTED
+                || (req.getAcceptedDonor() != null && req.getAcceptedDonor().getId().equals(donorId));
+        return donorView(req, rr.getStatus(), calculateDistanceBetween(donor, req), hasAccepted);
+    }
 
-        String recipientFullName = req.getRecipient().getName();
-        String recipientFirstName = (recipientFullName != null && !recipientFullName.trim().isEmpty())
-                ? recipientFullName.trim().split("\\s+")[0]
-                : "Recipient";
-
-        boolean hasAccepted = rr.getStatus() == ResponseStatus.ACCEPTED ||
-                (req.getAcceptedDonor() != null && req.getAcceptedDonor().getId().equals(donorId));
-
-        String recipientPhone = hasAccepted ? req.getRecipient().getPhone() : null;
-
+    /** Donor-side view. Phone, full name, photo, house address and GPS only once this donor accepted. */
+    private DonorRequestDetailsDto donorView(BloodRequest req, ResponseStatus myStatus, Double distance, boolean hasAccepted) {
+        User recipient = req.getRecipient();
+        String fullName = recipient.getName();
+        String firstName = (fullName != null && !fullName.trim().isEmpty()) ? fullName.trim().split("\\s+")[0] : "Recipient";
         return DonorRequestDetailsDto.builder()
                 .requestId(req.getId())
-                .recipientFirstName(recipientFirstName)
+                .recipientFirstName(firstName)
                 .patientName(req.getPatientName())
                 .bloodGroup(req.getBloodGroup())
                 .unitsNeeded(req.getUnitsNeeded())
+                .requestType(req.getRequestType())
+                .mohalla(req.getMohalla())
+                .hospital(req.getHospital())
                 .urgency(req.getUrgency())
                 .city(req.getCity())
                 .cityId(req.getCityRef() != null ? req.getCityRef().getId() : null)
@@ -466,9 +524,15 @@ public class BloodRequestService {
                 .message(req.getMessage())
                 .requiredBy(req.getRequiredBy())
                 .status(req.getStatus())
-                .myResponseStatus(rr.getStatus())
+                .myResponseStatus(myStatus)
                 .createdAt(req.getCreatedAt())
-                .recipientPhone(recipientPhone)
+                .recipientPhone(hasAccepted ? recipient.getPhone() : null)
+                .recipientName(hasAccepted ? fullName : null)
+                .recipientPhotoUrl(hasAccepted ? recipient.getPhotoUrl() : null)
+                .addressLine(hasAccepted ? req.getAddressLine() : null)
+                .landmark(hasAccepted ? req.getLandmark() : null)
+                .latitude(hasAccepted ? req.getLatitude() : null)
+                .longitude(hasAccepted ? req.getLongitude() : null)
                 .build();
     }
 
@@ -479,6 +543,7 @@ public class BloodRequestService {
     @Transactional
     public AcceptRequestResponseDto acceptRequest(Long donorId, Long requestId) {
         User donor = requireEnabledDonor(donorId);
+        requirePhoto(donor, "Add your profile photo before accepting. The family will see who is coming.");
 
         RequestResponse myResponse = requestResponseRepository.findByRequestIdAndDonorId(requestId, donorId)
                 .orElseThrow(() -> new ForbiddenException("You can only respond to requests that were matched to you"));
@@ -525,6 +590,14 @@ public class BloodRequestService {
                 .message("Request accepted successfully. Please coordinate with the recipient.")
                 .recipientName(req.getRecipient().getName())
                 .recipientPhone(req.getRecipient().getPhone())
+                .recipientPhotoUrl(req.getRecipient().getPhotoUrl())
+                .requestType(req.getRequestType())
+                .mohalla(req.getMohalla())
+                .hospital(req.getHospital())
+                .addressLine(req.getAddressLine())
+                .landmark(req.getLandmark())
+                .latitude(req.getLatitude())
+                .longitude(req.getLongitude())
                 .patientName(req.getPatientName())
                 .bloodGroup(req.getBloodGroup())
                 .city(req.getCity())
@@ -561,31 +634,7 @@ public class BloodRequestService {
         List<BloodRequest> acceptedRequests = bloodRequestRepository.findByAcceptedDonorIdOrderByCreatedAtDesc(donorId);
 
         return acceptedRequests.stream()
-                .map(req -> {
-                    Double distance = calculateDistanceBetween(donor, req);
-                    String recipientFullName = req.getRecipient().getName();
-                    String recipientFirstName = (recipientFullName != null && !recipientFullName.trim().isEmpty())
-                            ? recipientFullName.trim().split("\\s+")[0]
-                            : "Recipient";
-
-                    return DonorRequestDetailsDto.builder()
-                            .requestId(req.getId())
-                            .recipientFirstName(recipientFirstName)
-                            .patientName(req.getPatientName())
-                            .bloodGroup(req.getBloodGroup())
-                            .unitsNeeded(req.getUnitsNeeded())
-                            .urgency(req.getUrgency())
-                            .city(req.getCity())
-                            .cityId(req.getCityRef() != null ? req.getCityRef().getId() : null)
-                            .distanceKm(distance)
-                            .message(req.getMessage())
-                            .requiredBy(req.getRequiredBy())
-                            .status(req.getStatus())
-                            .myResponseStatus(ResponseStatus.ACCEPTED)
-                            .createdAt(req.getCreatedAt())
-                            .recipientPhone(req.getRecipient().getPhone())
-                            .build();
-                })
+                .map(req -> donorView(req, ResponseStatus.ACCEPTED, calculateDistanceBetween(donor, req), true))
                 .toList();
     }
 
@@ -687,6 +736,24 @@ public class BloodRequestService {
     // ==========================================
     // HELPER METHODS
     // ==========================================
+
+    private void requirePhoto(User user, String message) {
+        if (requirePhoto && !user.hasPhoto()) {
+            throw new com.lifedrop.exception.PhotoRequiredException(message);
+        }
+    }
+
+    private static RequestType typeOf(RequestType t) {
+        return t == null ? RequestType.BLOOD : t;
+    }
+
+    private static String clean(String v) {
+        if (v == null) {
+            return null;
+        }
+        String t = v.trim().replaceAll("\\s+", " ");
+        return t.isEmpty() ? null : t;
+    }
 
     private User requireEnabledDonor(Long donorId) {
         User donor = userRepository.findById(donorId)

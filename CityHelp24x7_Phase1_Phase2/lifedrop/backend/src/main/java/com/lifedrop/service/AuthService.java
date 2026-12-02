@@ -10,6 +10,8 @@ import com.lifedrop.exception.BadRequestException;
 import com.lifedrop.exception.ResourceNotFoundException;
 import com.lifedrop.repository.UserRepository;
 import com.lifedrop.security.JwtUtil;
+import com.lifedrop.exception.EmailNotVerifiedException;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.security.authentication.BadCredentialsException;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
@@ -26,14 +28,17 @@ public class AuthService {
     private final JwtUtil jwtUtil;
     private final LoginAttemptLimiter loginAttemptLimiter;
     private final OtpService otpService;
+    private final boolean requireEmailVerification;
 
     public AuthService(
             UserRepository userRepository,
             PasswordEncoder passwordEncoder,
             JwtUtil jwtUtil,
             LoginAttemptLimiter loginAttemptLimiter,
-            OtpService otpService
+            OtpService otpService,
+            @Value("${app.auth.require-email-verification:true}") boolean requireEmailVerification
     ) {
+        this.requireEmailVerification = requireEmailVerification;
         this.userRepository = userRepository;
         this.passwordEncoder = passwordEncoder;
         this.jwtUtil = jwtUtil;
@@ -43,9 +48,21 @@ public class AuthService {
 
     @Transactional
     public AuthResponse register(RegisterRequest request) {
+        return register(request, null);
+    }
+
+    /**
+     * Creates the account and emails a 6-digit code. No token until the code is verified
+     * (POST /api/auth/otp/verify), which then opens the app.
+     */
+    @Transactional
+    public AuthResponse register(RegisterRequest request, String clientIp) {
         String normalizedEmail = request.getEmail().trim().toLowerCase();
 
-        if (userRepository.existsByEmail(normalizedEmail)) {
+        User existing = userRepository.findByEmail(normalizedEmail).orElse(null);
+        // Someone may have started sign-up with this email and never confirmed it:
+        // the real owner can sign up again, the unconfirmed details are replaced.
+        if (existing != null && (existing.isEmailVerified() || !requireEmailVerification)) {
             throw new BadRequestException("Email is already registered: " + normalizedEmail);
         }
 
@@ -66,7 +83,7 @@ public class AuthService {
             }
         }
 
-        User user = User.builder()
+        User user = (existing != null ? existing.toBuilder() : User.builder())
                 .name(request.getName().trim())
                 .email(normalizedEmail)
                 .password(passwordEncoder.encode(request.getPassword()))
@@ -81,15 +98,23 @@ public class AuthService {
                 .longitude(request.getLongitude())
                 .available(true)
                 .active(true)
+                .emailVerified(!requireEmailVerification)
                 .build();
 
         User savedUser = userRepository.save(user);
-        String token = jwtUtil.generateToken(savedUser);
+        if (!requireEmailVerification) {
+            return authResponse(savedUser);
+        }
 
+        otpService.sendVerificationCode(normalizedEmail, ipOrLocal(clientIp));
         return AuthResponse.builder()
-                .token(token)
-                .user(UserSummary.fromUser(savedUser))
+                .verificationRequired(true)
+                .email(normalizedEmail)
                 .build();
+    }
+
+    private static String ipOrLocal(String clientIp) {
+        return clientIp == null || clientIp.isBlank() ? "127.0.0.1" : clientIp;
     }
 
     @Transactional(readOnly = true)
@@ -97,7 +122,7 @@ public class AuthService {
         return login(request, null);
     }
 
-    @Transactional(readOnly = true)
+    @Transactional
     public AuthResponse login(LoginRequest request, String clientIp) {
         String normalizedEmail = request.getEmail().trim().toLowerCase();
         loginAttemptLimiter.checkAllowed(normalizedEmail, clientIp);
@@ -110,6 +135,11 @@ public class AuthService {
 
         if (!Boolean.TRUE.equals(user.getActive())) {
             throw new BadRequestException("Account has been deactivated. Please contact support.");
+        }
+
+        if (requireEmailVerification && !user.isEmailVerified()) {
+            otpService.sendVerificationCode(normalizedEmail, ipOrLocal(clientIp));
+            throw new EmailNotVerifiedException(normalizedEmail);
         }
 
         loginAttemptLimiter.recordSuccess(normalizedEmail);

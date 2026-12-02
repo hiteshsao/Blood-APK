@@ -16,7 +16,7 @@
       "supportsTablet": true,
       "bundleIdentifier": "com.lifedrop.app",
       "infoPlist": {
-        "NSLocationWhenInUseUsageDescription": "MyCityZone uses your location to show nearby service providers, blood donors and hospitals."
+        "NSLocationWhenInUseUsageDescription": "MyCityZone uses your location to show nearby blood donors, hospitals and to pin your business on the map."
       }
     },
     "android": {
@@ -29,6 +29,7 @@
         "ACCESS_FINE_LOCATION",
         "ACCESS_COARSE_LOCATION",
         "POST_NOTIFICATIONS",
+        "VIBRATE",
         "android.permission.ACCESS_COARSE_LOCATION",
         "android.permission.ACCESS_FINE_LOCATION"
       ],
@@ -47,7 +48,7 @@
       [
         "expo-location",
         {
-          "locationWhenInUsePermission": "MyCityZone uses your location to show nearby service providers, blood donors and hospitals."
+          "locationWhenInUsePermission": "MyCityZone uses your location to show nearby blood donors, hospitals and to pin your business on the map."
         }
       ],
       [
@@ -66,7 +67,15 @@
           "backgroundColor": "#FFFFFF"
         }
       ],
-      "expo-status-bar"
+      "expo-status-bar",
+      [
+        "expo-image-picker",
+        {
+          "photosPermission": "MyCityZone uses your photos for your profile picture and your business logo and photos.",
+          "cameraPermission": false,
+          "microphonePermission": false
+        }
+      ]
     ],
     "extra": {
       "eas": {

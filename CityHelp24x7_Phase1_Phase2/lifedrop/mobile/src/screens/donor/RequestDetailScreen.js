@@ -24,6 +24,9 @@ import CustomButton from '../../components/CustomButton';
 import Loader from '../../components/Loader';
 import { formatDistance, formatTimeAgo, formatDate } from '../../utils/formatters';
 import { LAUNCH_AREA } from '../../config/launchArea';
+import { Avatar, usePhotoGate, isPhotoRequired } from '../../components/ProfilePhoto';
+import { RequestTypeBadge, typeLabel } from '../../components/RequestTypeToggle';
+import { confirmAsync } from '../../utils/confirm';
 
 export const RequestDetailScreen = ({ route, navigation }) => {
   const { requestId } = route.params || {};
@@ -33,6 +36,7 @@ export const RequestDetailScreen = ({ route, navigation }) => {
   const [acting, setActing] = useState(false);
   const [acceptedData, setAcceptedData] = useState(null);
   const [error, setError] = useState(null);
+  const photoGate = usePhotoGate();
 
   const fetchDetails = useCallback(async () => {
     if (!requestId) return;
@@ -43,10 +47,7 @@ export const RequestDetailScreen = ({ route, navigation }) => {
       setRequest(data);
 
       if (data?.recipientPhone) {
-        setAcceptedData({
-          recipientFirstName: data.recipientFirstName,
-          recipientPhone: data.recipientPhone,
-        });
+        setAcceptedData(data);
       }
     } catch (err) {
       console.log('[Fetch Detail Error]', err?.response?.data || err?.message);
@@ -60,72 +61,52 @@ export const RequestDetailScreen = ({ route, navigation }) => {
     fetchDetails();
   }, [fetchDetails]);
 
-  const handleAccept = () => {
-    Alert.alert(
-      'Accept Blood Donation Request?',
-      `Are you ready to donate ${request?.bloodGroup} blood for patient "${request?.patientName || 'Emergency Patient'}"? Once accepted, your contact details will be shared with the recipient.`,
-      [
-        { text: 'Cancel', style: 'cancel' },
-        {
-          text: 'Confirm & Accept',
-          style: 'default',
-          onPress: async () => {
-            try {
-              setActing(true);
-              const res = await requestApi.acceptRequest(requestId);
-              setAcceptedData(res);
-              // Refresh details to update state
-              fetchDetails();
-
-              Alert.alert(
-                'Request Accepted! 🎉',
-                `Thank you for being a life saver! You can now call or WhatsApp ${res?.recipientFirstName || 'the recipient'}.`
-              );
-            } catch (err) {
-              if (err?.response?.status === 409) {
-                Alert.alert(
-                  'Another Donor Already Accepted',
-                  'Another generous donor just accepted this request moments ago. Thank you for your readiness to save a life!',
-                  [{ text: 'OK', onPress: () => navigation.goBack() }]
-                );
-              } else {
-                const msg = err?.response?.data?.message || 'Failed to accept request.';
-                Alert.alert('Error', msg);
-              }
-            } finally {
-              setActing(false);
-            }
-          },
-        },
-      ]
-    );
+  const handleAccept = async (retried = false) => {
+    const what = typeLabel(request?.requestType).toLowerCase();
+    if (!retried) {
+      const ok = await confirmAsync(
+        `Donate ${what}?`,
+        `You are saying you can give ${request?.bloodGroup} ${what} for ${request?.patientName || 'this patient'}. Your name, photo and phone will be shared with the family.`,
+        'Yes, I will help'
+      );
+      if (!ok) return;
+    }
+    if (!(await photoGate.ask('Add your photo before accepting. The family will see who is coming to help.'))) return;
+    try {
+      setActing(true);
+      const res = await requestApi.acceptRequest(requestId);
+      setAcceptedData(res);
+      fetchDetails();
+      Alert.alert('Thank you!', `Call ${res?.recipientName || 'the family'} now and tell them when you will reach.`);
+    } catch (err) {
+      if (isPhotoRequired(err) && !retried) {
+        setActing(false);
+        if (await photoGate.force(err.response.data.message)) handleAccept(true);
+        return;
+      }
+      if (err?.response?.status === 409) {
+        Alert.alert('Another donor already accepted', 'Someone accepted this request a moment ago. Thank you for being ready to help!');
+        navigation.goBack();
+      } else {
+        Alert.alert('Error', err?.response?.data?.message || 'Failed to accept request.');
+      }
+    } finally {
+      setActing(false);
+    }
   };
 
-  const handleReject = () => {
-    Alert.alert(
-      'Decline Blood Request?',
-      'You will not see this request in your pending queue anymore.',
-      [
-        { text: 'Cancel', style: 'cancel' },
-        {
-          text: 'Decline',
-          style: 'destructive',
-          onPress: async () => {
-            try {
-              setActing(true);
-              await requestApi.rejectRequest(requestId);
-              Alert.alert('Request Declined', 'You have declined this request.', [
-                { text: 'OK', onPress: () => navigation.goBack() },
-              ]);
-            } catch (err) {
-              Alert.alert('Error', 'Failed to decline request.');
-            } finally {
-              setActing(false);
-            }
-          },
-        },
-      ]
-    );
+  const handleReject = async () => {
+    const ok = await confirmAsync('Decline this request?', 'It will leave your list. The family can still get help from other donors.', 'Decline', true);
+    if (!ok) return;
+    try {
+      setActing(true);
+      await requestApi.rejectRequest(requestId);
+      navigation.goBack();
+    } catch (err) {
+      Alert.alert('Error', 'Failed to decline request.');
+    } finally {
+      setActing(false);
+    }
   };
 
   const handleCall = (phone) => {
@@ -190,7 +171,17 @@ export const RequestDetailScreen = ({ route, navigation }) => {
 
   const recipientPhone = acceptedData?.recipientPhone || request.recipientPhone;
   const recipientName =
-    acceptedData?.recipientFirstName || request.recipientFirstName || 'Recipient';
+    acceptedData?.recipientName || request.recipientName || request.recipientFirstName || 'Recipient';
+  const recipientPhoto = acceptedData?.recipientPhotoUrl || request.recipientPhotoUrl;
+  const exactLat = acceptedData?.latitude ?? request.latitude;
+  const exactLng = acceptedData?.longitude ?? request.longitude;
+  const houseLine = [acceptedData?.addressLine || request.addressLine, acceptedData?.landmark || request.landmark]
+    .filter(Boolean).join(' • ');
+  const place = [request.hospital, request.mohalla].filter(Boolean).join(', ') || request.city || LAUNCH_AREA.city;
+  const openDirections = () => {
+    const dest = exactLat != null ? `${exactLat},${exactLng}` : `${place}, Raigarh`;
+    Linking.openURL(`https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(dest)}`);
+  };
 
   // Default coordinate for map preview (launch area fallback)
   const mapLat = request.latitude || LAUNCH_AREA.lat;
@@ -199,7 +190,7 @@ export const RequestDetailScreen = ({ route, navigation }) => {
   return (
     <SafeAreaView style={styles.safeArea}>
       <ScreenHeader
-        title="Blood Request Details"
+        title={`${typeLabel(request.requestType)} request`}
         subtitle={`ID: #${requestId} • ${request.city || 'Nearby'}`}
         showBack
         onBack={() => navigation.goBack()}
@@ -215,8 +206,9 @@ export const RequestDetailScreen = ({ route, navigation }) => {
 
             <View style={{ flex: 1, marginLeft: spacing.md }}>
               <Text style={styles.patientName}>{request.patientName || 'Emergency Patient'}</Text>
+              <RequestTypeBadge type={request.requestType} />
               <Text style={styles.unitsNeeded}>
-                {request.unitsNeeded || 1} Unit(s) • Needed Urgently
+                {request.unitsNeeded || 1} unit(s) of {typeLabel(request.requestType).toLowerCase()}
               </Text>
               <Text style={styles.timeAgoText}>
                 Posted {formatTimeAgo(request.createdAt)}
@@ -233,11 +225,31 @@ export const RequestDetailScreen = ({ route, navigation }) => {
             <View style={styles.acceptedHeaderRow}>
               <Ionicons name="checkmark-circle" size={24} color={colors.success} />
               <View style={{ flex: 1, marginLeft: spacing.sm }}>
-                <Text style={styles.acceptedTitle}>You Accepted This Request! 🎉</Text>
+                <Text style={styles.acceptedTitle}>You accepted this request</Text>
                 <Text style={styles.acceptedSubtitle}>
-                  Contact {recipientName} directly to coordinate meeting location.
+                  Call {recipientName} and tell them when you will reach.
                 </Text>
               </View>
+            </View>
+
+            <View style={styles.personRow}>
+              <Avatar uri={recipientPhoto} name={recipientName} size={52} />
+              <View style={{ flex: 1, marginLeft: spacing.md }}>
+                <Text style={styles.personName}>{recipientName}</Text>
+                <Text style={styles.personSub}>Family contact</Text>
+              </View>
+            </View>
+
+            <View style={styles.addrBox}>
+              <Ionicons name="location" size={16} color={colors.primaryRed} />
+              <View style={{ flex: 1, marginLeft: 8 }}>
+                <Text style={styles.addrMain}>{place}</Text>
+                {houseLine ? <Text style={styles.addrSub}>{houseLine}</Text> : null}
+              </View>
+              <TouchableOpacity onPress={openDirections} style={styles.dirBtn} activeOpacity={0.8}>
+                <Ionicons name="navigate" size={14} color="#FFFFFF" />
+                <Text style={styles.dirText}>Directions</Text>
+              </TouchableOpacity>
             </View>
 
             <View style={styles.phoneDisplayBox}>
@@ -276,9 +288,9 @@ export const RequestDetailScreen = ({ route, navigation }) => {
               <Ionicons name="location-outline" size={18} color={colors.primaryRed} />
             </View>
             <View style={{ flex: 1 }}>
-              <Text style={styles.detailLabel}>Location & Distance</Text>
+              <Text style={styles.detailLabel}>Where</Text>
               <Text style={styles.detailValue}>
-                {request.city || LAUNCH_AREA.city}
+                {place}
                 {request.distanceKm != null ? ` (${formatDistance(request.distanceKm)})` : ''}
               </Text>
             </View>
@@ -290,7 +302,7 @@ export const RequestDetailScreen = ({ route, navigation }) => {
             </View>
             <View style={{ flex: 1 }}>
               <Text style={styles.detailLabel}>Units Required</Text>
-              <Text style={styles.detailValue}>{request.unitsNeeded || 1} Unit(s)</Text>
+              <Text style={styles.detailValue}>{request.unitsNeeded || 1} unit(s) of {typeLabel(request.requestType).toLowerCase()}</Text>
             </View>
           </View>
 
@@ -323,7 +335,7 @@ export const RequestDetailScreen = ({ route, navigation }) => {
         <Card style={styles.mapCard}>
           <Text style={styles.sectionHeaderTitle}>Approximate Location</Text>
           <Text style={styles.mapSubtitle}>
-            Privacy Protected: exact coordinates revealed only after mutual confirmation.
+            {isAccepted ? 'Exact pin shared with you.' : 'Approximate area. The exact pin and house address are shared after you accept.'}
           </Text>
 
           <View style={styles.mapWrapper}>
@@ -359,7 +371,7 @@ export const RequestDetailScreen = ({ route, navigation }) => {
           <View style={styles.actionContainer}>
             <CustomButton tone="blood"
               title="Accept & Connect"
-              onPress={handleAccept}
+              onPress={() => handleAccept()}
               loading={acting}
               variant="primary"
               style={styles.acceptPrimaryBtn}
@@ -384,11 +396,23 @@ export const RequestDetailScreen = ({ route, navigation }) => {
           </Text>
         </View>
       </ScrollView>
+      {photoGate.sheet}
     </SafeAreaView>
   );
 };
 
 const styles = StyleSheet.create({
+  personRow: { flexDirection: 'row', alignItems: 'center', marginTop: spacing.md },
+  personName: { fontFamily: fontFamilies.extraBold, fontSize: 16, color: colors.navyDark },
+  personSub: { fontFamily: fontFamilies.medium, fontSize: 12, color: colors.muted, marginTop: 2 },
+  addrBox: {
+    flexDirection: 'row', alignItems: 'center', backgroundColor: '#FFFFFF', borderRadius: radii.sm, padding: spacing.sm,
+    marginTop: spacing.md, borderWidth: 1, borderColor: '#E2E8F0',
+  },
+  addrMain: { fontFamily: fontFamilies.bold, fontSize: 13, color: colors.navyDark },
+  addrSub: { fontFamily: fontFamilies.medium, fontSize: 12, color: colors.muted, marginTop: 2 },
+  dirBtn: { flexDirection: 'row', alignItems: 'center', backgroundColor: '#2563EB', borderRadius: radii.pill, paddingHorizontal: 10, paddingVertical: 6 },
+  dirText: { fontFamily: fontFamilies.bold, fontSize: 12, color: '#FFFFFF', marginLeft: 4 },
   safeArea: {
     flex: 1,
     backgroundColor: colors.pageBg,

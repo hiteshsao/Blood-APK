@@ -25,6 +25,9 @@ import InputField from '../../components/InputField';
 import BloodGroupPicker from '../../components/BloodGroupPicker';
 import CustomButton from '../../components/CustomButton';
 import { LAUNCH_AREA } from '../../config/launchArea';
+import { PatientAddressFields, EMPTY_ADDRESS, addressError, addressPayload } from '../../components/PatientAddressFields';
+import { RequestTypeToggle } from '../../components/RequestTypeToggle';
+import { usePhotoGate, isPhotoRequired } from '../../components/ProfilePhoto';
 
 // Default centre: launch area (Raigarh)
 const DEFAULT_LAT = LAUNCH_AREA.lat;
@@ -35,6 +38,9 @@ export const CreateRequestScreen = ({ route, navigation }) => {
   const initialUnits = route?.params?.prefillUnits || 1;
 
   const [patientName, setPatientName] = useState('');
+  const [requestType, setRequestType] = useState(route?.params?.requestType || 'BLOOD');
+  const [address, setAddress] = useState(EMPTY_ADDRESS);
+  const photoGate = usePhotoGate();
   const [bloodGroup, setBloodGroup] = useState('A+');
   const [unitsNeeded, setUnitsNeeded] = useState(initialUnits);
   const [urgency, setUrgency] = useState(initialUrgency);
@@ -148,13 +154,22 @@ export const CreateRequestScreen = ({ route, navigation }) => {
     setLocationAddress(`Pin at: ${lat.toFixed(4)}, ${lng.toFixed(4)}`);
   };
 
-  const handleSubmit = async () => {
+  const handleSubmit = async (retried = false) => {
     if (!patientName.trim()) {
       setError('Please enter the patient name.');
       return;
     }
     if (!bloodGroup) {
       setError('Please select a blood group.');
+      return;
+    }
+    const addrErr = addressError(address);
+    if (addrErr) {
+      setError(addrErr);
+      return;
+    }
+    if (!(await photoGate.ask('Add your photo before asking for help. Donors trust a real face, and it stops fake requests.'))) {
+      setError('A profile photo is needed to send a request.');
       return;
     }
 
@@ -176,6 +191,8 @@ export const CreateRequestScreen = ({ route, navigation }) => {
       const payload = {
         patientName: patientName.trim(),
         bloodGroup,
+        requestType,
+        ...addressPayload(address),
         unitsNeeded,
         urgency,
         city: city.trim() || LAUNCH_AREA.city,
@@ -188,21 +205,21 @@ export const CreateRequestScreen = ({ route, navigation }) => {
 
       const created = await recipientApi.createRequest(payload);
       const notifiedCount = created?.matchedDonorCount || 0;
+      const what = requestType === 'PLATELETS' ? 'Platelet' : 'Blood';
 
+      navigation.replace('RequestStatus', { requestId: created.id });
       Alert.alert(
-        urgency === 'URGENT' ? '🚨 EMERGENCY SOS BROADCASTED!' : 'Request Broadcasted! 🩸',
-        `Blood request created successfully. ${notifiedCount} compatible donors nearby have been alerted.`,
-        [
-          {
-            text: 'Track Request',
-            onPress: () => {
-              // Navigate to RequestStatusScreen
-              navigation.navigate('RequestStatus', { requestId: created.id });
-            },
-          },
-        ]
+        urgency === 'URGENT' ? 'Emergency request sent' : `${what} request sent`,
+        `${notifiedCount} matching donor${notifiedCount === 1 ? '' : 's'} nearby got a notification. You will be told as soon as one accepts.`
       );
     } catch (err) {
+      if (isPhotoRequired(err) && !retried) {
+        setLoading(false);
+        if (await photoGate.force(err.response.data.message)) {
+          handleSubmit(true);
+        }
+        return;
+      }
       console.log('[Create Request Error]', err?.response?.data || err?.message);
       const msg =
         err?.response?.data?.message ||
@@ -217,7 +234,7 @@ export const CreateRequestScreen = ({ route, navigation }) => {
   return (
     <SafeAreaView style={styles.safeArea}>
       <ScreenHeader
-        title={urgency === 'URGENT' ? 'Emergency SOS Request' : 'Create Blood Request'}
+        title={urgency === 'URGENT' ? 'Emergency Request' : requestType === 'PLATELETS' ? 'Ask for Platelets' : 'Ask for Blood'}
         subtitle="Zero intermediaries • Direct volunteer alert"
         showBack
         onBack={() => navigation.goBack()}
@@ -249,6 +266,11 @@ export const CreateRequestScreen = ({ route, navigation }) => {
             />
           </Card>
 
+          <Card style={styles.card}>
+            <Text style={styles.sectionLabel}>What does the patient need?</Text>
+            <RequestTypeToggle value={requestType} onChange={setRequestType} />
+          </Card>
+
           {/* 2. Blood Group Picker */}
           <Card style={styles.card}>
             <Text style={styles.sectionLabel}>Required Blood Group</Text>
@@ -268,7 +290,7 @@ export const CreateRequestScreen = ({ route, navigation }) => {
               <View style={styles.stepperInfo}>
                 <Ionicons name="water" size={24} color={colors.primaryRed} />
                 <Text style={styles.stepperUnitsText}>
-                  {unitsNeeded} {unitsNeeded === 1 ? 'Unit' : 'Units'} (approx. {unitsNeeded * 350} ml)
+                  {unitsNeeded} {unitsNeeded === 1 ? 'Unit' : 'Units'}{requestType === 'PLATELETS' ? ' of platelets' : ` (approx. ${unitsNeeded * 350} ml)`}
                 </Text>
               </View>
 
@@ -364,10 +386,15 @@ export const CreateRequestScreen = ({ route, navigation }) => {
             </View>
           </Card>
 
+          <Card style={styles.card}>
+            <Text style={styles.sectionLabel}>Patient address</Text>
+            <PatientAddressFields value={address} onChange={setAddress} />
+          </Card>
+
           {/* 5. Location Block (GPS detect, Address, Small Map with draggable/tappable pin) */}
           <Card style={styles.card}>
             <View style={styles.locationHeaderRow}>
-              <Text style={styles.sectionLabel}>Patient Vicinity & Location</Text>
+              <Text style={styles.sectionLabel}>Map pin (for distance)</Text>
               <TouchableOpacity
                 activeOpacity={0.7}
                 onPress={handleDetectLocationWithReason}
@@ -384,13 +411,6 @@ export const CreateRequestScreen = ({ route, navigation }) => {
                 )}
               </TouchableOpacity>
             </View>
-
-            <InputField
-              label="City / Locality"
-              placeholder="e.g. Kotra Road, Raigarh"
-              value={city}
-              onChangeText={setCity}
-            />
 
             <View style={styles.addressDisplayRow}>
               <Ionicons name="location" size={16} color={colors.primaryRed} />
@@ -502,14 +522,15 @@ export const CreateRequestScreen = ({ route, navigation }) => {
 
           {/* Submit Button */}
           <CustomButton tone="blood"
-            title={urgency === 'URGENT' ? 'BROADCAST EMERGENCY SOS' : 'Broadcast Blood Request'}
-            onPress={handleSubmit}
+            title={urgency === 'URGENT' ? 'Send emergency request' : requestType === 'PLATELETS' ? 'Send platelet request' : 'Send blood request'}
+            onPress={() => handleSubmit()}
             loading={loading}
             variant={urgency === 'URGENT' ? 'sos' : 'primary'}
             style={styles.submitBtn}
           />
         </ScrollView>
       </KeyboardAvoidingView>
+      {photoGate.sheet}
     </SafeAreaView>
   );
 };

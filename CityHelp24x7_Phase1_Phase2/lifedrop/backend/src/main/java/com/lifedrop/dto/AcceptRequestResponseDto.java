@@ -22,6 +22,14 @@ public class AcceptRequestResponseDto {
     private String message;
     private String recipientName;
     private String recipientPhone;
+    private String recipientPhotoUrl;
+    private com.lifedrop.enums.RequestType requestType;
+    private String mohalla;
+    private String hospital;
+    private String addressLine;
+    private String landmark;
+    private Double latitude;
+    private Double longitude;
     private String patientName;
     private BloodGroup bloodGroup;
     private String city;

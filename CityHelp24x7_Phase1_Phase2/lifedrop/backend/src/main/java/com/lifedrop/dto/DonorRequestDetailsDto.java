@@ -26,6 +26,9 @@ public class DonorRequestDetailsDto {
     private String patientName;
     private BloodGroup bloodGroup;
     private Integer unitsNeeded;
+    private com.lifedrop.enums.RequestType requestType;
+    private String mohalla;
+    private String hospital;
     private Urgency urgency;
     private String city;
     private Long cityId;
@@ -38,4 +41,10 @@ public class DonorRequestDetailsDto {
 
     // Revealed ONLY if this donor accepted the request
     private String recipientPhone;
+    private String recipientName;
+    private String recipientPhotoUrl;
+    private String addressLine;
+    private String landmark;
+    private Double latitude;
+    private Double longitude;
 }

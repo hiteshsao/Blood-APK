@@ -18,6 +18,8 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import * as Location from 'expo-location';
 import { Ionicons, Feather } from '@expo/vector-icons';
 import { useAuth } from '../../context/AuthContext';
+import { Avatar, changeProfilePhoto } from '../../components/ProfilePhoto';
+import { errorText } from '../../modules/directory/directoryApi';
 import userApi from '../../api/userApi';
 import requestApi from '../../api/requestApi';
 import { colors } from '../../theme/colors';
@@ -220,6 +222,34 @@ export const ProfileScreen = ({ navigation }) => {
     );
   };
 
+  const [photoBusy, setPhotoBusy] = useState(false);
+  const [photoError, setPhotoError] = useState('');
+  const [plateletBusy, setPlateletBusy] = useState(false);
+
+  const handleChangePhoto = async () => {
+    setPhotoBusy(true);
+    setPhotoError('');
+    try {
+      await changeProfilePhoto(refreshUser);
+    } catch (e) {
+      setPhotoError(errorText(e, 'Could not upload the photo. Try again.'));
+    } finally {
+      setPhotoBusy(false);
+    }
+  };
+
+  const togglePlatelets = async (value) => {
+    setPlateletBusy(true);
+    try {
+      await userApi.updateProfile({ canDonatePlatelets: value });
+      await refreshUser();
+    } catch (e) {
+      Alert.alert('Error', errorText(e, 'Could not save. Try again.'));
+    } finally {
+      setPlateletBusy(false);
+    }
+  };
+
   const initials = (user?.name || 'LD')
     .split(' ')
     .map((n) => n[0])
@@ -257,9 +287,12 @@ export const ProfileScreen = ({ navigation }) => {
         {/* User Card */}
         <Card style={styles.profileCard}>
           <View style={styles.avatarRow}>
-            <View style={styles.avatarCircle}>
-              <Text style={styles.avatarText}>{initials}</Text>
-            </View>
+            <TouchableOpacity onPress={handleChangePhoto} disabled={photoBusy} activeOpacity={0.85}>
+              <Avatar uri={user?.photoUrl} name={user?.name} size={64} />
+              <View style={styles.camBadge}>
+                {photoBusy ? <ActivityIndicator size="small" color="#FFFFFF" /> : <Ionicons name="camera" size={13} color="#FFFFFF" />}
+              </View>
+            </TouchableOpacity>
 
             <View style={styles.nameBlock}>
               <Text style={styles.profileName}>{user?.name || 'MyCityZone user'}</Text>
@@ -269,19 +302,24 @@ export const ProfileScreen = ({ navigation }) => {
               </View>
             </View>
           </View>
+          {!user?.photoUrl ? (
+            <TouchableOpacity style={styles.photoHint} onPress={handleChangePhoto} activeOpacity={0.85}>
+              <Ionicons name="alert-circle" size={16} color="#B45309" />
+              <Text style={styles.photoHintText}>Add your photo. It is needed to ask for blood or to donate.</Text>
+            </TouchableOpacity>
+          ) : null}
+          {photoError ? <Text style={styles.photoErr}>{photoError}</Text> : null}
         </Card>
 
-        {features.services && (
+        {features.directory && (
           <Card style={styles.settingCard}>
-            <View style={styles.settingRow}>
+            <TouchableOpacity style={styles.settingRow} activeOpacity={0.8} onPress={() => navigation.navigate('Business')}>
               <View style={{ flex: 1 }}>
-                <Text style={styles.settingTitle}>Service provider</Text>
-                <Text style={styles.settingDesc}>Offer your services and manage bookings from your city.</Text>
+                <Text style={styles.settingTitle}>Launch your business</Text>
+                <Text style={styles.settingDesc}>List your shop or service in the Raigarh City Directory with photos. Opens after admin approval.</Text>
               </View>
-              <TouchableOpacity activeOpacity={0.8} onPress={() => navigation.navigate('ProviderHub')}>
-                <Text style={styles.editLink}>Open</Text>
-              </TouchableOpacity>
-            </View>
+              <Text style={styles.editLink}>Open</Text>
+            </TouchableOpacity>
           </Card>
         )}
 
@@ -318,6 +356,26 @@ export const ProfileScreen = ({ navigation }) => {
                 disabled={updatingAvailability}
                 trackColor={{ false: '#E2E8F0', true: colors.borderPink }}
                 thumbColor={available ? colors.primaryRed : '#94A3B8'}
+              />
+            </View>
+          </Card>
+        )}
+
+        {isDonor && (
+          <Card style={styles.settingCard}>
+            <View style={styles.settingRow}>
+              <View style={{ flex: 1 }}>
+                <Text style={styles.settingTitle}>I can give platelets</Text>
+                <Text style={styles.settingDesc}>
+                  {user?.canDonatePlatelets ? 'You will also get platelet requests (dengue, cancer care, surgery).' : 'Turn on to also get platelet requests.'}
+                </Text>
+              </View>
+              <Switch
+                value={!!user?.canDonatePlatelets}
+                onValueChange={togglePlatelets}
+                disabled={plateletBusy}
+                trackColor={{ false: '#E2E8F0', true: '#C4B5FD' }}
+                thumbColor={user?.canDonatePlatelets ? '#7C3AED' : '#94A3B8'}
               />
             </View>
           </Card>
@@ -412,7 +470,7 @@ export const ProfileScreen = ({ navigation }) => {
         <Card style={styles.aboutCard}>
           <Text style={styles.aboutTitle}>Your privacy comes first</Text>
           <Text style={styles.aboutDesc}>
-            Your phone number and address are shared only after a provider or donor accepts your request.
+            Your phone number and address are shared only after a donor accepts your request.
             Blood donation stays free and direct, with no middlemen.
           </Text>
         </Card>
@@ -566,6 +624,15 @@ const styles = StyleSheet.create({
     padding: spacing.lg,
     marginBottom: spacing.md,
   },
+  camBadge: {
+    position: 'absolute', right: -2, bottom: -2, width: 24, height: 24, borderRadius: 12, backgroundColor: colors.brand.main,
+    alignItems: 'center', justifyContent: 'center', borderWidth: 2, borderColor: '#FFFFFF',
+  },
+  photoHint: {
+    flexDirection: 'row', alignItems: 'center', backgroundColor: '#FEF3C7', borderRadius: radii.sm, padding: spacing.sm, marginTop: spacing.md,
+  },
+  photoHintText: { flex: 1, fontFamily: fontFamilies.semiBold, fontSize: 12, color: '#92400E', marginLeft: 6 },
+  photoErr: { fontFamily: fontFamilies.semiBold, fontSize: 12, color: colors.danger, marginTop: spacing.sm },
   avatarRow: {
     flexDirection: 'row',
     alignItems: 'center',

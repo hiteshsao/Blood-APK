@@ -18,6 +18,8 @@ import {
 import axiosInstance from '../api/axiosInstance';
 import { useToast } from '../context/ToastContext';
 import { LAUNCH_AREA } from '../config/launchArea';
+import { PatientAddressFields, RequestTypeToggle, EMPTY_ADDRESS, addressPayload } from './BloodRequestFields';
+import { usePhotoGate, isPhotoRequired } from './ProfilePhoto';
 
 const BLOOD_GROUPS = ['A+', 'A-', 'B+', 'B-', 'AB+', 'AB-', 'O+', 'O-'];
 
@@ -33,6 +35,9 @@ export default function SosModal({
 
   // Form State
   const [patientName, setPatientName] = useState(user?.name || '');
+  const [requestType, setRequestType] = useState('BLOOD');
+  const [address, setAddress] = useState({ ...EMPTY_ADDRESS, mohalla: user?.mohalla || '' });
+  const photoGate = usePhotoGate();
   const [bloodGroup, setBloodGroup] = useState(user?.bloodGroup || 'O+');
   const [city, setCity] = useState(user?.city || LAUNCH_AREA.city);
   const [latitude, setLatitude] = useState(LAUNCH_AREA.lat);
@@ -113,10 +118,18 @@ export default function SosModal({
   }, [isOpen, currentRequest?.id, currentRequest?.status, activeSos?.id, pollRequestDetails]);
 
   // Handle Send SOS
-  const handleSendSos = async (e) => {
-    e.preventDefault();
+  const handleSendSos = async (e, retried = false) => {
+    e?.preventDefault?.();
     if (!patientName.trim()) {
       toast.error('Please enter the patient name.');
+      return;
+    }
+    if (!address.mohalla.trim()) {
+      toast.error("Choose the patient's mohalla / area.");
+      return;
+    }
+    if (!(await photoGate.ask('Add your photo to send SOS. It takes 10 seconds and helps donors trust the alert.'))) {
+      toast.error('A profile photo is needed to send SOS.');
       return;
     }
 
@@ -125,6 +138,8 @@ export default function SosModal({
       const payload = {
         patientName: patientName.trim(),
         bloodGroup,
+        requestType,
+        ...addressPayload(address),
         city: city.trim() || LAUNCH_AREA.city,
         latitude: latitude || LAUNCH_AREA.lat,
         longitude: longitude || LAUNCH_AREA.lng,
@@ -148,6 +163,10 @@ export default function SosModal({
         city,
       });
     } catch (err) {
+      if (isPhotoRequired(err) && !retried) {
+        if (await photoGate.force(err.response.data.message)) handleSendSos(null, true);
+        return;
+      }
       const errorMsg = err.response?.data?.message || 'Failed to dispatch SOS alert. Please try again.';
       toast.error(errorMsg);
 
@@ -490,6 +509,16 @@ export default function SosModal({
                 </div>
               </div>
 
+              <div>
+                <span className="block text-xs font-black text-slate-700 uppercase tracking-wider mb-2">Patient needs *</span>
+                <RequestTypeToggle value={requestType} onChange={setRequestType} />
+              </div>
+
+              <div>
+                <span className="block text-xs font-black text-slate-700 uppercase tracking-wider mb-2">Patient address</span>
+                <PatientAddressFields value={address} onChange={setAddress} idPrefix="sos" />
+              </div>
+
               {/* Note Line */}
               <div>
                 <label className="block text-xs font-black text-slate-700 uppercase tracking-wider mb-1.5">
@@ -514,6 +543,7 @@ export default function SosModal({
                 <span>{submitting ? 'Broadcasting SOS Alert...' : 'Send Emergency SOS'}</span>
               </button>
 
+              {photoGate.sheet}
             </form>
           )}
 

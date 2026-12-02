@@ -26,6 +26,9 @@ public class DonorIncomingRequestDto {
     private String patientName;
     private BloodGroup bloodGroup;
     private Integer unitsNeeded;
+    private com.lifedrop.enums.RequestType requestType;
+    private String mohalla;
+    private String hospital;
     private Urgency urgency;
     private String city;
     private Long cityId;

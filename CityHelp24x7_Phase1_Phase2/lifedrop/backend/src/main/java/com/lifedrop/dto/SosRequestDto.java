@@ -38,4 +38,20 @@ public class SosRequestDto {
     private Double longitude;
 
     private String message;
+
+    /** BLOOD (default) or PLATELETS. */
+    private com.lifedrop.enums.RequestType requestType;
+
+    @jakarta.validation.constraints.NotBlank(message = "Choose the patient's mohalla / area")
+    @jakarta.validation.constraints.Size(max = 120, message = "Mohalla name is too long")
+    private String mohalla;
+
+    @jakarta.validation.constraints.Size(max = 160, message = "Hospital name is too long")
+    private String hospital;
+
+    @jakarta.validation.constraints.Size(max = 300, message = "Address is too long")
+    private String addressLine;
+
+    @jakarta.validation.constraints.Size(max = 160, message = "Landmark is too long")
+    private String landmark;
 }

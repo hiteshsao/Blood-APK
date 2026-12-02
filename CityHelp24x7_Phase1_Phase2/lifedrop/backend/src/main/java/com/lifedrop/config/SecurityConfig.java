@@ -58,6 +58,7 @@ public class SecurityConfig {
                     "/api/auth/**",
                     "/api/app/config",
                     "/api/directory/categories",
+                    "/api/directory/localities",
                     "/api/cities",
                     "/api/cities/**",
                     "/swagger-ui.html",
@@ -65,6 +66,7 @@ public class SecurityConfig {
                     "/api-docs/**",
                     "/v3/api-docs/**"
                 ).permitAll()
+                .requestMatchers(org.springframework.http.HttpMethod.GET, "/api/media/*").permitAll()
 
                 // Role-restricted routes
                 .requestMatchers("/api/donor/**").hasAnyRole("USER", "DONOR")

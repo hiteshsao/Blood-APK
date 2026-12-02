@@ -131,6 +131,7 @@ class LifedropEntitiesAndRepositoriesTest {
         BloodRequest request = BloodRequest.builder()
                 .recipient(recipient)
                 .patientName("Sunita Recipient")
+                .mohalla("Chakradhar Nagar")
                 .bloodGroup(BloodGroup.B_POSITIVE)
                 .unitsNeeded(2)
                 .urgency(Urgency.URGENT)

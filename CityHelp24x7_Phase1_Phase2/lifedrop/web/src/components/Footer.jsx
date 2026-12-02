@@ -22,18 +22,18 @@ export default function Footer() {
                   <span className="text-brand-400">Zone</span>
                 </div>
                 <span className="text-[9px] font-bold text-slate-400 tracking-widest uppercase mt-0.5">
-                  Services • Blood • Help
+                  Blood • Directory • Help
                 </span>
               </div>
             </Link>
             
             <p className="text-slate-400 text-sm leading-relaxed max-w-sm">
-              Your city's help in one place: book verified local professionals and reach blood donors directly in an emergency.
+              Your city's help in one place: find local businesses in the City Directory and reach blood donors directly in an emergency.
             </p>
 
             <div className="pt-2 flex items-center gap-2 text-xs text-emerald-400 bg-emerald-950/40 border border-emerald-800/40 px-3 py-1.5 rounded-lg w-fit">
               <Shield className="w-3.5 h-3.5" />
-              <span>Verified pros • Free, direct blood help</span>
+              <span>Raigarh directory • Free, direct blood help</span>
             </div>
           </div>
 
@@ -48,7 +48,7 @@ export default function Footer() {
                 <a href="/#how-it-works" className="hover:text-white transition-colors">How It Works</a>
               </li>
               <li>
-                <Link to="/services" className="hover:text-white transition-colors">Services</Link>
+                <Link to="/directory" className="hover:text-white transition-colors">City Directory</Link>
               </li>
               <li>
                 <Link to="/find-donors" className="hover:text-white transition-colors">Find Donors</Link>

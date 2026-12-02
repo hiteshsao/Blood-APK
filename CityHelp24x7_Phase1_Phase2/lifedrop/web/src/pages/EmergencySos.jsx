@@ -16,6 +16,8 @@ import { useAuth } from '../context/AuthContext';
 import { canRequestBlood } from '../utils/userRoles';
 import { useToast } from '../context/ToastContext';
 import { LAUNCH_AREA } from '../config/launchArea';
+import { PatientAddressFields, RequestTypeToggle, EMPTY_ADDRESS, addressPayload } from '../components/BloodRequestFields';
+import { usePhotoGate, isPhotoRequired } from '../components/ProfilePhoto';
 
 const BLOOD_GROUPS = ['A+', 'A-', 'B+', 'B-', 'AB+', 'AB-', 'O+', 'O-'];
 
@@ -31,6 +33,9 @@ export default function EmergencySos() {
     }
   }, [isAuthenticated, navigate]);
 
+  const [requestType, setRequestType] = useState('BLOOD');
+  const [address, setAddress] = useState({ ...EMPTY_ADDRESS, mohalla: user?.mohalla || '' });
+  const photoGate = usePhotoGate();
   const [form, setForm] = useState({
     patientName: user?.name || '',
     bloodGroup: user?.bloodGroup || 'O+',
@@ -117,10 +122,18 @@ export default function EmergencySos() {
     };
   }, [activeRequest?.id, activeRequest?.status, pollRequestDetails]);
 
-  const handleSubmit = async (e) => {
-    e.preventDefault();
+  const handleSubmit = async (e, retried = false) => {
+    e?.preventDefault?.();
     if (!form.patientName.trim()) {
       toast.error('Please enter the patient name.');
+      return;
+    }
+    if (!address.mohalla.trim()) {
+      toast.error("Choose the patient's mohalla / area.");
+      return;
+    }
+    if (!(await photoGate.ask('Add your photo to send SOS. It takes 10 seconds and helps donors trust the alert.'))) {
+      toast.error('A profile photo is needed to send SOS.');
       return;
     }
 
@@ -129,6 +142,8 @@ export default function EmergencySos() {
       const payload = {
         patientName: form.patientName.trim(),
         bloodGroup: form.bloodGroup,
+        requestType,
+        ...addressPayload(address),
         city: form.city.trim() || LAUNCH_AREA.city,
         latitude: form.latitude || LAUNCH_AREA.lat,
         longitude: form.longitude || LAUNCH_AREA.lng,
@@ -149,6 +164,10 @@ export default function EmergencySos() {
         city: form.city,
       });
     } catch (err) {
+      if (isPhotoRequired(err) && !retried) {
+        if (await photoGate.force(err.response.data.message)) handleSubmit(null, true);
+        return;
+      }
       const msg = err.response?.data?.message || 'Failed to broadcast SOS alert.';
       toast.error(msg);
 
@@ -443,6 +462,16 @@ export default function EmergencySos() {
                 </div>
               </div>
 
+              <div>
+                <span className="block text-xs font-black text-slate-700 uppercase tracking-wider mb-2">Patient needs *</span>
+                <RequestTypeToggle value={requestType} onChange={setRequestType} />
+              </div>
+
+              <div>
+                <span className="block text-xs font-black text-slate-700 uppercase tracking-wider mb-2">Patient address</span>
+                <PatientAddressFields value={address} onChange={setAddress} idPrefix="sos" />
+              </div>
+
               {/* Message Note */}
               <div>
                 <label className="block text-xs font-black text-slate-700 uppercase tracking-wider mb-2">
@@ -467,6 +496,7 @@ export default function EmergencySos() {
                 <span>{loading ? 'Broadcasting SOS Alert...' : 'Send Emergency SOS'}</span>
               </button>
 
+              {photoGate.sheet}
             </form>
           </div>
         )}

@@ -40,7 +40,7 @@ import java.time.LocalDateTime;
 @Setter
 @NoArgsConstructor
 @AllArgsConstructor
-@Builder
+@Builder(toBuilder = true)
 @ToString(exclude = "password")
 @EqualsAndHashCode(of = "id")
 public class User {
@@ -101,12 +101,41 @@ public class User {
     @Column(name = "last_donated_date")
     private LocalDate lastDonatedDate;
 
+    /** Donor says they can also give platelets (apheresis). */
+    @Builder.Default
+    @Column(name = "can_donate_platelets", nullable = false, columnDefinition = "boolean default false not null")
+    private Boolean canDonatePlatelets = false;
+
+    @Column(name = "last_platelet_date")
+    private LocalDate lastPlateletDate;
+
+    /** Profile photo as /api/media/{id}. Required before asking for or giving blood. */
+    @Column(name = "photo_url", length = 120)
+    private String photoUrl;
+
+    /** Home mohalla / ward in Raigarh (optional, helps nearby matching and admin reports). */
+    @Column(length = 120)
+    private String mohalla;
+
+    public boolean hasPhoto() {
+        return photoUrl != null && !photoUrl.isBlank();
+    }
+
     @Column(name = "push_token")
     private String pushToken;
 
     @Builder.Default
     @Column(nullable = false)
     private Boolean active = true;
+
+    /** New sign-ups must confirm their email with a code. Accounts made before this count as verified. */
+    @Builder.Default
+    @Column(name = "email_verified", nullable = false, columnDefinition = "boolean default true not null")
+    private Boolean emailVerified = true;
+
+    public boolean isEmailVerified() {
+        return !Boolean.FALSE.equals(emailVerified);
+    }
 
     /** Bumped on password change/reset, logout-all and admin block: invalidates every older JWT. */
     @Builder.Default
@@ -131,6 +160,12 @@ public class User {
         }
         if (donorEnabled == null) {
             donorEnabled = false;
+        }
+        if (canDonatePlatelets == null) {
+            canDonatePlatelets = false;
+        }
+        if (emailVerified == null) {
+            emailVerified = true;
         }
         if (active == null) {
             active = true;

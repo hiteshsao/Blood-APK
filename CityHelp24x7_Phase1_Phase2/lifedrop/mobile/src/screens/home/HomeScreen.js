@@ -179,7 +179,7 @@ export const HomeScreen = ({ navigation }) => {
       </TouchableOpacity>
     ) : null;
 
-  // Home order: Blood (main service) first, then home services, then the partner banner.
+  // Home order: Blood (main service) first, then the Raigarh City Directory.
   const renderBloodHelp = () => (
     <View>
       <FadeInUp delay={90} distance={26} fromScale={0.96}>

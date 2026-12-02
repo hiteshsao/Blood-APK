@@ -71,6 +71,8 @@ public interface UserRepository extends JpaRepository<User, Long> {
           AND u.latitude IS NOT NULL
           AND u.longitude IS NOT NULL
           AND (u.last_donated_date IS NULL OR u.last_donated_date <= :eligibleBefore)
+          AND (u.last_platelet_date IS NULL OR u.last_platelet_date <= :plateletBefore)
+          AND (:platelets = false OR u.can_donate_platelets = true)
           AND (6371.0 * acos(least(1.0, greatest(-1.0,
                    cos(radians(:lat)) * cos(radians(u.latitude)) *
                    cos(radians(u.longitude) - radians(:lng)) +
@@ -84,6 +86,8 @@ public interface UserRepository extends JpaRepository<User, Long> {
         @Param("lng") double lng,
         @Param("radiusKm") double radiusKm,
         @Param("eligibleBefore") LocalDate eligibleBefore,
+        @Param("plateletBefore") LocalDate plateletBefore,
+        @Param("platelets") boolean platelets,
         @Param("excludeUserId") long excludeUserId
     );
 
@@ -112,6 +116,8 @@ public interface UserRepository extends JpaRepository<User, Long> {
           AND u.latitude IS NOT NULL
           AND u.longitude IS NOT NULL
           AND (u.last_donated_date IS NULL OR u.last_donated_date <= :eligibleBefore)
+          AND (u.last_platelet_date IS NULL OR u.last_platelet_date <= :plateletBefore)
+          AND (:platelets = false OR u.can_donate_platelets = true)
           AND u.city_id = :cityId
           AND (6371.0 * acos(least(1.0, greatest(-1.0,
                    cos(radians(:lat)) * cos(radians(u.latitude)) *
@@ -126,6 +132,8 @@ public interface UserRepository extends JpaRepository<User, Long> {
         @Param("lng") double lng,
         @Param("radiusKm") double radiusKm,
         @Param("eligibleBefore") LocalDate eligibleBefore,
+        @Param("plateletBefore") LocalDate plateletBefore,
+        @Param("platelets") boolean platelets,
         @Param("cityId") Long cityId,
         @Param("excludeUserId") long excludeUserId
     );
@@ -149,6 +157,8 @@ public interface UserRepository extends JpaRepository<User, Long> {
           AND u.id <> :excludeUserId
           AND u.blood_group IN (:groups)
           AND (u.last_donated_date IS NULL OR u.last_donated_date <= :eligibleBefore)
+          AND (u.last_platelet_date IS NULL OR u.last_platelet_date <= :plateletBefore)
+          AND (:platelets = false OR u.can_donate_platelets = true)
           AND u.city_id = :cityId
         ORDER BY u.name ASC
         """, nativeQuery = true)
@@ -156,6 +166,8 @@ public interface UserRepository extends JpaRepository<User, Long> {
         @Param("groups") Collection<String> groups,
         @Param("cityId") Long cityId,
         @Param("eligibleBefore") LocalDate eligibleBefore,
+        @Param("plateletBefore") LocalDate plateletBefore,
+        @Param("platelets") boolean platelets,
         @Param("excludeUserId") long excludeUserId
     );
 
@@ -173,4 +185,9 @@ public interface UserRepository extends JpaRepository<User, Long> {
 
     /** Donors whose 90-day gap ended on the given day (for "you can donate again" reminders). */
     List<User> findByDonorEnabledTrueAndActiveTrueAndLastDonatedDate(LocalDate lastDonatedDate);
+
+    @org.springframework.data.jpa.repository.Modifying
+    @org.springframework.transaction.annotation.Transactional
+    @Query("UPDATE User u SET u.pushToken = null WHERE u.pushToken = :token")
+    int clearPushToken(@Param("token") String token);
 }

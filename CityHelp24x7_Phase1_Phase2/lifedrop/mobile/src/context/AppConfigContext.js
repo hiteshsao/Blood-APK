@@ -4,14 +4,14 @@ import { getJson, setJson } from '../utils/storage';
 
 /**
  * Loads GET /api/app/config (feature flags) on startup, caches the last good response and
- * falls back to the cache, then to the default (blood + services), when the server is unreachable.
+ * falls back to the cache, then to the default (blood + city directory), when the server is unreachable.
  */
 const CACHE_KEY = 'cityhelp_app_config';
 
 export const DEFAULT_FEATURES = {
   blood: true,
-  services: true,
-  directory: false,
+  services: false,
+  directory: true,
   news: false,
   jobs: false,
   buysell: false,

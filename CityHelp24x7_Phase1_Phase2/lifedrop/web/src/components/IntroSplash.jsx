@@ -1,10 +1,10 @@
 import React, { useEffect, useState } from 'react';
-import { Droplet, Wrench, BookOpen } from 'lucide-react';
+import { Droplet, Store, BookOpen } from 'lucide-react';
 
 const KEY = 'mycityzone_intro_seen';
 const CHIPS = [
   { icon: Droplet, label: 'Blood', cls: 'text-red-600' },
-  { icon: Wrench, label: 'Services', cls: 'text-brand-700' },
+  { icon: Store, label: 'Business', cls: 'text-brand-700' },
   { icon: BookOpen, label: 'Directory', cls: 'text-[#003131]' },
 ];
 

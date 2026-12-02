@@ -31,4 +31,13 @@ public class UpdateProfileRequest {
     private String gender;
 
     private BloodGroup bloodGroup;
+
+    /** /api/media/{id} of a photo this user uploaded; "" removes nothing (photo stays required). */
+    private String photoUrl;
+
+    @Size(max = 120, message = "Mohalla name is too long")
+    private String mohalla;
+
+    /** Donor can also give platelets. */
+    private Boolean canDonatePlatelets;
 }

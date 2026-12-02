@@ -94,6 +94,11 @@ export const LoginScreen = ({ navigation }) => {
       });
       // AuthContext token change triggers automatic navigation
     } catch (err) {
+      const d = err?.response?.data?.data;
+      if (d?.code === 'EMAIL_NOT_VERIFIED') {
+        navigation.navigate('VerifyEmail', { email: d.email });
+        return;
+      }
       setPasswordError(formatErrorMessage(err, 'Invalid email or password.'));
     } finally {
       setPasswordLoading(false);
@@ -186,7 +191,7 @@ export const LoginScreen = ({ navigation }) => {
 
             <Text style={styles.heroText}>Your city. Every help. One app.</Text>
             <Text style={styles.heroSubText}>
-              Book trusted local services and get emergency blood help, all in one app.
+              Emergency blood help and every Raigarh business, one tap away.
             </Text>
           </View>
 

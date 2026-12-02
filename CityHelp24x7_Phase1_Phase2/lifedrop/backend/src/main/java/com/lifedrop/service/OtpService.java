@@ -162,6 +162,16 @@ public class OtpService {
      * Verify OTP code and return full AuthResponse (token + UserSummary).
      * Any failure throws InvalidOtpException which maps to HTTP 401 "Invalid or expired code".
      */
+    /** Emails a code; a code sent less than a minute ago is reused instead of failing. */
+    @Transactional
+    public void sendVerificationCode(String email, String clientIp) {
+        try {
+            sendOtp(email, clientIp);
+        } catch (com.lifedrop.exception.RateLimitException ex) {
+            log.info("Verification code for {} not re-sent: {}", email, ex.getMessage());
+        }
+    }
+
     @Transactional
     public AuthResponse verifyOtp(String email, String plainOtp, String clientIp) {
         User user = consumeOtp(email, plainOtp, clientIp);
@@ -228,9 +238,13 @@ public class OtpService {
             throw new InvalidOtpException();
         }
 
-        // Code matched: mark consumed
+        // Code matched: mark consumed. The code reached this inbox, so the email is confirmed.
         otpEntity.setConsumed(true);
         emailOtpRepository.save(otpEntity);
+        if (!user.isEmailVerified()) {
+            user.setEmailVerified(true);
+            userRepository.save(user);
+        }
         return user;
     }
 

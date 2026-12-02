@@ -21,6 +21,8 @@ import { useToast } from '../context/ToastContext';
 import { BLOOD_GROUPS } from '../utils/bloodCompatibility';
 import { Skeleton, RequestCardSkeleton } from '../components/Skeleton';
 import { LAUNCH_AREA } from '../config/launchArea';
+import { PatientAddressFields, RequestTypeToggle, RequestTypeBadge, EMPTY_ADDRESS, addressError, addressPayload, typeLabel } from '../components/BloodRequestFields';
+import { Avatar, usePhotoGate, isPhotoRequired } from '../components/ProfilePhoto';
 
 export default function RecipientDashboard() {
   const { user } = useAuth();
@@ -43,6 +45,9 @@ export default function RecipientDashboard() {
   });
 
   const [formErrors, setFormErrors] = useState({});
+  const [requestType, setRequestType] = useState('BLOOD');
+  const [address, setAddress] = useState(EMPTY_ADDRESS);
+  const photoGate = usePhotoGate();
   const [submitting, setSubmitting] = useState(false);
   const [locating, setLocating] = useState(false);
   const [actionId, setActionId] = useState(null);
@@ -113,9 +118,6 @@ export default function RecipientDashboard() {
     if (!form.unitsNeeded || parseInt(form.unitsNeeded, 10) < 1) {
       errors.unitsNeeded = 'At least 1 unit is required';
     }
-    if (!form.city.trim()) {
-      errors.city = 'City is required';
-    }
     if (!form.latitude || isNaN(form.latitude)) {
       errors.latitude = 'Valid latitude is required';
     }
@@ -125,17 +127,25 @@ export default function RecipientDashboard() {
     if (!form.requiredBy) {
       errors.requiredBy = 'Date & time required is needed';
     }
+    const addrErr = addressError(address);
+    if (addrErr) {
+      errors.address = addrErr;
+    }
 
     setFormErrors(errors);
     return Object.keys(errors).length === 0;
   };
 
-  const handleCreateRequest = async (e) => {
-    e.preventDefault();
+  const handleCreateRequest = async (e, retried = false) => {
+    e?.preventDefault?.();
     setFormErrors({});
 
     if (!validateForm()) {
       toast.error('Please correct the highlighted form errors.');
+      return;
+    }
+    if (!(await photoGate.ask('Add your photo before asking for help. Donors trust a real face, and it stops fake requests.'))) {
+      toast.error('A profile photo is needed to send a request.');
       return;
     }
 
@@ -144,6 +154,8 @@ export default function RecipientDashboard() {
       const payload = {
         patientName: form.patientName.trim(),
         bloodGroup: form.bloodGroup,
+        requestType,
+        ...addressPayload(address),
         unitsNeeded: parseInt(form.unitsNeeded, 10),
         urgency: form.urgency,
         city: form.city.trim(),
@@ -157,7 +169,8 @@ export default function RecipientDashboard() {
       const created = res.data?.data;
       const matched = created?.matchedDonorCount || 0;
 
-      toast.success(`Request created! ${matched} nearby compatible donor(s) notified.`);
+      toast.success(`${typeLabel(requestType)} request sent. ${matched} matching donor(s) nearby notified.`);
+      setAddress(EMPTY_ADDRESS);
       
       // Reset form fields
       setForm((prev) => ({
@@ -169,6 +182,11 @@ export default function RecipientDashboard() {
 
       fetchMyRequests();
     } catch (err) {
+      if (isPhotoRequired(err) && !retried) {
+        setSubmitting(false);
+        if (await photoGate.force(err.response.data.message)) handleCreateRequest(null, true);
+        return;
+      }
       const msg = err.response?.data?.message || 'Failed to create blood request.';
       toast.error(msg);
       if (err.response?.data?.errors) {
@@ -301,12 +319,13 @@ export default function RecipientDashboard() {
                               Patient: {req.patientName}
                             </h3>
                             <span className="text-xs text-slate-400 font-mono">#{req.id}</span>
+                            <RequestTypeBadge type={req.requestType} />
                           </div>
                           <p className="text-xs text-slate-500 flex items-center gap-2 mt-0.5">
                             <MapPin className="w-3.5 h-3.5 text-slate-400" />
-                            <span>{req.city}</span>
+                            <span>{[req.hospital, req.mohalla].filter(Boolean).join(', ') || req.city}</span>
                             <span>•</span>
-                            <span>{req.unitsNeeded} Unit(s)</span>
+                            <span>{req.unitsNeeded} unit(s) {typeLabel(req.requestType).toLowerCase()}</span>
                           </p>
                         </div>
                       </div>
@@ -395,9 +414,7 @@ export default function RecipientDashboard() {
                       <div className="p-5 rounded-2xl bg-gradient-to-r from-emerald-50 to-teal-50 border border-emerald-200 shadow-sm space-y-3">
                         <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
                           <div className="flex items-center gap-3">
-                            <div className="w-10 h-10 rounded-full bg-emerald-600 text-white flex items-center justify-center font-black">
-                              <User className="w-5 h-5" />
-                            </div>
+                            <Avatar src={req.acceptedDonor.photoUrl} name={req.acceptedDonor.name} size={48} />
                             <div>
                               <div className="flex items-center gap-2">
                                 <span className="font-extrabold text-navy-900 text-base">
@@ -569,24 +586,12 @@ export default function RecipientDashboard() {
                 </select>
               </div>
 
-              {/* City */}
+              {/* What the patient needs */}
               <div>
                 <label className="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5">
-                  City / Locality *
+                  Patient needs *
                 </label>
-                <input
-                  type="text"
-                  required
-                  value={form.city}
-                  onChange={(e) => setForm({ ...form, city: e.target.value })}
-                  placeholder="e.g. Raigarh"
-                  className={`w-full bg-slate-50 border rounded-xl px-4 py-3 text-sm font-semibold text-navy-900 focus:outline-none focus:ring-2 ${
-                    formErrors.city ? 'border-red-400 focus:ring-red-400 bg-red-50/30' : 'border-slate-200 focus:ring-primary-500'
-                  }`}
-                />
-                {formErrors.city && (
-                  <p className="text-xs text-red-600 font-bold mt-1">{formErrors.city}</p>
-                )}
+                <RequestTypeToggle value={requestType} onChange={setRequestType} />
               </div>
 
               {/* Required By */}
@@ -661,6 +666,12 @@ export default function RecipientDashboard() {
               </div>
             </div>
 
+            <div>
+              <span className="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-2">Patient address</span>
+              <PatientAddressFields value={address} onChange={setAddress} idPrefix="rd" />
+              {formErrors.address && <p className="text-xs text-red-600 font-bold mt-2">{formErrors.address}</p>}
+            </div>
+
             {/* Message */}
             <div>
               <label className="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5">
@@ -682,10 +693,11 @@ export default function RecipientDashboard() {
               className="w-full bg-[#991B1B] hover:bg-[#7F1D1D] text-white font-extrabold py-4 px-6 rounded-2xl shadow-md transition-all flex items-center justify-center gap-2 disabled:opacity-50 text-base"
             >
               <Send className="w-5 h-5" />
-              <span>{submitting ? 'Submitting & Dispatching...' : 'Submit Blood Request & Alert Donors'}</span>
+              <span>{submitting ? 'Sending...' : `Send ${typeLabel(requestType).toLowerCase()} request and alert donors`}</span>
             </button>
 
           </form>
+          {photoGate.sheet}
         </div>
 
       </div>

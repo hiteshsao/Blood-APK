@@ -23,6 +23,7 @@ import CustomButton from '../../components/CustomButton';
 import EmptyState from '../../components/EmptyState';
 import Loader from '../../components/Loader';
 import { formatDistance, formatTimeAgo } from '../../utils/formatters';
+import { typeLabel } from '../../components/RequestTypeToggle';
 import { LAUNCH_AREA } from '../../config/launchArea';
 
 export const DonorRequestsScreen = ({ navigation, embedded = false }) => {
@@ -158,7 +159,7 @@ export const DonorRequestsScreen = ({ navigation, embedded = false }) => {
           <View style={styles.headerInfo}>
             <Text style={styles.patientName}>{item.patientName || 'Emergency Patient'}</Text>
             <Text style={styles.locationText}>
-              📍 {item.city || LAUNCH_AREA.city} {item.distanceKm != null ? `• ${formatDistance(item.distanceKm)}` : ''}
+              📍 {[item.hospital, item.mohalla].filter(Boolean).join(', ') || item.city || LAUNCH_AREA.city} {item.distanceKm != null ? `• ${formatDistance(item.distanceKm)}` : ''}
             </Text>
             <Text style={styles.timeAgoText}>
               {formatTimeAgo(item.createdAt)}
@@ -172,7 +173,7 @@ export const DonorRequestsScreen = ({ navigation, embedded = false }) => {
         <View style={styles.unitsRow}>
           <View style={styles.unitPill}>
             <Ionicons name="water-outline" size={13} color={colors.primaryRed} />
-            <Text style={styles.unitPillText}>{item.unitsNeeded || 1} Unit(s) Needed</Text>
+            <Text style={styles.unitPillText}>{item.unitsNeeded || 1} unit(s) {typeLabel(item.requestType).toLowerCase()}</Text>
           </View>
         </View>
 

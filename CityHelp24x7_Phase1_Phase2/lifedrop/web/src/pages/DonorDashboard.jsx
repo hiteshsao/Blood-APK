@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useLocation } from 'react-router-dom';
 import {
   Droplet,
   Heart,
@@ -21,6 +21,8 @@ import { useAuth } from '../context/AuthContext';
 import { useToast } from '../context/ToastContext';
 import { Skeleton, RequestCardSkeleton } from '../components/Skeleton';
 import { LAUNCH_AREA } from '../config/launchArea';
+import { RequestTypeBadge, typeLabel } from '../components/BloodRequestFields';
+import { Avatar, usePhotoGate, isPhotoRequired } from '../components/ProfilePhoto';
 
 export default function DonorDashboard() {
   const { user } = useAuth();
@@ -38,6 +40,19 @@ export default function DonorDashboard() {
   const [loadingHistory, setLoadingHistory] = useState(true);
 
   const [processingId, setProcessingId] = useState(null);
+
+  // Opened from the SOS popup (#req-ID): bring that request into view once loaded
+  const { hash } = useLocation();
+  useEffect(() => {
+    const id = hash.slice(1);
+    if (!loadingRequests && id.startsWith('req-')) {
+      const el = document.getElementById(id);
+      if (el) {
+        el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        el.classList.add('ring-4', 'ring-red-300');
+      }
+    }
+  }, [hash, loadingRequests, incomingRequests]);
 
   useEffect(() => {
     fetchEligibility();
@@ -106,16 +121,24 @@ export default function DonorDashboard() {
     }
   };
 
-  const handleAcceptRequest = async (requestId) => {
+  const photoGate = usePhotoGate();
+
+  const handleAcceptRequest = async (requestId, retried = false) => {
+    if (!(await photoGate.ask('Add your photo before accepting. The family will see who is coming to help.'))) return;
     setProcessingId(requestId);
     try {
       const res = await axiosInstance.post(`/api/donor/requests/${requestId}/accept`);
       const details = res.data?.data;
-      toast.success('You have accepted this blood request! Recipient contact unlocked.');
+      toast.success(`Accepted. Call ${details?.recipientName || 'the family'} now: ${details?.recipientPhone || ''}`);
       // Refresh requests and history
       fetchIncomingRequests();
       fetchHistory();
     } catch (err) {
+      if (isPhotoRequired(err) && !retried) {
+        setProcessingId(null);
+        if (await photoGate.force(err.response.data.message)) handleAcceptRequest(requestId, true);
+        return;
+      }
       if (err.response?.status === 409) {
         toast.warning('Another donor has already accepted this request. Thank you for your readiness!');
       } else {
@@ -295,8 +318,9 @@ export default function DonorDashboard() {
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
               {incomingRequests.map((req) => (
                 <div
-                  key={req.id}
-                  className="bg-white rounded-2xl p-6 border border-slate-200 shadow-sm hover:shadow-md transition-shadow flex flex-col justify-between"
+                  key={req.requestId ?? req.id}
+                  id={`req-${req.requestId ?? req.id}`}
+                  className="bg-white rounded-2xl p-6 border border-slate-200 shadow-sm hover:shadow-md transition-shadow flex flex-col justify-between scroll-mt-24 target:ring-4 target:ring-red-300"
                 >
                   <div className="space-y-4">
                     <div className="flex items-start justify-between">
@@ -305,12 +329,12 @@ export default function DonorDashboard() {
                           {req.bloodGroup?.replace('_POSITIVE', '+').replace('_NEGATIVE', '-')}
                         </div>
                         <div>
-                          <h3 className="font-extrabold text-navy-900 text-base">
-                            {req.patientName || 'Emergency Patient'}
+                          <h3 className="font-extrabold text-navy-900 text-base flex items-center gap-2">
+                            {req.patientName || 'Emergency Patient'} <RequestTypeBadge type={req.requestType} />
                           </h3>
                           <p className="text-xs text-slate-500 flex items-center gap-1 mt-0.5">
                             <MapPin className="w-3.5 h-3.5 text-slate-400" />
-                            <span>{req.city || 'Nearby'}</span>
+                            <span>{[req.hospital, req.mohalla].filter(Boolean).join(', ') || req.city || 'Nearby'}</span>
                             {req.distanceKm !== undefined && (
                               <span className="font-bold text-primary-700">({req.distanceKm.toFixed(1)} km away)</span>
                             )}
@@ -395,17 +419,28 @@ export default function DonorDashboard() {
                 {history.map((record) => (
                   <div key={record.id} className="p-4 sm:p-5 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
                     <div className="flex items-center gap-3">
-                      <div className="w-10 h-10 rounded-xl bg-emerald-50 text-emerald-700 flex items-center justify-center font-black text-sm">
-                        {record.bloodGroup?.replace('_POSITIVE', '+').replace('_NEGATIVE', '-')}
-                      </div>
+                      <Avatar src={record.recipientPhotoUrl} name={record.recipientName || record.recipientFirstName} size={44} />
                       <div>
-                        <h4 className="font-bold text-navy-900 text-sm">
-                          {record.patientName || 'Patient Request'}
+                        <h4 className="font-bold text-navy-900 text-sm flex items-center gap-2">
+                          {record.patientName || 'Patient Request'} <RequestTypeBadge type={record.requestType} />
                         </h4>
                         <p className="text-xs text-slate-500">
-                          {record.city} • {record.unitsNeeded || 1} Unit(s)
+                          {record.recipientName || record.recipientFirstName} • {record.unitsNeeded || 1} unit(s) {typeLabel(record.requestType).toLowerCase()}
                           {record.recipientPhone && (
-                            <span className="font-bold text-navy-900 ml-2">Phone: {record.recipientPhone}</span>
+                            <a href={`tel:${record.recipientPhone}`} className="font-bold text-brand-700 ml-2">Call {record.recipientPhone}</a>
+                          )}
+                        </p>
+                        <p className="text-xs text-slate-500 mt-0.5">
+                          {[record.hospital, record.mohalla, record.addressLine, record.landmark].filter(Boolean).join(', ') || record.city}
+                          {(record.latitude != null || record.mohalla) && (
+                            <a
+                              className="ml-2 font-bold text-blue-700"
+                              target="_blank"
+                              rel="noreferrer"
+                              href={`https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(record.latitude != null ? `${record.latitude},${record.longitude}` : `${[record.hospital, record.mohalla].filter(Boolean).join(', ')}, Raigarh`)}`}
+                            >
+                              Directions
+                            </a>
                           )}
                         </p>
                       </div>
@@ -424,6 +459,7 @@ export default function DonorDashboard() {
         </div>
 
       </div>
+      {photoGate.sheet}
     </div>
   );
 }

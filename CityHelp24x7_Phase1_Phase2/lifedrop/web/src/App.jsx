@@ -7,9 +7,9 @@ import ProtectedRoute from './components/ProtectedRoute';
 import TopAlertBar from './components/TopAlertBar';
 import Navbar from './components/Navbar';
 import Footer from './components/Footer';
+import DonorSosPopup from './components/DonorSosPopup';
 
 import Home from './pages/Home';
-import Services from './pages/Services';
 import Directory from './pages/Directory';
 import IntroSplash from './components/IntroSplash';
 import FindDonors from './pages/FindDonors';
@@ -24,7 +24,9 @@ import PrivacyPolicy from './pages/PrivacyPolicy';
 import Terms from './pages/Terms';
 import NotFound from './pages/NotFound';
 import ForgotPassword from './pages/ForgotPassword';
+import VerifyEmail from './pages/VerifyEmail';
 import Admin from './pages/Admin';
+import Business from './pages/Business';
 
 export default function App() {
   return (
@@ -36,16 +38,18 @@ export default function App() {
               <IntroSplash />
               <TopAlertBar />
               <Navbar />
+              <DonorSosPopup />
             <main className="flex-1">
               <Routes>
                 {/* Public Routes */}
                 <Route path="/" element={<Home />} />
-                <Route path="/services" element={<Services />} />
+                <Route path="/services" element={<Navigate to="/directory" replace />} />
                 <Route path="/directory" element={<Directory />} />
                 <Route path="/requests" element={<BloodRequests />} />
                 <Route path="/register" element={<Register />} />
                 <Route path="/login" element={<Login />} />
                 <Route path="/forgot-password" element={<ForgotPassword />} />
+                <Route path="/verify-email" element={<VerifyEmail />} />
                 <Route
                   path="/admin"
                   element={
@@ -84,6 +88,16 @@ export default function App() {
                   element={
                     <ProtectedRoute require="requester">
                       <FindDonors />
+                    </ProtectedRoute>
+                  }
+                />
+
+                {/* Launch your business / Business Dashboard */}
+                <Route
+                  path="/business"
+                  element={
+                    <ProtectedRoute>
+                      <Business />
                     </ProtectedRoute>
                   }
                 />
