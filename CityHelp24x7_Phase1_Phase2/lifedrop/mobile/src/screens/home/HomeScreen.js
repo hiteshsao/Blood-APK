@@ -95,16 +95,16 @@ export const HomeScreen = ({ navigation }) => {
 
   const goDonateBlood = () => {
     if (donor) {
-      navigation.navigate('RequestsHub', { segment: 'help' });
+      navigation.navigate('Requests', { segment: 'help' });
     } else {
       navigation.navigate('DonorOnboarding');
     }
   };
 
-  const goNearbyDonors = () => navigation.navigate('NearbyDonors');
+  const goNearbyDonors = () => navigation.navigate('Requests', { segment: 'donors' });
   const goBloodBanks = () => navigation.navigate('FacilitiesList', { type: 'BLOOD_BANK' });
   const goHospitals = () => navigation.navigate('FacilitiesList', { type: 'HOSPITAL' });
-  const goMyRequests = () => navigation.navigate('RequestsHub', { segment: 'mine' });
+  const goMyRequests = () => navigation.navigate('Requests', { segment: 'mine' });
 
   const toggleAvailability = async (value) => {
     const previous = available;
@@ -169,7 +169,7 @@ export const HomeScreen = ({ navigation }) => {
       <TouchableOpacity
         activeOpacity={0.85}
         style={styles.incomingRow}
-        onPress={() => navigation.navigate('RequestsHub', { segment: 'help' })}
+        onPress={() => navigation.navigate('Requests', { segment: 'help' })}
       >
         <Ionicons name="notifications" size={16} color={blood.main} />
         <Text style={styles.incomingText}>

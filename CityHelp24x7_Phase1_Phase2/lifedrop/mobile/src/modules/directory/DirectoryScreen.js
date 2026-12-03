@@ -52,6 +52,8 @@ export const DirectoryScreen = ({ navigation, route }) => {
   }, []);
 
   const browsing = !categoryId && !query.trim() && !mohalla;
+  // Opened as the Services bottom tab: there is nothing to go back to on the main page.
+  const asTab = route?.name === 'Services';
 
   const load = useCallback(
     async (nextPage = 0) => {
@@ -179,9 +181,9 @@ export const DirectoryScreen = ({ navigation, route }) => {
   return (
     <SafeAreaView style={styles.safe} edges={['top']}>
       <ScreenHeader
-        title={title || (mohalla ? mohalla : 'City Directory')}
+        title={title || (mohalla ? mohalla : asTab ? 'Services' : 'City Directory')}
         subtitle="Raigarh, Chhattisgarh"
-        showBack
+        showBack={!(asTab && browsing)}
         onBack={() => (browsing ? navigation.goBack() : clearAll())}
       />
       <View style={styles.searchWrap}>

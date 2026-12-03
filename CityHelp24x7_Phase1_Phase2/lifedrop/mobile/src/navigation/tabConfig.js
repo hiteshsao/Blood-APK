@@ -1,17 +1,18 @@
 /**
- * Bottom tabs: Home, Requests, SOS (centre), Donors, Profile.
- * The City Directory and "Launch your business" open from Home and Profile.
- * The SOS tab is a centre button that opens the SOS sheet.
+ * Bottom tabs: Home, Blood, SOS (centre), Services, Profile.
+ * Blood (route name "Requests") holds My Requests, Help Others and Find Donors.
+ * Services is the Raigarh City Directory (hidden when the directory feature is switched off).
+ * The SOS tab is a raised button that opens the SOS sheet.
  */
 const TAB = {
   home: { name: 'Home', label: 'Home', icon: 'home-outline', iconActive: 'home' },
-  requests: { name: 'Requests', label: 'Requests', icon: 'list-outline', iconActive: 'list' },
-  donors: { name: 'Donors', label: 'Donors', icon: 'people-outline', iconActive: 'people' },
+  services: { name: 'Services', label: 'Services', icon: 'grid-outline', iconActive: 'grid' },
+  blood: { name: 'Requests', label: 'Blood', icon: 'water-outline', iconActive: 'water' },
   profile: { name: 'Profile', label: 'Profile', icon: 'person-outline', iconActive: 'person' },
   sos: { name: 'SOS', label: 'SOS', isSos: true },
 };
 
-// eslint-disable-next-line no-unused-vars
-export const getTabs = (features = {}) => [TAB.home, TAB.requests, TAB.sos, TAB.donors, TAB.profile];
+export const getTabs = (features = {}) =>
+  [TAB.home, TAB.blood, TAB.sos, features.directory === false ? null : TAB.services, TAB.profile].filter(Boolean);
 
 export default getTabs;
