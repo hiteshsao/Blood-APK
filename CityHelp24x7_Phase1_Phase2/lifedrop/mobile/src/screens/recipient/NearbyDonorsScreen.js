@@ -35,7 +35,7 @@ const BLOOD_GROUPS = ['A+', 'A-', 'B+', 'B-', 'AB+', 'AB-', 'O+', 'O-'];
 const DEFAULT_LAT = LAUNCH_AREA.lat;
 const DEFAULT_LNG = LAUNCH_AREA.lng;
 
-export const NearbyDonorsScreen = ({ navigation }) => {
+export const NearbyDonorsScreen = ({ navigation, embedded = false }) => {
   const mapRef = useRef(null);
 
   const [userLocation, setUserLocation] = useState({
@@ -188,12 +188,17 @@ export const NearbyDonorsScreen = ({ navigation }) => {
   };
 
   return (
-    <SafeAreaView style={styles.safeArea}>
-      <ScreenHeader
-        title="Nearby Donors Map"
-        subtitle="Explore active, compatible volunteer donors"
-        rightComponent={<NotificationBell />}
-      />
+    <SafeAreaView style={styles.safeArea} edges={embedded ? [] : undefined}>
+      {/* Inside the Blood tab the hub shows the header; opened on its own it needs a way back. */}
+      {!embedded && (
+        <ScreenHeader
+          title="Nearby Donors Map"
+          subtitle="Explore active, compatible volunteer donors"
+          showBack={navigation.canGoBack()}
+          onBack={() => navigation.goBack()}
+          rightComponent={<NotificationBell />}
+        />
+      )}
 
       {/* Filter Row 1: Blood Group Chips */}
       <View style={styles.filterSection}>

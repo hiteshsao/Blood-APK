@@ -8,40 +8,45 @@ import NotificationBell from '../../components/NotificationBell';
 import MyRequestsScreen from '../recipient/MyRequestsScreen';
 import DonorRequestsScreen from '../donor/DonorRequestsScreen';
 import DonorHistoryScreen from '../donor/DonorHistoryScreen';
+import NearbyDonorsScreen from '../recipient/NearbyDonorsScreen';
 import EmptyState from '../../components/EmptyState';
 import { colors } from '../../theme/colors';
 import { fontFamilies } from '../../theme/typography';
 import { spacing, radii } from '../../theme/spacing';
 
 /**
- * Unified "Requests" hub.
- *  - "I Requested": requests the user created (was recipient's My Requests)
- *  - "I Can Help": incoming requests for donors (+ donation history). Non-donors see an enable prompt.
- * route.params.segment: 'mine' | 'help'
+ * The "Blood" tab: everything about blood in one page.
+ *  - "My Requests": requests the user created
+ *  - "Help Others": incoming requests for donors (+ donation history). Non-donors see an enable prompt.
+ *  - "Find Donors": compatible donors nearby
+ * route.params.segment: 'mine' | 'help' | 'donors'
  */
+const SEGMENTS = ['mine', 'help', 'donors'];
+
 export const RequestsScreen = ({ navigation, route }) => {
   const { user } = useAuth();
   const donor = isDonorUser(user);
-  const [segment, setSegment] = useState(route?.params?.segment === 'help' ? 'help' : 'mine');
+  const [segment, setSegment] = useState(SEGMENTS.includes(route?.params?.segment) ? route.params.segment : 'mine');
   const [helpTab, setHelpTab] = useState('incoming');
 
   useEffect(() => {
     const s = route?.params?.segment;
-    if (s === 'help' || s === 'mine') setSegment(s);
+    if (SEGMENTS.includes(s)) setSegment(s);
   }, [route?.params?.segment]);
 
   return (
     <SafeAreaView style={styles.safeArea}>
       <ScreenHeader
-        title="Requests"
-        subtitle="Blood requests you made and ones you can help with"
+        title="Blood"
+        subtitle="Requests, donating and donors nearby"
         rightComponent={<NotificationBell />}
       />
 
       <View style={styles.segmentWrap}>
         {[
-          { key: 'mine', label: 'I Requested' },
-          { key: 'help', label: 'I Can Help' },
+          { key: 'mine', label: 'My Requests' },
+          { key: 'help', label: 'Help Others' },
+          { key: 'donors', label: 'Find Donors' },
         ].map((s) => {
           const active = segment === s.key;
           return (
@@ -59,6 +64,8 @@ export const RequestsScreen = ({ navigation, route }) => {
 
       {segment === 'mine' ? (
         <MyRequestsScreen navigation={navigation} embedded />
+      ) : segment === 'donors' ? (
+        <NearbyDonorsScreen navigation={navigation} embedded />
       ) : !donor ? (
         <EmptyState
           iconName="heart-outline"
