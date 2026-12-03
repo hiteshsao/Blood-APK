@@ -28,6 +28,7 @@ import { LAUNCH_AREA } from '../../config/launchArea';
 import { Avatar } from '../../components/ProfilePhoto';
 import { RequestTypeBadge, typeLabel } from '../../components/RequestTypeToggle';
 import { confirmAsync } from '../../utils/confirm';
+import NearbyBloodBanksCard from '../../components/NearbyBloodBanksCard';
 
 export const RequestStatusScreen = ({ route, navigation }) => {
   const { requestId } = route.params || {};
@@ -311,6 +312,14 @@ export const RequestStatusScreen = ({ route, navigation }) => {
               style={styles.markCompleteBtn}
             />
           </Card>
+        )}
+
+        {/* After connecting: blood banks near the patient where the donor can give blood */}
+        {isAccepted && (
+          <NearbyBloodBanksCard
+            latitude={request.latitude ?? LAUNCH_AREA.lat}
+            longitude={request.longitude ?? LAUNCH_AREA.lng}
+          />
         )}
 
         {/* Completed Celebration Card */}

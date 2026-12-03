@@ -9,6 +9,7 @@ import {
   Linking,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
+import { useNavigation } from '@react-navigation/native';
 import { Ionicons } from '@expo/vector-icons';
 import requestApi from '../../api/requestApi';
 import { colors } from '../../theme/colors';
@@ -26,6 +27,7 @@ import { typeLabel } from '../../components/RequestTypeToggle';
 import { LAUNCH_AREA } from '../../config/launchArea';
 
 export const DonorHistoryScreen = ({ embedded = false }) => {
+  const navigation = useNavigation();
   const [history, setHistory] = useState([]);
   const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
@@ -105,6 +107,18 @@ export const DonorHistoryScreen = ({ embedded = false }) => {
               : `You accepted this request on ${donationDate}. Please coordinate with the recipient to complete the donation.`}
           </Text>
         </View>
+
+        {isAccepted && (item.requestId || item.id) ? (
+          <TouchableOpacity
+            activeOpacity={0.7}
+            style={styles.detailsLink}
+            onPress={() => navigation.navigate('RequestDetail', { requestId: item.requestId || item.id })}
+          >
+            <Ionicons name="water-outline" size={15} color={colors.primaryRed} />
+            <Text style={styles.detailsLinkText}>View details & nearby blood banks</Text>
+            <Ionicons name="chevron-forward" size={15} color={colors.primaryRed} />
+          </TouchableOpacity>
+        ) : null}
       </Card>
     );
   };
@@ -161,6 +175,18 @@ export const DonorHistoryScreen = ({ embedded = false }) => {
 };
 
 const styles = StyleSheet.create({
+  detailsLink: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    paddingTop: spacing.md,
+  },
+  detailsLinkText: {
+    fontFamily: fontFamilies.semiBold,
+    fontSize: 13,
+    color: colors.primaryRed,
+    marginHorizontal: 6,
+  },
   safeArea: {
     flex: 1,
     backgroundColor: colors.pageBg,
