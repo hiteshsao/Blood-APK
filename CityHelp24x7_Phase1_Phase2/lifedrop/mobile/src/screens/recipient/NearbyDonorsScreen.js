@@ -11,6 +11,7 @@ import {
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import MapView, { Marker, Circle } from 'react-native-maps';
+import { mapsEnabled, MapFallback } from '../../utils/maps';
 import * as Location from 'expo-location';
 import { Ionicons } from '@expo/vector-icons';
 import recipientApi from '../../api/recipientApi';
@@ -265,7 +266,8 @@ export const NearbyDonorsScreen = ({ navigation, embedded = false }) => {
       </View>
 
       {/* Map View */}
-      <View style={styles.mapContainer}>
+      <View style={[styles.mapContainer, !mapsEnabled && styles.mapContainerNoMap]}>
+        {mapsEnabled ? (
         <MapView
           ref={mapRef}
           style={styles.map}
@@ -319,6 +321,9 @@ export const NearbyDonorsScreen = ({ navigation, embedded = false }) => {
             );
           })}
         </MapView>
+        ) : (
+          <MapFallback latitude={userLocation.latitude} longitude={userLocation.longitude} />
+        )}
 
         {loading && (
           <View style={styles.mapLoadingOverlay}>
@@ -445,6 +450,9 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     borderColor: colors.borderPink,
     marginTop: spacing.xs,
+  },
+  mapContainerNoMap: {
+    height: 150,
   },
   map: {
     ...StyleSheet.absoluteFillObject,

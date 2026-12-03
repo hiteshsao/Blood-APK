@@ -18,5 +18,5 @@ module.exports = ({ config }) => {
     android.config = { ...android.config, googleMaps: { apiKey: mapsKey } };
   }
 
-  return { ...config, android };
+  return { ...config, android, extra: { ...config.extra, mapsEnabled: !!mapsKey } };
 };

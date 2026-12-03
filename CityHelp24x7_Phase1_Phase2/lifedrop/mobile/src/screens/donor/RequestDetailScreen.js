@@ -11,6 +11,7 @@ import {
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import MapView, { Marker, Circle } from 'react-native-maps';
+import { mapsEnabled, MapFallback } from '../../utils/maps';
 import { Ionicons, Feather, MaterialCommunityIcons } from '@expo/vector-icons';
 import requestApi from '../../api/requestApi';
 import { colors } from '../../theme/colors';
@@ -339,6 +340,7 @@ export const RequestDetailScreen = ({ route, navigation }) => {
           </Text>
 
           <View style={styles.mapWrapper}>
+            {mapsEnabled ? (
             <MapView
               style={styles.map}
               initialRegion={{
@@ -363,6 +365,9 @@ export const RequestDetailScreen = ({ route, navigation }) => {
                 description="Approximate vicinity"
               />
             </MapView>
+            ) : (
+              <MapFallback latitude={mapLat} longitude={mapLng} />
+            )}
           </View>
         </Card>
 
