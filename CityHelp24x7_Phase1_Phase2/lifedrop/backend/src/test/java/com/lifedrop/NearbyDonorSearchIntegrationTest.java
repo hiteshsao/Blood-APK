@@ -245,4 +245,86 @@ class NearbyDonorSearchIntegrationTest {
                 .andExpect(jsonPath("$.data", hasSize(1))) // Pooja only; Anil is excluded
                 .andExpect(jsonPath("$.data[0].firstName").value("Pooja"));
     }
+
+    @Test
+    @DisplayName("4. Privacy: distance is shown in whole km so a donor's home cannot be triangulated")
+    void testDistanceIsCoarsenedToWholeKm() throws Exception {
+        String body = mockMvc.perform(get("/api/recipient/donors/nearby")
+                        .header("Authorization", "Bearer " + recipientToken)
+                        .param("bloodGroup", "A+")
+                        .param("lat", String.valueOf(centerLat))
+                        .param("lng", String.valueOf(centerLng))
+                        .param("radiusKm", "10.0"))
+                .andExpect(status().isOk())
+                .andReturn().getResponse().getContentAsString();
+
+        var data = objectMapper.readTree(body).get("data");
+        org.junit.jupiter.api.Assertions.assertEquals(2, data.size());
+        for (var donor : data) {
+            double km = donor.get("distanceKm").asDouble();
+            org.junit.jupiter.api.Assertions.assertTrue(km >= 1.0, "distance must never be below 1 km, got " + km);
+            org.junit.jupiter.api.Assertions.assertEquals(Math.rint(km), km, "distance must be a whole km, got " + km);
+        }
+    }
+
+    @Test
+    @DisplayName("5. Privacy: a huge radius is capped, so donors in other cities cannot be listed")
+    void testRadiusIsCapped() throws Exception {
+        // Jaipur, about 240 km from the search centre
+        userRepository.save(User.builder()
+                .name("Jaipur Donor")
+                .email("jaipur.donor@example.com")
+                .password("$2a$10$hashedPass")
+                .phone("9876543217")
+                .role(Role.USER)
+                .donorEnabled(true)
+                .bloodGroup(BloodGroup.A_POSITIVE)
+                .age(30)
+                .city("Jaipur")
+                .latitude(26.9124)
+                .longitude(75.7873)
+                .available(true)
+                .active(true)
+                .build());
+
+        mockMvc.perform(get("/api/recipient/donors/nearby")
+                        .header("Authorization", "Bearer " + recipientToken)
+                        .param("bloodGroup", "A+")
+                        .param("lat", String.valueOf(centerLat))
+                        .param("lng", String.valueOf(centerLng))
+                        .param("radiusKm", "20000"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.data", hasSize(3))); // Anil, Pooja, Far Away (35 km); not Jaipur
+    }
+
+    @Test
+    @DisplayName("6. Privacy: one search returns at most 30 donors")
+    void testResultsAreLimited() throws Exception {
+        for (int i = 0; i < 35; i++) {
+            userRepository.save(User.builder()
+                    .name("Bulk Donor" + i)
+                    .email("bulk" + i + "@example.com")
+                    .password("$2a$10$hashedPass")
+                    .phone("90000000" + String.format("%02d", i))
+                    .role(Role.USER)
+                    .donorEnabled(true)
+                    .bloodGroup(BloodGroup.A_POSITIVE)
+                    .age(30)
+                    .city("Delhi")
+                    .latitude(centerLat + i * 0.001)
+                    .longitude(centerLng)
+                    .available(true)
+                    .active(true)
+                    .build());
+        }
+
+        mockMvc.perform(get("/api/recipient/donors/nearby")
+                        .header("Authorization", "Bearer " + recipientToken)
+                        .param("bloodGroup", "A+")
+                        .param("lat", String.valueOf(centerLat))
+                        .param("lng", String.valueOf(centerLng))
+                        .param("radiusKm", "10.0"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.data", hasSize(30)));
+    }
 }

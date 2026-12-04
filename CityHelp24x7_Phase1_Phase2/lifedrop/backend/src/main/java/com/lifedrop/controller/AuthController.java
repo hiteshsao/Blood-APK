@@ -35,10 +35,13 @@ public class AuthController {
 
     private final AuthService authService;
     private final OtpService otpService;
+    private final com.lifedrop.util.ClientIpResolver clientIpResolver;
 
-    public AuthController(AuthService authService, OtpService otpService) {
+    public AuthController(AuthService authService, OtpService otpService,
+                          com.lifedrop.util.ClientIpResolver clientIpResolver) {
         this.authService = authService;
         this.otpService = otpService;
+        this.clientIpResolver = clientIpResolver;
     }
 
     @PostMapping("/register")
@@ -110,18 +113,7 @@ public class AuthController {
     }
 
     private String extractClientIp(HttpServletRequest request) {
-        if (request == null) {
-            return "127.0.0.1";
-        }
-        String xForwardedFor = request.getHeader("X-Forwarded-For");
-        if (xForwardedFor != null && !xForwardedFor.isBlank()) {
-            return xForwardedFor.split(",")[0].trim();
-        }
-        String xRealIp = request.getHeader("X-Real-IP");
-        if (xRealIp != null && !xRealIp.isBlank()) {
-            return xRealIp.trim();
-        }
-        return request.getRemoteAddr();
+        return clientIpResolver.resolve(request);
     }
 
     @GetMapping("/me")
