@@ -7,6 +7,8 @@ import com.lifedrop.directory.service.DirectoryService.ListingRequest;
 import com.lifedrop.directory.service.DirectoryService.LocalityDto;
 import com.lifedrop.directory.service.DirectoryService.LocalityRequest;
 import com.lifedrop.directory.service.DirectoryService.TrackType;
+import com.lifedrop.directory.service.DirectoryService.SearchFilters;
+import com.lifedrop.directory.service.DirectoryService.Suggestions;
 import com.lifedrop.security.UserPrincipal;
 import com.lifedrop.dto.ApiResponse;
 import com.lifedrop.dto.PageResponse;
@@ -62,9 +64,23 @@ public class DirectoryController {
             @RequestParam(required = false) Long categoryId,
             @RequestParam(required = false) String mohalla,
             @RequestParam(required = false) String q,
+            @RequestParam(required = false) Double lat,
+            @RequestParam(required = false) Double lng,
+            @RequestParam(defaultValue = "false") boolean openNow,
+            @RequestParam(defaultValue = "false") boolean verified,
+            @RequestParam(required = false) Double minRating,
+            @RequestParam(required = false) String sort,
             @RequestParam(defaultValue = "0") int page,
             @RequestParam(defaultValue = "30") int size) {
-        return ResponseEntity.ok(ApiResponse.success("Listings", service.search(cityId, categoryId, mohalla, q, page, size, false)));
+        return ResponseEntity.ok(ApiResponse.success("Listings", service.browse(cityId, categoryId, mohalla, q,
+                new SearchFilters(lat, lng, openNow, verified, minRating, sort), page, size)));
+    }
+
+    @GetMapping("/api/directory/suggest")
+    @Operation(summary = "Search-box suggestions: matching categories, businesses and areas")
+    public ResponseEntity<ApiResponse<Suggestions>> suggest(@RequestParam(required = false) Long cityId,
+                                                            @RequestParam(required = false) String q) {
+        return ResponseEntity.ok(ApiResponse.success("Suggestions", service.suggest(cityId, q)));
     }
 
     @GetMapping("/api/directory/listings/{id}")

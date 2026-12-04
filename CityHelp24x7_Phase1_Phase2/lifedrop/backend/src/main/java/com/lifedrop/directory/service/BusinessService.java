@@ -74,7 +74,16 @@ public class BusinessService {
     }
 
     /** What the owner sees in "My business". dashboardOpen is true only once a listing is approved. */
-    public record MyBusinessDto(boolean dashboardOpen, ListingDto listing, SubmissionDto latestSubmission, StatsDto stats) {
+    public record MyBusinessDto(boolean dashboardOpen, ListingDto listing, SubmissionDto latestSubmission, StatsDto stats,
+                                long newLeads, long leads30Days) {
+    }
+
+    /** One customer enquiry for the owner's business. direct = sent to this business only (not the whole category). */
+    public record LeadDto(Long id, String customerName, String customerPhone, String message, String mohalla,
+                          String categoryName, boolean direct, boolean seen, LocalDateTime createdAt) {
+    }
+
+    public record OfferRequest(@Size(max = 120, message = "Offer is too long (max 120 characters)") String offer) {
     }
 
     public record OwnerDto(Long id, String name, String email, String phone, LocalDateTime joinedAt) {
@@ -95,6 +104,8 @@ public class BusinessService {
     private final UserRepository userRepository;
     private final ServiceNotifier notifier;
     private final ObjectMapper objectMapper;
+    private final com.lifedrop.directory.repository.EnquiryLeadRepository leadRepository;
+    private final com.lifedrop.directory.repository.ListingEnquiryRepository enquiryRepository;
 
     public BusinessService(BusinessSubmissionRepository submissionRepository,
                            DirectoryListingRepository listingRepository,
@@ -103,7 +114,11 @@ public class BusinessService {
                            MediaService mediaService,
                            UserRepository userRepository,
                            ServiceNotifier notifier,
-                           ObjectMapper objectMapper) {
+                           ObjectMapper objectMapper,
+                           com.lifedrop.directory.repository.EnquiryLeadRepository leadRepository,
+                           com.lifedrop.directory.repository.ListingEnquiryRepository enquiryRepository) {
+        this.leadRepository = leadRepository;
+        this.enquiryRepository = enquiryRepository;
         this.submissionRepository = submissionRepository;
         this.listingRepository = listingRepository;
         this.statRepository = statRepository;
@@ -122,9 +137,44 @@ public class BusinessService {
         DirectoryListing listing = listingRepository.findFirstByOwnerId(userId).orElse(null);
         SubmissionDto latest = submissionRepository.findFirstByUserIdOrderByCreatedAtDesc(userId).map(this::toDto).orElse(null);
         if (listing == null) {
-            return new MyBusinessDto(false, null, latest, null);
+            return new MyBusinessDto(false, null, latest, null, 0, 0);
         }
-        return new MyBusinessDto(true, directoryService.toDto(listing), latest, stats(listing.getId(), 30));
+        return new MyBusinessDto(true, directoryService.toDto(listing), latest, stats(listing.getId(), 30),
+                leadRepository.countByListingIdAndSeenFalse(listing.getId()),
+                leadRepository.countByListingIdAndCreatedAtAfter(listing.getId(), LocalDateTime.now().minusDays(30)));
+    }
+
+    /** Customer enquiries for the owner's business, newest first. Opening the list marks them seen. */
+    @Transactional
+    public List<LeadDto> leads(Long userId) {
+        DirectoryListing l = listingRepository.findFirstByOwnerId(userId)
+                .orElseThrow(() -> new ResourceNotFoundException("Your business is not approved yet"));
+        List<LeadDto> out = new ArrayList<>();
+        for (var lead : leadRepository.findTop100ByListingIdOrderByCreatedAtDesc(l.getId())) {
+            enquiryRepository.findById(lead.getEnquiryId()).ifPresent(e -> {
+                String cat = null;
+                if (e.getCategoryId() != null) {
+                    try {
+                        cat = directoryService.category(e.getCategoryId()).getName();
+                    } catch (BadRequestException ignored) {
+                        // category removed later
+                    }
+                }
+                out.add(new LeadDto(lead.getId(), e.getUserName(), e.getUserPhone(), e.getMessage(), e.getMohalla(), cat,
+                        l.getId().equals(e.getListingId()), Boolean.TRUE.equals(lead.getSeen()), lead.getCreatedAt()));
+            });
+        }
+        leadRepository.markAllSeen(l.getId());
+        return out;
+    }
+
+    /** The owner's offer line. Takes effect immediately, no approval; blank removes it. */
+    @Transactional
+    public ListingDto setOffer(Long userId, String offer) {
+        DirectoryListing l = listingRepository.findFirstByOwnerId(userId)
+                .orElseThrow(() -> new ResourceNotFoundException("Your business is not approved yet"));
+        l.setOffer(DirectoryService.blankToNull(offer));
+        return directoryService.toDto(listingRepository.save(l));
     }
 
     /** New business, or a change to the owner's live business. Either way it waits for admin approval. */

@@ -7,9 +7,9 @@ import {
   KeyboardAvoidingView,
   Platform,
   TouchableOpacity,
-  Alert,
+  Image,
 } from 'react-native';
-import { SafeAreaView } from 'react-native-safe-area-context';
+import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
 import { LinearGradient } from 'expo-linear-gradient';
 import { Ionicons, Feather, MaterialCommunityIcons } from '@expo/vector-icons';
 import { useAuth } from '../../context/AuthContext';
@@ -22,8 +22,17 @@ import InputField from '../../components/InputField';
 import Card from '../../components/Card';
 import OtpInput from '../../components/OtpInput';
 
+const EMBLEM = require('../../../assets/brand-emblem.png');
+
+const HIGHLIGHTS = [
+  { icon: 'water', label: 'Blood help', set: 'mci' },
+  { icon: 'storefront-outline', label: 'City directory', set: 'ion' },
+  { icon: 'shield-checkmark-outline', label: 'SOS 24x7', set: 'ion' },
+];
+
 export const LoginScreen = ({ navigation }) => {
   const { login, sendOtp, verifyOtp } = useAuth();
+  const insets = useSafeAreaInsets();
 
   // Mode: "password" | "otp"
   const [activeTab, setActiveTab] = useState('password');
@@ -161,7 +170,7 @@ export const LoginScreen = ({ navigation }) => {
 
 
   return (
-    <SafeAreaView style={styles.safeArea}>
+    <SafeAreaView style={styles.safeArea} edges={['bottom']}>
       <KeyboardAvoidingView
         style={styles.container}
         behavior={Platform.OS === 'ios' ? 'padding' : undefined}
@@ -170,34 +179,50 @@ export const LoginScreen = ({ navigation }) => {
           contentContainerStyle={styles.scrollContent}
           keyboardShouldPersistTaps="handled"
           showsVerticalScrollIndicator={false}
+          bounces={false}
         >
-          {/* Header & Logo */}
-          <View style={styles.header}>
-            <View style={[styles.logoIconBox, shadows.brandGlow]}>
-              <LinearGradient
-                colors={colors.gradients.primary}
-                start={{ x: 0, y: 0 }}
-                end={{ x: 1, y: 1 }}
-                style={styles.logoGradient}
-              >
-                <MaterialCommunityIcons name="city-variant" size={30} color="#FFFFFF" />
-              </LinearGradient>
+          {/* Hero with brand logo */}
+          <LinearGradient
+            colors={colors.gradients.brandHero}
+            start={{ x: 0, y: 0 }}
+            end={{ x: 1, y: 1 }}
+            style={[styles.hero, { paddingTop: insets.top + spacing.xl }]}
+          >
+            <View style={styles.heroGlowA} />
+            <View style={styles.heroGlowB} />
+
+            <View style={styles.logoRing}>
+              <Image source={EMBLEM} style={styles.logoImage} resizeMode="contain" accessibilityLabel="MyCityZone logo" />
             </View>
 
             <View style={styles.brandRow}>
               <Text style={styles.brandLife}>MyCity</Text>
               <Text style={styles.brandDrop}>Zone</Text>
             </View>
-
             <Text style={styles.heroText}>Your city. Every help. One app.</Text>
-            <Text style={styles.heroSubText}>
-              Emergency blood help and every Raigarh business, one tap away.
-            </Text>
-          </View>
 
+            <View style={styles.highlightRow}>
+              {HIGHLIGHTS.map((h) => (
+                <View key={h.label} style={styles.highlight}>
+                  <View style={styles.highlightIcon}>
+                    {h.set === 'mci' ? (
+                      <MaterialCommunityIcons name={h.icon} size={16} color="#FFFFFF" />
+                    ) : (
+                      <Ionicons name={h.icon} size={16} color="#FFFFFF" />
+                    )}
+                  </View>
+                  <Text style={styles.highlightText}>{h.label}</Text>
+                </View>
+              ))}
+            </View>
+          </LinearGradient>
+
+          <View style={styles.body}>
           {/* Form Card */}
           <Card style={styles.formCard}>
-            
+            <Text style={styles.welcomeTitle}>Welcome back</Text>
+            <Text style={styles.welcomeSub}>Sign in to find help and services in your city</Text>
+
             {/* Segmented Mode Toggle: Password | Email code */}
             <View style={styles.tabContainer}>
               <TouchableOpacity
@@ -405,6 +430,10 @@ export const LoginScreen = ({ navigation }) => {
               </View>
             )}
 
+            <View style={styles.trustRow}>
+              <Ionicons name="lock-closed" size={12} color={colors.success} />
+              <Text style={styles.trustText}>Secure sign-in. Your details stay private.</Text>
+            </View>
           </Card>
 
           {/* Switch to Register */}
@@ -416,6 +445,9 @@ export const LoginScreen = ({ navigation }) => {
             >
               <Text style={styles.registerLink}>Create an account</Text>
             </TouchableOpacity>
+          </View>
+
+          <Text style={styles.poweredBy}>by City Ads Solution</Text>
           </View>
         </ScrollView>
       </KeyboardAvoidingView>
@@ -443,63 +475,145 @@ const styles = StyleSheet.create({
     flex: 1,
   },
   scrollContent: {
-    paddingHorizontal: spacing.screenPadding,
-    paddingTop: spacing.md,
+    flexGrow: 1,
     paddingBottom: spacing.xxl,
   },
-  header: {
+  hero: {
     alignItems: 'center',
-    marginBottom: spacing.lg,
+    paddingHorizontal: spacing.screenPadding,
+    paddingBottom: 64,
+    borderBottomLeftRadius: 32,
+    borderBottomRightRadius: 32,
+    overflow: 'hidden',
   },
-  logoIconBox: {
-    borderRadius: 18,
-    marginBottom: spacing.sm,
+  heroGlowA: {
+    position: 'absolute', width: 220, height: 220, borderRadius: 110,
+    backgroundColor: 'rgba(255,255,255,0.08)', top: -70, right: -60,
   },
-  logoGradient: {
-    width: 58,
-    height: 58,
-    borderRadius: 18,
-    justifyContent: 'center',
-    alignItems: 'center',
+  heroGlowB: {
+    position: 'absolute', width: 160, height: 160, borderRadius: 80,
+    backgroundColor: 'rgba(255,255,255,0.06)', bottom: -40, left: -50,
+  },
+  logoRing: {
+    width: 96,
+    height: 96,
+    borderRadius: 48,
+    backgroundColor: '#FFFFFF',
+    padding: 4,
+    marginBottom: spacing.md,
+    shadowColor: '#000',
+    shadowOpacity: 0.25,
+    shadowRadius: 16,
+    shadowOffset: { width: 0, height: 8 },
+    elevation: 10,
+  },
+  logoImage: {
+    width: '100%',
+    height: '100%',
+    borderRadius: 44,
   },
   brandRow: {
     flexDirection: 'row',
     alignItems: 'center',
-    marginBottom: spacing.xs,
   },
   brandLife: {
     fontFamily: fontFamilies.extraBold,
-    fontSize: 28,
-    color: colors.navyDark,
+    fontSize: 30,
+    color: '#FFFFFF',
     letterSpacing: -0.5,
   },
   brandDrop: {
     fontFamily: fontFamilies.extraBold,
-    fontSize: 28,
-    color: colors.brand.main,
+    fontSize: 30,
+    color: '#FECACA',
     letterSpacing: -0.5,
   },
   heroText: {
-    fontFamily: fontFamilies.extraBold,
-    fontSize: 21,
-    color: colors.navyDark,
+    fontFamily: fontFamilies.medium,
+    fontSize: 14,
+    color: 'rgba(255,255,255,0.85)',
     textAlign: 'center',
-    letterSpacing: -0.5,
-    marginTop: spacing.xs,
+    marginTop: 2,
   },
-  heroSubText: {
+  highlightRow: {
+    flexDirection: 'row',
+    justifyContent: 'center',
+    marginTop: spacing.lg,
+    gap: 8,
+  },
+  highlight: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    backgroundColor: 'rgba(255,255,255,0.14)',
+    borderWidth: 1,
+    borderColor: 'rgba(255,255,255,0.22)',
+    borderRadius: 999,
+    paddingVertical: 5,
+    paddingLeft: 5,
+    paddingRight: 10,
+  },
+  highlightIcon: {
+    width: 22,
+    height: 22,
+    borderRadius: 11,
+    backgroundColor: 'rgba(255,255,255,0.2)',
+    alignItems: 'center',
+    justifyContent: 'center',
+    marginRight: 5,
+  },
+  highlightText: {
+    fontFamily: fontFamilies.semiBold,
+    fontSize: 11.5,
+    color: '#FFFFFF',
+  },
+  body: {
+    paddingHorizontal: spacing.screenPadding,
+    marginTop: -40,
+  },
+  welcomeTitle: {
+    fontFamily: fontFamilies.extraBold,
+    fontSize: 20,
+    color: colors.navyDark,
+    letterSpacing: -0.3,
+  },
+  welcomeSub: {
     fontFamily: fontFamilies.regular,
     fontSize: 13,
     color: colors.muted,
-    textAlign: 'center',
-    marginTop: 4,
-    maxWidth: 300,
+    marginTop: 2,
+    marginBottom: spacing.lg,
   },
   formCard: {
     padding: spacing.xl,
     backgroundColor: '#FFFFFF',
+    borderRadius: 24,
     borderWidth: 1,
-    borderColor: colors.brand.border,
+    borderColor: '#F1F5F9',
+    shadowColor: '#0F172A',
+    shadowOpacity: 0.1,
+    shadowRadius: 24,
+    shadowOffset: { width: 0, height: 12 },
+    elevation: 8,
+  },
+  trustRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    marginTop: spacing.lg,
+    gap: 5,
+  },
+  trustText: {
+    fontFamily: fontFamilies.medium,
+    fontSize: 11.5,
+    color: colors.muted,
+  },
+  poweredBy: {
+    fontFamily: fontFamilies.medium,
+    fontSize: 11,
+    color: colors.lightMuted,
+    textAlign: 'center',
+    marginTop: spacing.md,
+    letterSpacing: 0.3,
   },
   tabContainer: {
     flexDirection: 'row',

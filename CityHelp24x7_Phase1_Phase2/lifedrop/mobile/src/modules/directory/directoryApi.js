@@ -16,12 +16,55 @@ export const directoryApi = {
   async localities() {
     return unwrap(await axiosInstance.get('/api/directory/localities')) || [];
   },
-  async listings({ categoryId, mohalla, q, page = 0, size = 30 } = {}) {
+  /**
+   * filters: { lat, lng, openNow, verified, minRating, sort: 'relevance' | 'distance' | 'rating' }.
+   * With lat/lng each result has distanceKm (when the business has a map pin).
+   */
+  async listings({ categoryId, mohalla, q, page = 0, size = 30, lat, lng, openNow, verified, minRating, sort } = {}) {
     const params = { page, size };
     if (categoryId) params.categoryId = categoryId;
     if (mohalla) params.mohalla = mohalla;
     if (q && q.trim()) params.q = q.trim();
+    if (lat != null && lng != null) {
+      params.lat = lat;
+      params.lng = lng;
+    }
+    if (openNow) params.openNow = true;
+    if (verified) params.verified = true;
+    if (minRating) params.minRating = minRating;
+    if (sort) params.sort = sort;
     return unwrap(await axiosInstance.get('/api/directory/listings', { params }));
+  },
+  /** Search-box suggestions: { categories, listings, areas }. */
+  async suggest(q) {
+    return unwrap(await axiosInstance.get('/api/directory/suggest', { params: { q } })) || { categories: [], listings: [], areas: [] };
+  },
+  async reviews(id, page = 0) {
+    return unwrap(await axiosInstance.get(`/api/directory/listings/${id}/reviews`, { params: { page, size: 10 } }));
+  },
+  async saveReview(id, rating, comment) {
+    return unwrap(await axiosInstance.put(`/api/directory/listings/${id}/review`, { rating, comment }));
+  },
+  async deleteReview(id) {
+    return unwrap(await axiosInstance.delete(`/api/directory/listings/${id}/review`));
+  },
+  /** { favorite, owner, myReview } for the signed-in user. */
+  async listingMe(id) {
+    return unwrap(await axiosInstance.get(`/api/directory/listings/${id}/me`));
+  },
+  async setFavorite(id, favorite) {
+    return unwrap(await axiosInstance.put(`/api/directory/listings/${id}/favorite`, { favorite }));
+  },
+  async favorites() {
+    return unwrap(await axiosInstance.get('/api/directory/favorites')) || [];
+  },
+  /** Get best price. Send listingId (one business) or categoryId (its businesses). Returns the server message too. */
+  async enquire({ listingId, categoryId, message, mohalla }) {
+    const res = await axiosInstance.post('/api/directory/enquiries', { listingId, categoryId, message, mohalla });
+    return { message: res.data?.message, enquiry: res.data?.data };
+  },
+  async myEnquiries() {
+    return unwrap(await axiosInstance.get('/api/directory/enquiries/mine')) || [];
   },
   async listing(id) {
     return unwrap(await axiosInstance.get(`/api/directory/listings/${id}`));
@@ -45,6 +88,12 @@ export const businessApi = {
   },
   async setOpen(open) {
     return unwrap(await axiosInstance.put('/api/business/me/open', { open }));
+  },
+  async leads() {
+    return unwrap(await axiosInstance.get('/api/business/me/leads')) || [];
+  },
+  async setOffer(offer) {
+    return unwrap(await axiosInstance.put('/api/business/me/offer', { offer }));
   },
 };
 
@@ -95,6 +144,9 @@ export const SECTION_ICON = {
   Community: 'people',
   'Shops & More': 'storefront',
 };
+
+/** "4.3" style rating text, or null when nobody has rated yet. */
+export const ratingText = (l) => (l?.ratingCount ? Number(l.rating).toFixed(1) : null);
 
 export const isMobileNumber = (n) => /^[6-9]\d{9}$/.test(n || '');
 
