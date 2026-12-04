@@ -144,7 +144,7 @@ public class RecipientController {
     ) {
         BloodGroup bloodGroup = BloodGroup.fromLabel(bloodGroupStr);
         Long excludeUserId = principal != null ? principal.getId() : null;
-        List<DonorResponseDto> donors = matchingService.findCompatibleDonors(bloodGroup, lat, lng, radiusKm, cityId, excludeUserId);
+        List<DonorResponseDto> donors = matchingService.searchDonorsForUser(bloodGroup, lat, lng, radiusKm, cityId, excludeUserId);
         return ResponseEntity.ok(ApiResponse.success(
                 String.format("Found %d compatible nearby donors", donors.size()),
                 donors

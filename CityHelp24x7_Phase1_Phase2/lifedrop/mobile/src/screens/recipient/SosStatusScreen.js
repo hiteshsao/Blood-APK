@@ -22,6 +22,7 @@ import ScreenHeader from '../../components/ScreenHeader';
 import NotificationBell from '../../components/NotificationBell';
 import { formatPhone, formatTimeAgo } from '../../utils/formatters';
 import { LAUNCH_AREA } from '../../config/launchArea';
+import NearbyBloodBanksCard from '../../components/NearbyBloodBanksCard';
 
 export const SosStatusScreen = ({ route, navigation }) => {
   const { requestId, donorsNotified: initialNotified, radiusKm: initialRadius } = route.params || {};
@@ -361,6 +362,14 @@ export const SosStatusScreen = ({ route, navigation }) => {
               </TouchableOpacity>
             )}
           </View>
+        ) : null}
+
+        {/* After connecting: blood banks near the patient where the donor can give blood */}
+        {status === 'ACCEPTED' && request ? (
+          <NearbyBloodBanksCard
+            latitude={request.latitude ?? LAUNCH_AREA.lat}
+            longitude={request.longitude ?? LAUNCH_AREA.lng}
+          />
         ) : null}
 
         {/* SOS Details Card */}

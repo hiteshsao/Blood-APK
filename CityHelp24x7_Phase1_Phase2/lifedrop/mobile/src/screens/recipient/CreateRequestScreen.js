@@ -12,6 +12,7 @@ import {
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import MapView, { Marker, Circle } from 'react-native-maps';
+import { mapsEnabled, MapFallback } from '../../utils/maps';
 import * as Location from 'expo-location';
 import { Feather, Ionicons } from '@expo/vector-icons';
 import recipientApi from '../../api/recipientApi';
@@ -423,13 +424,15 @@ export const CreateRequestScreen = ({ route, navigation }) => {
               <View style={styles.permissionDeniedNotice}>
                 <Ionicons name="information-circle-outline" size={16} color={colors.warning} />
                 <Text style={styles.permissionDeniedText}>
-                  GPS permission denied. Tap anywhere on the map below or drag the pin to place your location.
+                  GPS permission denied. {mapsEnabled ? 'Tap anywhere on the map below or drag the pin to place your location.' : 'The request will use the Raigarh city centre. Allow location to use your exact spot.'}
                 </Text>
               </View>
             )}
 
             {/* Small interactive map with movable pin */}
             <View style={styles.mapContainer}>
+              {mapsEnabled ? (
+              <>
               <MapView
                 style={styles.map}
                 region={{
@@ -465,6 +468,10 @@ export const CreateRequestScreen = ({ route, navigation }) => {
                 <Ionicons name="hand-right-outline" size={13} color="#FFFFFF" />
                 <Text style={styles.mapHintText}>Tap map or drag pin to adjust location</Text>
               </View>
+              </>
+              ) : (
+                <MapFallback latitude={latitude} longitude={longitude} />
+              )}
             </View>
           </Card>
 

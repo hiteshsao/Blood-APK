@@ -48,9 +48,12 @@ public class AdminActivityInterceptor implements HandlerInterceptor {
     }
 
     private final AdminActivityRepository repository;
+    private final com.lifedrop.util.ClientIpResolver clientIpResolver;
 
-    public AdminActivityInterceptor(AdminActivityRepository repository) {
+    public AdminActivityInterceptor(AdminActivityRepository repository,
+                                    com.lifedrop.util.ClientIpResolver clientIpResolver) {
         this.repository = repository;
+        this.clientIpResolver = clientIpResolver;
     }
 
     @Override
@@ -78,7 +81,7 @@ public class AdminActivityInterceptor implements HandlerInterceptor {
                     .method(method)
                     .path(cut(path, 200))
                     .details(detail == null ? null : cut(detail.toString(), 500))
-                    .ip(cut(clientIp(request), 64))
+                    .ip(cut(clientIpResolver.resolve(request), 64))
                     .build());
         } catch (Exception e) {
             log.warn("Could not write admin activity for {} {}: {}", method, path, e.getMessage());
@@ -94,11 +97,6 @@ public class AdminActivityInterceptor implements HandlerInterceptor {
             }
         }
         return method + " " + path;
-    }
-
-    private static String clientIp(HttpServletRequest request) {
-        String xff = request.getHeader("X-Forwarded-For");
-        return xff != null && !xff.isBlank() ? xff.split(",")[0].trim() : request.getRemoteAddr();
     }
 
     private static String cut(String s, int max) {

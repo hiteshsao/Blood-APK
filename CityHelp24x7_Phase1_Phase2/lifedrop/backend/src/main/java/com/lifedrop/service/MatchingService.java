@@ -120,6 +120,44 @@ public class MatchingService {
                 .toList();
     }
 
+    /** Largest radius a user may search; the app offers 5, 10 and 25 km. */
+    public static final double MAX_PUBLIC_RADIUS_KM = 50.0;
+    /** Most donors one public search returns. */
+    public static final int MAX_PUBLIC_RESULTS = 30;
+
+    /**
+     * Donor search shown to users (GET /api/recipient/donors/nearby).
+     * Privacy: the caller picks the search point, so exact distances from a few points would
+     * reveal a donor's home. Radius is capped, results are limited, and distance is shown in
+     * whole km (at least 1). Internal matching for notifications uses the uncapped method.
+     */
+    @Transactional(readOnly = true)
+    public List<DonorResponseDto> searchDonorsForUser(
+            BloodGroup recipientBloodGroup,
+            Double lat,
+            Double lng,
+            double radiusKm,
+            Long cityId,
+            Long excludeUserId
+    ) {
+        double safeRadius = Math.min(radiusKm, MAX_PUBLIC_RADIUS_KM);
+        return findCompatibleDonors(recipientBloodGroup, lat, lng, safeRadius, cityId, excludeUserId).stream()
+                .limit(MAX_PUBLIC_RESULTS)
+                .map(d -> {
+                    d.setDistanceKm(coarseDistanceKm(d.getDistanceKm()));
+                    return d;
+                })
+                .toList();
+    }
+
+    /** Rounds up to a whole km, never below 1. */
+    static Double coarseDistanceKm(Double km) {
+        if (km == null) {
+            return null;
+        }
+        return Math.max(1.0, Math.ceil(km));
+    }
+
     /** Whole-blood search (no platelet filter). */
     @Transactional(readOnly = true)
     public List<DonorResponseDto> findCompatibleDonors(
