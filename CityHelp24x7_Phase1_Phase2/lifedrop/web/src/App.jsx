@@ -11,6 +11,7 @@ import DonorSosPopup from './components/DonorSosPopup';
 
 import Home from './pages/Home';
 import Directory from './pages/Directory';
+import SavedListings from './pages/SavedListings';
 import IntroSplash from './components/IntroSplash';
 import FindDonors from './pages/FindDonors';
 import BloodRequests from './pages/BloodRequests';
@@ -45,6 +46,14 @@ export default function App() {
                 <Route path="/" element={<Home />} />
                 <Route path="/services" element={<Navigate to="/directory" replace />} />
                 <Route path="/directory" element={<Directory />} />
+                <Route
+                  path="/directory/saved"
+                  element={
+                    <ProtectedRoute>
+                      <SavedListings />
+                    </ProtectedRoute>
+                  }
+                />
                 <Route path="/requests" element={<BloodRequests />} />
                 <Route path="/register" element={<Register />} />
                 <Route path="/login" element={<Login />} />

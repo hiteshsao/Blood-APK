@@ -83,6 +83,12 @@ public class BusinessService {
                           String categoryName, boolean direct, boolean seen, LocalDateTime createdAt) {
     }
 
+    public record LinksRequest(
+            @Size(max = 20, message = "WhatsApp number is too long") String whatsapp,
+            @Size(max = 120, message = "Instagram link is too long") String instagram,
+            @Size(max = 200, message = "Website link is too long") String website) {
+    }
+
     public record OfferRequest(@Size(max = 120, message = "Offer is too long (max 120 characters)") String offer) {
     }
 
@@ -174,6 +180,17 @@ public class BusinessService {
         DirectoryListing l = listingRepository.findFirstByOwnerId(userId)
                 .orElseThrow(() -> new ResourceNotFoundException("Your business is not approved yet"));
         l.setOffer(DirectoryService.blankToNull(offer));
+        return directoryService.toDto(listingRepository.save(l));
+    }
+
+    /** The owner's WhatsApp, Instagram and website. Live immediately, no approval; blank removes one. */
+    @Transactional
+    public ListingDto setLinks(Long userId, LinksRequest req) {
+        DirectoryListing l = listingRepository.findFirstByOwnerId(userId)
+                .orElseThrow(() -> new ResourceNotFoundException("Your business is not approved yet"));
+        l.setWhatsapp(DirectoryService.mobileOrNull(req.whatsapp()));
+        l.setInstagram(DirectoryService.instagramOrNull(req.instagram()));
+        l.setWebsite(DirectoryService.websiteOrNull(req.website()));
         return directoryService.toDto(listingRepository.save(l));
     }
 

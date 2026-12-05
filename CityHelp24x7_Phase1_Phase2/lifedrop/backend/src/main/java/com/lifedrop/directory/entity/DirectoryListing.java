@@ -126,6 +126,14 @@ public class DirectoryListing {
     @Column(length = 120)
     private String offer;
 
+    /** Owner's Instagram handle without "@" (e.g. "raigarh_sweets"). Owner changes it any time. */
+    @Column(length = 40)
+    private String instagram;
+
+    /** Owner's website, always a full http(s) URL. Owner changes it any time. */
+    @Column(length = 200)
+    private String website;
+
     @Column(name = "created_at", nullable = false)
     private LocalDateTime createdAt;
 

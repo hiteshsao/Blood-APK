@@ -50,7 +50,8 @@ public class DirectoryService {
                              String description, String hours, String logoUrl, List<String> photoUrls,
                              Double latitude, Double longitude,
                              boolean verified, boolean active, boolean featured, boolean openNow, boolean claimed,
-                             Double rating, int ratingCount, String offer, Double distanceKm) {
+                             Double rating, int ratingCount, String offer, Double distanceKm,
+                             String instagram, String website) {
     }
 
     /**
@@ -372,6 +373,50 @@ public class DirectoryService {
     }
 
     /** A 10-digit Indian mobile number, or null if blank. Rejects anything else. */
+    private static final java.util.regex.Pattern IG_HANDLE = java.util.regex.Pattern.compile("[A-Za-z0-9._]{1,30}");
+
+    /** "@name", "name" or an instagram.com/name link -> "name"; blank -> null. */
+    static String instagramOrNull(String s) {
+        if (s == null || s.isBlank()) {
+            return null;
+        }
+        String v = s.trim();
+        v = v.replaceFirst("(?i)^(https?://)?(www\\.|m\\.)?(instagram\\.com|instagr\\.am)/", "");
+        v = v.replaceFirst("^@", "");
+        int cut = v.indexOf('?');
+        if (cut >= 0) {
+            v = v.substring(0, cut);
+        }
+        v = v.replaceAll("/+$", "");
+        if (!IG_HANDLE.matcher(v).matches() || v.startsWith(".") || v.endsWith(".") || v.contains("..")) {
+            throw new BadRequestException("Enter your Instagram username, e.g. @yourshop");
+        }
+        return v;
+    }
+
+    /** "shop.com" or "https://shop.com/..." -> a full http(s) URL; blank -> null. */
+    static String websiteOrNull(String s) {
+        if (s == null || s.isBlank()) {
+            return null;
+        }
+        String v = s.trim();
+        if (!v.matches("(?i)^https?://.*")) {
+            v = "https://" + v;
+        }
+        try {
+            java.net.URI uri = new java.net.URI(v);
+            String host = uri.getHost();
+            String scheme = uri.getScheme() == null ? "" : uri.getScheme().toLowerCase();
+            if (v.length() > 200 || host == null || !host.contains(".") || host.startsWith(".") || host.endsWith(".")
+                    || uri.getUserInfo() != null || !(scheme.equals("http") || scheme.equals("https"))) {
+                throw new BadRequestException("Enter a valid website, e.g. www.yourshop.com");
+            }
+            return v;
+        } catch (java.net.URISyntaxException e) {
+            throw new BadRequestException("Enter a valid website, e.g. www.yourshop.com");
+        }
+    }
+
     static String mobileOrNull(String s) {
         if (s == null || s.isBlank()) {
             return null;
@@ -407,6 +452,7 @@ public class DirectoryService {
                 l.getLatitude(), l.getLongitude(),
                 Boolean.TRUE.equals(l.getVerified()), Boolean.TRUE.equals(l.getActive()),
                 Boolean.TRUE.equals(l.getFeatured()), !Boolean.FALSE.equals(l.getOpenNow()), l.getOwnerId() != null,
-                rating, l.getRatingCount() == null ? 0 : l.getRatingCount(), l.getOffer(), distanceKm);
+                rating, l.getRatingCount() == null ? 0 : l.getRatingCount(), l.getOffer(), distanceKm,
+                l.getInstagram(), l.getWebsite());
     }
 }

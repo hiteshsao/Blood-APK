@@ -21,6 +21,12 @@ const brand = colors.brand;
  *  - request pending / rejected: status (with the admin's reason)
  *  - approved: Business Dashboard (open/closed switch, 30-day calls / WhatsApp / views / shares)
  */
+const LINK_FIELDS = [
+  { key: 'whatsapp', label: 'WhatsApp number', icon: 'logo-whatsapp', color: '#15803D', bg: '#DCFCE7', placeholder: 'WhatsApp number, e.g. 98XXXXXXXX', keyboard: 'phone-pad', max: 20, show: (v) => v },
+  { key: 'instagram', label: 'Instagram', icon: 'logo-instagram', color: '#C13584', bg: '#FCE7F3', placeholder: 'Instagram, e.g. @yourshop', keyboard: 'default', max: 120, show: (v) => `@${v}` },
+  { key: 'website', label: 'website', icon: 'globe-outline', color: '#2563EB', bg: '#DBEAFE', placeholder: 'Website, e.g. www.yourshop.com', keyboard: 'url', max: 200, show: (v) => v.replace(/^https?:\/\//, '') },
+];
+
 export const BusinessScreen = ({ navigation }) => {
   const [me, setMe] = useState(null);
   const [error, setError] = useState('');
@@ -28,6 +34,23 @@ export const BusinessScreen = ({ navigation }) => {
   const [toggling, setToggling] = useState(false);
   const [offer, setOffer] = useState(null); // null = not editing
   const [savingOffer, setSavingOffer] = useState(false);
+  const [links, setLinks] = useState(null); // null = not editing, else { whatsapp, instagram, website }
+  const [savingLinks, setSavingLinks] = useState(false);
+  const [linksError, setLinksError] = useState('');
+
+  const saveLinks = async () => {
+    setSavingLinks(true);
+    setLinksError('');
+    try {
+      await businessApi.setLinks(links);
+      setLinks(null);
+      await load();
+    } catch (e) {
+      setLinksError(errorText(e, 'Could not save the links'));
+    } finally {
+      setSavingLinks(false);
+    }
+  };
 
   const saveOffer = async (value) => {
     setSavingOffer(true);
@@ -247,6 +270,70 @@ export const BusinessScreen = ({ navigation }) => {
               )}
             </View>
 
+            <View style={styles.card}>
+              <Text style={styles.cardLabel}>WhatsApp, Instagram & website</Text>
+              {links === null ? (
+                <>
+                  {LINK_FIELDS.map((f) => (
+                    <View key={f.key} style={styles.linkRow}>
+                      <View style={[styles.linkIcon, { backgroundColor: f.bg }]}>
+                        <Ionicons name={f.icon} size={16} color={f.color} />
+                      </View>
+                      <Text style={[styles.linkValue, !l[f.key] && { color: colors.muted }]} numberOfLines={1}>
+                        {l[f.key] ? f.show(l[f.key]) : `No ${f.label}`}
+                      </Text>
+                    </View>
+                  ))}
+                  <View style={styles.btnRow}>
+                    <TouchableOpacity
+                      style={styles.secondary}
+                      onPress={() => { setLinksError(''); setLinks({ whatsapp: l.whatsapp || '', instagram: l.instagram || '', website: l.website || '' }); }}
+                      activeOpacity={0.85}
+                    >
+                      <Ionicons name="link-outline" size={16} color={brand.main} />
+                      <Text style={styles.secondaryText}>{l.whatsapp || l.instagram || l.website ? 'Edit links' : 'Add links'}</Text>
+                    </TouchableOpacity>
+                  </View>
+                </>
+              ) : (
+                <>
+                  {LINK_FIELDS.map((f) => (
+                    <View key={f.key} style={styles.linkInputRow}>
+                      <View style={[styles.linkIcon, { backgroundColor: f.bg }]}>
+                        <Ionicons name={f.icon} size={16} color={f.color} />
+                      </View>
+                      <TextInput
+                        value={links[f.key]}
+                        onChangeText={(v) => setLinks((p) => ({ ...p, [f.key]: v }))}
+                        placeholder={f.placeholder}
+                        placeholderTextColor={colors.lightMuted}
+                        keyboardType={f.keyboard}
+                        autoCapitalize="none"
+                        autoCorrect={false}
+                        maxLength={f.max}
+                        style={[styles.offerInput, { flex: 1, marginTop: 0 }]}
+                      />
+                    </View>
+                  ))}
+                  <Text style={styles.small2}>Customers see these on your listing right away. Leave a box empty to remove it.</Text>
+                  {linksError ? <Text style={styles.linksError}>{linksError}</Text> : null}
+                  <View style={styles.btnRow}>
+                    <TouchableOpacity style={styles.secondary} onPress={() => setLinks(null)} activeOpacity={0.85}>
+                      <Text style={styles.secondaryText}>Cancel</Text>
+                    </TouchableOpacity>
+                    <TouchableOpacity
+                      style={[styles.secondary, { backgroundColor: brand.main, borderColor: brand.main }]}
+                      onPress={saveLinks}
+                      disabled={savingLinks}
+                      activeOpacity={0.85}
+                    >
+                      {savingLinks ? <ActivityIndicator color="#FFFFFF" /> : <Text style={[styles.secondaryText, { color: '#FFFFFF' }]}>Save links</Text>}
+                    </TouchableOpacity>
+                  </View>
+                </>
+              )}
+            </View>
+
             <Text style={styles.section}>Last 30 days</Text>
             <View style={styles.stats}>
               <Stat icon="star" label={l.ratingCount ? `Rating (${l.ratingCount})` : 'Rating'} value={l.ratingCount ? Number(l.rating).toFixed(1) : '–'} color="#F59E0B" />
@@ -357,6 +444,11 @@ const styles = StyleSheet.create({
   leadsNew: {
     fontFamily: fontFamilies.bold, fontSize: 11, color: '#FFFFFF', backgroundColor: brand.main, borderRadius: 10, paddingHorizontal: 8, paddingVertical: 2, marginRight: 6, overflow: 'hidden',
   },
+  linkRow: { flexDirection: 'row', alignItems: 'center', marginTop: 8 },
+  linkInputRow: { flexDirection: 'row', alignItems: 'center', marginTop: 8 },
+  linkIcon: { width: 30, height: 30, borderRadius: 15, alignItems: 'center', justifyContent: 'center', marginRight: 10 },
+  linksError: { fontFamily: fontFamilies.semiBold, fontSize: 12.5, color: colors.danger, marginTop: 6 },
+  linkValue: { flex: 1, fontFamily: fontFamilies.medium, fontSize: 14, color: colors.ink },
   offerInput: {
     borderWidth: 1, borderColor: '#E2E8F0', borderRadius: radii.input, paddingHorizontal: spacing.md, paddingVertical: 10,
     fontFamily: fontFamilies.medium, fontSize: 14, color: colors.ink, marginBottom: 4,

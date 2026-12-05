@@ -183,6 +183,16 @@ export const ListingDetailScreen = ({ navigation, route }) => {
               </TouchableOpacity>
             ))}
             {l.hours ? <Row icon="time-outline" text={l.hours} /> : null}
+            {l.instagram ? (
+              <TouchableOpacity onPress={() => Linking.openURL(`https://www.instagram.com/${encodeURIComponent(l.instagram)}/`)}>
+                <Row icon="logo-instagram" text={`@${l.instagram}`} link />
+              </TouchableOpacity>
+            ) : null}
+            {l.website && /^https?:\/\//i.test(l.website) ? (
+              <TouchableOpacity onPress={() => Linking.openURL(l.website)}>
+                <Row icon="globe-outline" text={l.website.replace(/^https?:\/\//i, '').replace(/\/$/, '')} link />
+              </TouchableOpacity>
+            ) : null}
           </View>
 
           {l.description ? (

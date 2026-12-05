@@ -95,6 +95,9 @@ export const businessApi = {
   async setOffer(offer) {
     return unwrap(await axiosInstance.put('/api/business/me/offer', { offer }));
   },
+  async setLinks({ whatsapp, instagram, website }) {
+    return unwrap(await axiosInstance.put('/api/business/me/links', { whatsapp, instagram, website }));
+  },
 };
 
 /**

@@ -84,6 +84,13 @@ public class BusinessController {
         return ResponseEntity.ok(ApiResponse.success(dto.offer() == null ? "Offer removed" : "Offer is live", dto));
     }
 
+    @PutMapping("/api/business/me/links")
+    @Operation(summary = "Set my WhatsApp, Instagram and website (live immediately; blank removes)")
+    public ResponseEntity<ApiResponse<ListingDto>> links(@AuthenticationPrincipal UserPrincipal principal,
+                                                         @Valid @RequestBody BusinessService.LinksRequest request) {
+        return ResponseEntity.ok(ApiResponse.success("Links saved", service.setLinks(principal.getId(), request)));
+    }
+
     // ------------------------------------------------------------------ admin
 
     @GetMapping("/api/admin/business/submissions")

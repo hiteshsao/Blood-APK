@@ -3,7 +3,12 @@ import { Link, useSearchParams } from 'react-router-dom';
 import {
   Search, Phone, MapPin, MessageCircle, LogIn, Wrench, GraduationCap, Stethoscope, Briefcase, Car,
   UtensilsCrossed, Users, Store, BadgeCheck, BookOpen, Navigation, Share2, Clock, X, Star, ArrowRight,
+  Heart, Tag, Globe, MessagesSquare, LocateFixed, History, ChevronRight,
 } from 'lucide-react';
+import { directoryApi, errorText } from '../api/directoryApi';
+import { RatingBadge, InstagramIcon } from '../components/directory/Stars';
+import ReviewsSection from '../components/directory/ReviewsSection';
+import EnquiryModal from '../components/directory/EnquiryModal';
 import axiosInstance from '../api/axiosInstance';
 import { useAuth } from '../context/AuthContext';
 import { useToast } from '../context/ToastContext';
@@ -19,6 +24,21 @@ const SECTION_ICON = {
   'Events & Food': UtensilsCrossed,
   Community: Users,
   'Shops & More': Store,
+};
+const FILTERS = [
+  { key: 'nearMe', label: 'Near me', icon: LocateFixed },
+  { key: 'topRated', label: 'Top rated', icon: Star },
+  { key: 'fourPlus', label: '4★ & above' },
+  { key: 'openNow', label: 'Open now' },
+  { key: 'verified', label: 'Verified', icon: BadgeCheck },
+];
+const RECENT_KEY = 'dir_recent_searches';
+const readRecent = () => { try { return JSON.parse(localStorage.getItem(RECENT_KEY)) || []; } catch { return []; } };
+const pushRecent = (term) => {
+  const t = (term || '').trim();
+  if (!t) return;
+  const next = [t, ...readRecent().filter((x) => x.toLowerCase() !== t.toLowerCase())].slice(0, 6);
+  localStorage.setItem(RECENT_KEY, JSON.stringify(next));
 };
 const isMobile = (n) => /^[6-9]\d{9}$/.test(n || '');
 const waNumber = (l) => l.whatsapp || (isMobile(l.phone) ? l.phone : null);
@@ -40,6 +60,40 @@ export default function Directory() {
   const [data, setData] = useState(null);
   const [page, setPage] = useState(0);
   const [error, setError] = useState('');
+  const [filters, setFilters] = useState({});
+  const [pos, setPos] = useState(null);
+  const [locMsg, setLocMsg] = useState('');
+  const [suggest, setSuggest] = useState(null);
+  const [focus, setFocus] = useState(false);
+  const [recent, setRecent] = useState(readRecent);
+  const [enquiry, setEnquiry] = useState(null);
+
+  useEffect(() => {
+    const term = q.trim();
+    if (!isAuthenticated || term.length < 2 || term === query) { setSuggest(null); return undefined; }
+    const t = setTimeout(() => { directoryApi.suggest(term).then(setSuggest).catch(() => setSuggest(null)); }, 250);
+    return () => clearTimeout(t);
+  }, [q, query, isAuthenticated]);
+
+  const toggleFilter = (key) => {
+    setPage(0);
+    if (key === 'nearMe' && !filters.nearMe) {
+      if (!navigator.geolocation) { setLocMsg('Your browser cannot share location.'); return; }
+      setLocMsg('Finding your location...');
+      navigator.geolocation.getCurrentPosition(
+        (p) => { setPos({ lat: p.coords.latitude, lng: p.coords.longitude }); setLocMsg(''); setFilters((f) => ({ ...f, nearMe: true, topRated: false })); },
+        () => setLocMsg('Allow location in your browser to see businesses near you.'),
+        { timeout: 10000 },
+      );
+      return;
+    }
+    setFilters((f) => {
+      const next = { ...f, [key]: !f[key] };
+      if (key === 'topRated' && next.topRated) next.nearMe = false;
+      if (key === 'nearMe' && next.nearMe) next.topRated = false;
+      return next;
+    });
+  };
 
   useEffect(() => {
     axiosInstance.get('/api/directory/categories').then((r) => setCats(r.data?.data || [])).catch(() => setCats([]));
@@ -56,11 +110,18 @@ export default function Directory() {
     setError('');
     axiosInstance
       .get('/api/directory/listings', {
-        params: { page, size: 30, ...(categoryId ? { categoryId } : {}), ...(query ? { q: query } : {}), ...(mohalla ? { mohalla } : {}) },
+        params: {
+          page, size: 30, ...(categoryId ? { categoryId } : {}), ...(query ? { q: query } : {}), ...(mohalla ? { mohalla } : {}),
+          ...(filters.nearMe && pos ? { lat: pos.lat, lng: pos.lng, sort: 'distance' } : {}),
+          ...(filters.topRated ? { sort: 'rating' } : {}),
+          ...(filters.fourPlus ? { minRating: 4 } : {}),
+          ...(filters.openNow ? { openNow: true } : {}),
+          ...(filters.verified ? { verified: true } : {}),
+        },
       })
       .then((r) => setData(r.data?.data))
       .catch((e) => setError(e?.response?.data?.message || 'Could not load listings.'));
-  }, [browsing, isAuthenticated, categoryId, query, mohalla, page]);
+  }, [browsing, isAuthenticated, categoryId, query, mohalla, page, filters, pos]);
 
   const sections = useMemo(() => {
     const map = {};
@@ -71,6 +132,9 @@ export default function Directory() {
 
   const go = (next) => {
     setPage(0);
+    setSuggest(null);
+    setFocus(false);
+    if (next.q) { pushRecent(next.q); setRecent(readRecent()); }
     const p = new URLSearchParams();
     if (next.category) p.set('category', next.category);
     if (next.q) p.set('q', next.q);
@@ -87,22 +151,65 @@ export default function Directory() {
     <div className="min-h-screen bg-[#FFF8F8]">
       <section className="bg-gradient-brand text-white">
         <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
-          <p className="animate-fade-up text-red-100 font-bold text-sm uppercase tracking-wider flex items-center gap-2">
-            <BookOpen className="w-4 h-4" /> Raigarh, Chhattisgarh
-          </p>
+          <div className="flex items-center justify-between gap-3">
+            <p className="animate-fade-up text-red-100 font-bold text-sm uppercase tracking-wider flex items-center gap-2">
+              <BookOpen className="w-4 h-4" /> Raigarh, Chhattisgarh
+            </p>
+            {isAuthenticated && (
+              <Link to="/directory/saved" className="inline-flex items-center gap-1.5 bg-white/15 hover:bg-white/25 border border-white/25 rounded-full px-3.5 py-1.5 text-sm font-bold">
+                <Heart className="w-4 h-4" /> Saved
+              </Link>
+            )}
+          </div>
           <h1 className="animate-fade-up text-3xl sm:text-5xl font-extrabold tracking-tight mt-2">City Directory</h1>
           <p className="animate-fade-up text-red-100 mt-2" style={{ animationDelay: '100ms' }}>
             {total ? `${total} local businesses, services, schools and professionals. Call them directly.` : 'Local businesses and professionals near you.'}
           </p>
           <form
             onSubmit={(e) => { e.preventDefault(); go({ q: q.trim(), category: categoryId, area: mohalla }); }}
-            className="animate-fade-up mt-6 max-w-2xl flex flex-col sm:flex-row gap-2 bg-white rounded-2xl p-1.5"
+            className="animate-fade-up mt-6 max-w-2xl flex flex-col sm:flex-row gap-2 bg-white rounded-2xl p-1.5 relative z-20"
             style={{ animationDelay: '200ms' }}
           >
-            <div className="flex items-center flex-1 min-w-0">
+            <div className="flex items-center flex-1 min-w-0 relative">
               <Search className="w-5 h-5 text-slate-400 ml-3 shrink-0" />
               <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search plumber, school, doctor, shop..."
+                onFocus={() => setFocus(true)} onBlur={() => setTimeout(() => setFocus(false), 150)} autoComplete="off"
                 className="flex-1 min-w-0 px-3 py-2.5 text-slate-800 outline-none bg-transparent font-medium" aria-label="Search directory" />
+              {focus && (suggest || (!q.trim() && recent.length > 0)) && (
+                <div className="absolute left-0 right-0 sm:-right-60 top-full mt-2 bg-white rounded-2xl shadow-2xl border border-slate-100 py-2 text-slate-800 max-h-80 overflow-y-auto">
+                  {!q.trim() ? (
+                    <>
+                      <p className="px-4 py-1 text-[11px] font-black uppercase tracking-wider text-slate-400">Recent searches</p>
+                      {recent.map((r) => (
+                        <button key={r} type="button" onMouseDown={() => { setQ(r); go({ q: r, area: mohalla }); }}
+                          className="w-full text-left px-4 py-2 hover:bg-slate-50 flex items-center gap-2 text-sm font-semibold"><History className="w-4 h-4 text-slate-400" />{r}</button>
+                      ))}
+                    </>
+                  ) : (
+                    <>
+                      {suggest.categories.map((c) => (
+                        <button key={`c${c.id}`} type="button" onMouseDown={() => { setQ(''); go({ category: String(c.id), area: mohalla }); }}
+                          className="w-full text-left px-4 py-2 hover:bg-slate-50 flex items-center gap-2 text-sm font-bold">
+                          <Store className="w-4 h-4 text-brand-700" />{c.name}<span className="ml-auto text-xs text-slate-400">{c.count}</span>
+                        </button>
+                      ))}
+                      {suggest.listings.map((x) => (
+                        <button key={`l${x.id}`} type="button" onMouseDown={() => openListing(x.id)}
+                          className="w-full text-left px-4 py-2 hover:bg-slate-50 flex items-center gap-2 text-sm">
+                          <MapPin className="w-4 h-4 text-slate-400" /><span className="font-semibold">{x.name}</span>
+                          <span className="ml-auto text-xs text-slate-400 truncate">{[x.categoryName, x.mohalla].filter(Boolean).join(' · ')}</span>
+                        </button>
+                      ))}
+                      {suggest.areas.map((a) => (
+                        <button key={`a${a}`} type="button" onMouseDown={() => go({ q: query, category: categoryId, area: a })}
+                          className="w-full text-left px-4 py-2 hover:bg-slate-50 flex items-center gap-2 text-sm"><Navigation className="w-4 h-4 text-slate-400" />Area: <b>{a}</b></button>
+                      ))}
+                      <button type="button" onMouseDown={() => go({ q: q.trim(), category: categoryId, area: mohalla })}
+                        className="w-full text-left px-4 py-2 hover:bg-slate-50 flex items-center gap-2 text-sm text-brand-700 font-bold"><Search className="w-4 h-4" />Search "{q.trim()}"</button>
+                    </>
+                  )}
+                </div>
+              )}
             </div>
             <select value={mohalla} onChange={(e) => go({ q: query, category: categoryId, area: e.target.value })}
               className="sm:w-48 px-3 py-2.5 rounded-xl bg-slate-50 text-slate-700 font-semibold outline-none" aria-label="Filter by mohalla">
@@ -123,6 +230,31 @@ export default function Directory() {
             <h2 className="text-xl font-extrabold text-navy-900">
               {activeCat ? activeCat.name : query ? `"${query}"` : 'Businesses'}{mohalla ? ` in ${mohalla}` : ''}
             </h2>
+          </div>
+        )}
+
+        {!browsing && isAuthenticated && (
+          <div className="mb-5 space-y-4">
+            <div className="flex flex-wrap gap-2">
+              {FILTERS.map(({ key, label, icon: Icon }) => (
+                <button key={key} type="button" onClick={() => toggleFilter(key)} aria-pressed={!!filters[key]}
+                  className={`inline-flex items-center gap-1.5 rounded-full px-3.5 py-1.5 text-sm font-bold border transition-colors ${filters[key] ? 'bg-brand-700 border-brand-700 text-white' : 'bg-white border-brand-100 text-slate-700 hover:border-brand-300'}`}>
+                  {Icon && <Icon className="w-3.5 h-3.5" />}{label}
+                </button>
+              ))}
+            </div>
+            {locMsg && <p className="text-sm font-semibold text-brand-700">{locMsg}</p>}
+            {activeCat && (
+              <button type="button" onClick={() => setEnquiry({ categoryId: activeCat.id, title: activeCat.name })}
+                className="w-full text-left rounded-2xl bg-gradient-to-r from-navy-900 to-navy-800 text-white p-4 sm:p-5 flex items-center gap-4 hover:shadow-lg transition-shadow">
+                <span className="w-11 h-11 rounded-2xl bg-white/10 flex items-center justify-center shrink-0"><MessagesSquare className="w-5 h-5" /></span>
+                <span className="flex-1">
+                  <span className="block font-extrabold text-lg">Get best price</span>
+                  <span className="block text-sm text-slate-300">Tell {activeCat.name} businesses what you need. They will call you.</span>
+                </span>
+                <ChevronRight className="w-5 h-5 shrink-0" />
+              </button>
+            )}
           </div>
         )}
 
@@ -192,7 +324,11 @@ export default function Directory() {
         )}
       </div>
 
-      {openId && isAuthenticated && <ListingModal id={openId} onClose={() => openListing(null)} />}
+      {openId && isAuthenticated && (
+        <ListingModal id={openId} onClose={() => openListing(null)}
+          onEnquire={(l) => setEnquiry({ listingId: l.id, title: l.name })} />
+      )}
+      {enquiry && <EnquiryModal {...enquiry} areas={areas} startArea={mohalla} onClose={() => setEnquiry(null)} />}
     </div>
   );
 }
@@ -261,9 +397,14 @@ function ListingCard({ l, onOpen }) {
               {l.name} {l.verified && <BadgeCheck className="w-4 h-4 text-emerald-600 shrink-0" aria-label="Verified" />}
             </h3>
             <p className="text-xs text-slate-500">{l.categoryName}{l.mohalla ? ` • ${l.mohalla}` : ''}</p>
+            <div className="flex items-center gap-2 mt-1">
+              <RatingBadge l={l} />
+              {l.distanceKm != null && <span className="text-xs font-bold text-sky-700">{l.distanceKm < 1 ? `${Math.round(l.distanceKm * 1000)} m` : `${l.distanceKm.toFixed(1)} km`} away</span>}
+            </div>
           </div>
           {l.featured && <span className="ml-auto text-[10px] font-black uppercase bg-amber-100 text-amber-800 rounded-md px-1.5 py-0.5 flex items-center gap-0.5 shrink-0"><Star className="w-3 h-3" />Top</span>}
         </div>
+        {l.offer && <p className="mt-3 text-xs font-bold text-amber-800 bg-amber-50 border border-amber-200 rounded-lg px-2.5 py-1.5 flex items-center gap-1.5"><Tag className="w-3.5 h-3.5 shrink-0" />{l.offer}</p>}
         {l.address && <p className="text-sm text-slate-600 mt-3 flex gap-1.5"><MapPin className="w-4 h-4 shrink-0 mt-0.5 text-slate-400" />{l.address}</p>}
         {l.claimed && (
           <p className={`text-xs font-bold mt-2 ${l.openNow ? 'text-emerald-700' : 'text-slate-500'}`}>{l.openNow ? '● Open now' : '● Closed now'}</p>
@@ -274,17 +415,33 @@ function ListingCard({ l, onOpen }) {
   );
 }
 
-function ListingModal({ id, onClose }) {
+function ListingModal({ id, onClose, onEnquire }) {
   const { toast } = useToast();
   const [l, setL] = useState(null);
   const [err, setErr] = useState('');
   const [photo, setPhoto] = useState(0);
+  const [me, setMe] = useState({ favorite: false, owner: false });
 
+  const reload = () => axiosInstance.get(`/api/directory/listings/${id}`).then((r) => setL(r.data?.data)).catch(() => setErr('This listing is not available.'));
   useEffect(() => {
     setL(null);
     setErr('');
-    axiosInstance.get(`/api/directory/listings/${id}`).then((r) => setL(r.data?.data)).catch(() => setErr('This listing is not available.'));
+    reload();
+    directoryApi.listingMe(id).then((m) => m && setMe(m)).catch(() => {});
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [id]);
+
+  const toggleFav = async () => {
+    const next = !me.favorite;
+    setMe((m) => ({ ...m, favorite: next }));
+    try {
+      await directoryApi.setFavorite(l.id, next);
+      toast.success(next ? 'Saved' : 'Removed from saved');
+    } catch (e) {
+      setMe((m) => ({ ...m, favorite: !next }));
+      toast.error(errorText(e, 'Could not save'));
+    }
+  };
   useEffect(() => {
     const onKey = (e) => { if (e.key === 'Escape') onClose(); };
     window.addEventListener('keydown', onKey);
@@ -307,7 +464,13 @@ function ListingModal({ id, onClose }) {
     <div className="fixed inset-0 z-50 bg-black/50 flex items-end sm:items-center justify-center p-0 sm:p-6" onClick={onClose} role="presentation">
       <div className="bg-white w-full sm:max-w-2xl max-h-[92vh] overflow-y-auto rounded-t-3xl sm:rounded-3xl shadow-2xl" onClick={(e) => e.stopPropagation()}
         role="dialog" aria-modal="true" aria-label={l?.name || 'Business'}>
-        <div className="sticky top-0 bg-white/95 backdrop-blur flex justify-end p-3 border-b border-slate-100">
+        <div className="sticky top-0 z-10 bg-white/95 backdrop-blur flex justify-end gap-1 p-3 border-b border-slate-100">
+          {l && !me.owner && (
+            <button type="button" onClick={toggleFav} aria-pressed={me.favorite}
+              className="h-9 px-3 rounded-full hover:bg-slate-100 flex items-center gap-1.5 text-sm font-bold text-slate-700" aria-label={me.favorite ? 'Remove from saved' : 'Save'}>
+              <Heart className={`w-5 h-5 ${me.favorite ? 'fill-brand-600 text-brand-600' : ''}`} /> {me.favorite ? 'Saved' : 'Save'}
+            </button>
+          )}
           <button type="button" onClick={onClose} className="w-9 h-9 rounded-full hover:bg-slate-100 flex items-center justify-center" aria-label="Close"><X className="w-5 h-5" /></button>
         </div>
         {err && <p className="p-6 text-red-600 font-semibold">{err}</p>}
@@ -335,14 +498,28 @@ function ListingModal({ id, onClose }) {
                   {l.name} {l.verified && <BadgeCheck className="w-6 h-6 text-emerald-600" aria-label="Verified" />}
                 </h2>
                 <p className="text-sm text-slate-500">{l.categoryName}{l.mohalla ? ` • ${l.mohalla}` : ''}</p>
-                {l.claimed && <p className={`text-sm font-bold mt-1 ${l.openNow ? 'text-emerald-700' : 'text-slate-500'}`}>{l.openNow ? '● Open now' : '● Closed now'}</p>}
+                <div className="flex items-center gap-2 mt-1">
+                  <RatingBadge l={l} />
+                  {l.claimed && <span className={`text-sm font-bold ${l.openNow ? 'text-emerald-700' : 'text-slate-500'}`}>{l.openNow ? '● Open now' : '● Closed now'}</span>}
+                </div>
               </div>
             </div>
+            {l.offer && (
+              <p className="font-bold text-amber-800 bg-amber-50 border border-amber-200 rounded-xl px-3.5 py-2.5 flex items-center gap-2"><Tag className="w-4 h-4 shrink-0" />{l.offer}</p>
+            )}
             {l.description && <p className="text-slate-700 whitespace-pre-line">{l.description}</p>}
             <div className="space-y-2 text-sm text-slate-700">
               {l.address && <p className="flex gap-2"><MapPin className="w-4 h-4 mt-0.5 shrink-0 text-slate-400" />{l.address}</p>}
               {l.hours && <p className="flex gap-2"><Clock className="w-4 h-4 mt-0.5 shrink-0 text-slate-400" />{l.hours}</p>}
               {l.phones && l.phones !== l.phone && <p className="flex gap-2"><Phone className="w-4 h-4 mt-0.5 shrink-0 text-slate-400" />{l.phones}</p>}
+              {l.instagram && (
+                <a href={`https://www.instagram.com/${encodeURIComponent(l.instagram)}/`} target="_blank" rel="noreferrer noopener"
+                  className="flex gap-2 font-semibold text-brand-700 hover:underline w-fit"><InstagramIcon className="w-4 h-4 mt-0.5 shrink-0" />@{l.instagram}</a>
+              )}
+              {l.website && /^https?:\/\//i.test(l.website) && (
+                <a href={l.website} target="_blank" rel="noreferrer noopener nofollow"
+                  className="flex gap-2 font-semibold text-brand-700 hover:underline w-fit break-all"><Globe className="w-4 h-4 mt-0.5 shrink-0" />{l.website.replace(/^https?:\/\//i, '').replace(/\/$/, '')}</a>
+              )}
             </div>
             <div className="flex flex-wrap gap-2">
               <ContactButtons l={l} />
@@ -353,6 +530,13 @@ function ListingModal({ id, onClose }) {
                 <Share2 className="w-4 h-4" /> Share
               </button>
             </div>
+            {l.claimed && !me.owner && (
+              <button type="button" onClick={() => onEnquire(l)}
+                className="w-full rounded-2xl bg-navy-900 hover:bg-navy-800 text-white font-extrabold py-3.5 inline-flex items-center justify-center gap-2">
+                <MessagesSquare className="w-5 h-5" /> Get best price from this business
+              </button>
+            )}
+            <ReviewsSection listingId={l.id} isOwner={me.owner} onChanged={reload} />
             {!l.claimed && (
               <div className="border-t border-slate-100 pt-4 text-sm text-slate-600 flex flex-wrap items-center gap-2 justify-between">
                 <span>Is this your business? Add photos, timing and WhatsApp.</span>
