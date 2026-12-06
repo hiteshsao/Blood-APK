@@ -1,6 +1,12 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { Link, useNavigate, useLocation } from 'react-router-dom';
-import { Building2, Lock, Mail, AlertCircle, Sparkles, KeyRound, ArrowLeft, RefreshCw, CheckCircle2 } from 'lucide-react';
+import { Lock, Mail, AlertCircle, Sparkles, KeyRound, ArrowLeft, RefreshCw, CheckCircle2, Droplet, Store, ShieldCheck, Star } from 'lucide-react';
+
+const HIGHLIGHTS = [
+  { icon: Droplet, title: 'Blood help, fast', text: 'Find donors near you and send an SOS in seconds.' },
+  { icon: Store, title: 'Every Raigarh business', text: 'Call, WhatsApp, reviews and best prices in one place.' },
+  { icon: ShieldCheck, title: 'Private and safe', text: 'Your number and location are never shown in public.' },
+];
 import { useAuth } from '../context/AuthContext';
 import { homePathFor } from '../utils/userRoles';
 import { useToast } from '../context/ToastContext';
@@ -218,24 +224,50 @@ export default function Login() {
 
 
   return (
-    <div className="py-10 sm:py-14 bg-slate-50 min-h-[calc(100vh-160px)] flex items-center justify-center">
-      <div className="w-full max-w-[360px] sm:max-w-md lg:max-w-lg mx-auto px-4">
-        
-        {/* Header */}
-        <div className="text-center mb-8">
-          <div className="w-12 h-12 rounded-2xl bg-gradient-brand p-2 flex items-center justify-center text-white mx-auto shadow-md mb-3 animate-pop-in">
-            <Building2 className="w-6 h-6" />
+    <div className="min-h-[calc(100vh-160px)] bg-[#FFF8F8] flex items-center justify-center py-8 sm:py-12 px-4">
+      <div className="w-full max-w-5xl grid lg:grid-cols-[1.05fr_1fr] rounded-[2rem] overflow-hidden bg-white shadow-[0_30px_80px_-30px_rgba(127,29,29,0.35)] border border-red-100/60">
+
+        {/* Brand panel */}
+        <div className="relative bg-gradient-to-br from-[#7F1D1D] via-[#B91C1C] to-[#DC2626] text-white p-8 sm:p-10 flex flex-col justify-between overflow-hidden">
+          <span className="pointer-events-none absolute -top-24 -right-20 w-72 h-72 rounded-full bg-white/10" />
+          <span className="pointer-events-none absolute -bottom-20 -left-16 w-56 h-56 rounded-full bg-white/5" />
+          <div className="relative">
+            <div className="flex items-center gap-4">
+              <span className="w-20 h-20 sm:w-24 sm:h-24 rounded-full bg-white p-1 shadow-2xl ring-4 ring-white/20 shrink-0 animate-pop-in">
+                <img src="/brand-emblem.png" alt="MyCityZone logo" className="w-full h-full rounded-full object-cover" draggable="false" />
+              </span>
+              <div>
+                <p className="text-3xl sm:text-4xl font-extrabold tracking-tight leading-none">MyCity<span className="text-red-200">Zone</span></p>
+                <p className="text-red-100/90 text-sm mt-1.5 font-medium">Your city. Every help. One app.</p>
+              </div>
+            </div>
+            <ul className="mt-8 space-y-4 hidden sm:block">
+              {HIGHLIGHTS.map(({ icon: Icon, title, text }) => (
+                <li key={title} className="flex gap-3">
+                  <span className="w-10 h-10 rounded-xl bg-white/15 border border-white/20 flex items-center justify-center shrink-0"><Icon className="w-5 h-5" /></span>
+                  <div>
+                    <p className="font-extrabold">{title}</p>
+                    <p className="text-sm text-red-100/90">{text}</p>
+                  </div>
+                </li>
+              ))}
+            </ul>
           </div>
-          <h1 className="text-2xl sm:text-3xl font-extrabold text-navy-950 tracking-tight">
-            Sign In to MyCityZone
-          </h1>
-          <p className="text-slate-600 text-xs sm:text-sm mt-1">
-            Find local businesses and get blood help, all in one account.
-          </p>
+          <div className="relative mt-8 hidden sm:flex items-center gap-2 text-xs text-red-100/90">
+            <Star className="w-4 h-4 fill-amber-300 text-amber-300" />
+            Raigarh's own city app, by City Ads Solution
+          </div>
+        </div>
+
+        {/* Form side */}
+        <div className="p-6 sm:p-10">
+        <div className="mb-6">
+          <h1 className="text-2xl sm:text-3xl font-extrabold text-navy-950 tracking-tight">Welcome back</h1>
+          <p className="text-slate-500 text-sm mt-1">Sign in to find help and services in your city.</p>
         </div>
 
         {/* Main Authentication Card */}
-        <div className="bg-white rounded-3xl p-6 sm:p-8 shadow-sm border border-slate-200">
+        <div>
           
           {/* Tabs: Password | Email code */}
           <div className="flex rounded-2xl bg-slate-100 p-1 mb-6 border border-slate-200/70">
@@ -452,6 +484,10 @@ export default function Login() {
               Create a free account
             </Link>
           </p>
+          <p className="text-center text-[11px] text-slate-400 mt-3 flex items-center justify-center gap-1.5">
+            <Lock className="w-3 h-3 text-emerald-600" /> Secure sign-in. Your details stay private.
+          </p>
+        </div>
         </div>
 
       </div>

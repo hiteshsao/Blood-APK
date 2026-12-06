@@ -61,6 +61,15 @@ export const NotificationScreen = ({ navigation }) => {
         navigation.navigate('Business');
         return;
       }
+      // 2a'. City Directory: customer enquiry -> owner's leads; new review -> that business page
+      if (item.type === 'DIRECTORY_LEAD') {
+        navigation.navigate('Leads');
+        return;
+      }
+      if (item.type === 'DIRECTORY_REVIEW') {
+        if (item.relatedRequestId) navigation.navigate('ListingDetail', { id: Number(item.relatedRequestId) });
+        return;
+      }
 
       // 2b. Navigate if relatedRequestId is present
       const reqId = item.relatedRequestId;

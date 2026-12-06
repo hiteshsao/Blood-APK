@@ -114,6 +114,26 @@ public class DirectoryListing {
     @Column(name = "open_now", nullable = false, columnDefinition = "boolean default true not null")
     private Boolean openNow = true;
 
+    /** Average of visible user ratings (1-5), null when nobody has rated yet. Kept in sync by ReviewService. */
+    @Column(name = "rating_avg")
+    private Double ratingAvg;
+
+    @Builder.Default
+    @Column(name = "rating_count", nullable = false, columnDefinition = "integer default 0 not null")
+    private Integer ratingCount = 0;
+
+    /** Owner's current offer line, e.g. "10% off on first visit". Owner changes it any time. */
+    @Column(length = 120)
+    private String offer;
+
+    /** Owner's Instagram handle without "@" (e.g. "raigarh_sweets"). Owner changes it any time. */
+    @Column(length = 40)
+    private String instagram;
+
+    /** Owner's website, always a full http(s) URL. Owner changes it any time. */
+    @Column(length = 200)
+    private String website;
+
     @Column(name = "created_at", nullable = false)
     private LocalDateTime createdAt;
 

@@ -2,7 +2,10 @@ import React, { useCallback, useEffect, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import {
   Store, Clock, CheckCircle2, XCircle, Eye, Phone, MessageCircle, Share2, Pencil, MapPin, Loader2, BadgeCheck, ExternalLink,
+  Star, MessagesSquare, Tag, Globe, Link2,
 } from 'lucide-react';
+import { businessApi, errorText, timeAgo } from '../api/directoryApi';
+import { InstagramIcon } from '../components/directory/Stars';
 import axiosInstance from '../api/axiosInstance';
 import { useToast } from '../context/ToastContext';
 import BusinessForm, { toFormValues } from '../components/BusinessForm';
@@ -109,7 +112,7 @@ export default function Business() {
             )}
 
             {me.dashboardOpen && !editing ? (
-              <Dashboard me={me} pending={pending} onEdit={() => setEditing(true)} onToggleOpen={toggleOpen} />
+              <Dashboard me={me} pending={pending} onEdit={() => setEditing(true)} onToggleOpen={toggleOpen} onReload={load} />
             ) : pending && !editing ? (
               <PendingPreview sub={sub} onEdit={() => setEditing(true)} />
             ) : (
@@ -167,11 +170,13 @@ function PendingPreview({ sub, onEdit }) {
   );
 }
 
-function Dashboard({ me, pending, onEdit, onToggleOpen }) {
+function Dashboard({ me, pending, onEdit, onToggleOpen, onReload }) {
   const l = me.listing;
   const s = me.stats || { views: 0, calls: 0, whatsapps: 0, shares: 0, days: [] };
   const [busy, setBusy] = useState(false);
   const cards = [
+    { label: l.ratingCount ? `Rating (${l.ratingCount})` : 'Rating', value: l.ratingCount ? Number(l.rating).toFixed(1) : '–', icon: Star, cls: 'text-amber-600 bg-amber-50' },
+    { label: 'Enquiries', value: me.leads30Days || 0, icon: MessagesSquare, cls: 'text-navy-900 bg-slate-100' },
     { label: 'Profile views', value: s.views, icon: Eye, cls: 'text-sky-700 bg-sky-50' },
     { label: 'Calls', value: s.calls, icon: Phone, cls: 'text-brand-700 bg-brand-50' },
     { label: 'WhatsApp', value: s.whatsapps, icon: MessageCircle, cls: 'text-emerald-700 bg-emerald-50' },
@@ -220,9 +225,16 @@ function Dashboard({ me, pending, onEdit, onToggleOpen }) {
         )}
       </div>
 
+      <LeadsCard newLeads={me.newLeads || 0} onSeen={onReload} />
+
+      <div className="grid lg:grid-cols-2 gap-6">
+        <OfferCard l={l} onSaved={onReload} />
+        <LinksCard l={l} onSaved={onReload} />
+      </div>
+
       <div>
         <h3 className="font-extrabold text-navy-900 mb-3">Last 30 days</h3>
-        <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
+        <div className="grid grid-cols-2 lg:grid-cols-3 gap-4">
           {cards.map((c) => {
             const Icon = c.icon;
             return (
@@ -259,6 +271,190 @@ function Dashboard({ me, pending, onEdit, onToggleOpen }) {
 
       {pending ? null : (
         <p className="text-xs text-slate-500 flex items-center gap-1.5"><CheckCircle2 className="w-4 h-4 text-emerald-600" /> Changes to your details go to the admin for approval. Open / closed changes straight away.</p>
+      )}
+    </div>
+  );
+}
+
+const card = 'bg-white rounded-3xl border border-slate-100 shadow-card-soft p-6';
+const label = 'text-xs font-black uppercase tracking-wider text-slate-400';
+const btn = 'inline-flex items-center gap-2 rounded-xl px-4 py-2 font-bold text-sm';
+
+/** Customer "Get best price" enquiries. Opening the list marks them seen. */
+function LeadsCard({ newLeads, onSeen }) {
+  const [leads, setLeads] = useState(null);
+  const [open, setOpen] = useState(false);
+  const [err, setErr] = useState('');
+
+  const show = async () => {
+    setOpen(true);
+    setErr('');
+    try {
+      setLeads(await businessApi.leads());
+      if (newLeads) onSeen?.();
+    } catch (e) {
+      setErr(errorText(e, 'Could not load enquiries'));
+    }
+  };
+
+  return (
+    <div className={card}>
+      <div className="flex items-center gap-3">
+        <span className="w-11 h-11 rounded-2xl bg-navy-900 text-white flex items-center justify-center shrink-0"><MessagesSquare className="w-5 h-5" /></span>
+        <div className="flex-1">
+          <p className="font-extrabold text-navy-900 flex items-center gap-2">
+            Customer enquiries {newLeads > 0 && <span className="text-[11px] bg-brand-600 text-white rounded-md px-1.5 py-0.5">{newLeads} new</span>}
+          </p>
+          <p className="text-sm text-slate-500">People who asked for a price. Call them back quickly to win the job.</p>
+        </div>
+        {!open && <button type="button" onClick={show} className={`${btn} bg-brand-700 hover:bg-brand-800 text-white`}>View</button>}
+      </div>
+      {open && (
+        <div className="mt-5 space-y-3">
+          {err && <p className="text-sm text-red-600 font-semibold">{err}</p>}
+          {!leads && !err && <div className="h-20 rounded-2xl bg-slate-50 animate-pulse" />}
+          {leads && leads.length === 0 && <p className="text-sm text-slate-500">No enquiries yet. Customers who tap "Get best price" in your category will show here.</p>}
+          {leads && leads.map((x) => (
+            <div key={x.id} className={`rounded-2xl border p-4 ${x.seen ? 'border-slate-100' : 'border-brand-200 bg-brand-50/40'}`}>
+              <div className="flex items-center gap-2">
+                <p className="font-extrabold text-navy-900">{x.customerName}</p>
+                {!x.seen && <span className="text-[10px] font-black bg-brand-600 text-white rounded px-1.5">NEW</span>}
+                <span className="ml-auto text-xs text-slate-400">{timeAgo(x.createdAt)}</span>
+              </div>
+              <p className="text-sm text-slate-700 mt-1">{x.message}</p>
+              <p className="text-xs text-slate-500 mt-1">{[x.direct ? 'Asked you directly' : `Asked ${x.categoryName || 'your category'}`, x.mohalla].filter(Boolean).join(' • ')}</p>
+              <div className="flex flex-wrap gap-2 mt-3">
+                <a href={`tel:${x.customerPhone}`} className={`${btn} bg-brand-700 hover:bg-brand-800 text-white`}><Phone className="w-4 h-4" />Call {x.customerPhone}</a>
+                {/^[6-9]\d{9}$/.test(x.customerPhone || '') && (
+                  <a href={`https://wa.me/91${x.customerPhone}?text=${encodeURIComponent(`Hello ${x.customerName}, this is about your enquiry on MyCityZone: "${x.message}"`)}`}
+                    target="_blank" rel="noreferrer" className={`${btn} bg-emerald-50 hover:bg-emerald-100 text-emerald-700`}><MessageCircle className="w-4 h-4" />WhatsApp</a>
+                )}
+              </div>
+            </div>
+          ))}
+        </div>
+      )}
+    </div>
+  );
+}
+
+/** The owner's offer line: live immediately, no approval. */
+function OfferCard({ l, onSaved }) {
+  const { toast } = useToast();
+  const [value, setValue] = useState(null);
+  const [busy, setBusy] = useState(false);
+  const [err, setErr] = useState('');
+
+  const save = async (v) => {
+    setBusy(true);
+    setErr('');
+    try {
+      await businessApi.setOffer(v);
+      toast.success(v ? 'Offer is live' : 'Offer removed');
+      setValue(null);
+      onSaved?.();
+    } catch (e) {
+      setErr(errorText(e, 'Could not save the offer'));
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  return (
+    <div className={card}>
+      <p className={label}>Offer on your listing</p>
+      {value === null ? (
+        <>
+          <p className={`mt-2 font-bold flex items-center gap-2 ${l.offer ? 'text-amber-800' : 'text-slate-400 font-medium'}`}>
+            {l.offer && <Tag className="w-4 h-4" />}{l.offer || 'No offer. Add one like "10% off on first visit" to get more calls.'}
+          </p>
+          <div className="flex gap-2 mt-4">
+            <button type="button" onClick={() => setValue(l.offer || '')} className={`${btn} border border-brand-200 text-brand-700 hover:bg-brand-50`}><Tag className="w-4 h-4" />{l.offer ? 'Change offer' : 'Add offer'}</button>
+            {l.offer && <button type="button" disabled={busy} onClick={() => save('')} className={`${btn} border border-slate-200 text-slate-600 hover:bg-slate-50`}>Remove</button>}
+          </div>
+        </>
+      ) : (
+        <>
+          <input value={value} onChange={(e) => setValue(e.target.value)} maxLength={120} placeholder="e.g. Free home delivery above ₹500"
+            className="mt-2 w-full rounded-xl border border-slate-200 px-3 py-2.5 text-sm outline-none focus:border-brand-400" />
+          <p className="text-[11px] text-slate-400 mt-1">{value.length}/120 • Shows on your listing right away</p>
+          {err && <p className="text-sm text-red-600 font-semibold mt-1">{err}</p>}
+          <div className="flex gap-2 mt-3">
+            <button type="button" onClick={() => setValue(null)} className={`${btn} border border-slate-200 text-slate-600`}>Cancel</button>
+            <button type="button" disabled={busy} onClick={() => save(value)} className={`${btn} bg-brand-700 hover:bg-brand-800 text-white disabled:opacity-60`}>
+              {busy && <Loader2 className="w-4 h-4 animate-spin" />}Save offer
+            </button>
+          </div>
+        </>
+      )}
+    </div>
+  );
+}
+
+const LINKS = [
+  { key: 'whatsapp', name: 'WhatsApp number', Icon: MessageCircle, cls: 'text-emerald-700 bg-emerald-50', placeholder: 'e.g. 98XXXXXXXX', type: 'tel', max: 20, show: (v) => v },
+  { key: 'instagram', name: 'Instagram', Icon: InstagramIcon, cls: 'text-pink-700 bg-pink-50', placeholder: 'e.g. @yourshop', type: 'text', max: 120, show: (v) => `@${v}` },
+  { key: 'website', name: 'Website', Icon: Globe, cls: 'text-sky-700 bg-sky-50', placeholder: 'e.g. www.yourshop.com', type: 'url', max: 200, show: (v) => v.replace(/^https?:\/\//, '') },
+];
+
+/** WhatsApp, Instagram and website: live immediately, no approval. A blank box removes that link. */
+function LinksCard({ l, onSaved }) {
+  const { toast } = useToast();
+  const [form, setForm] = useState(null);
+  const [busy, setBusy] = useState(false);
+  const [err, setErr] = useState('');
+
+  const save = async (e) => {
+    e.preventDefault();
+    setBusy(true);
+    setErr('');
+    try {
+      await businessApi.setLinks(form);
+      toast.success('Links saved');
+      setForm(null);
+      onSaved?.();
+    } catch (ex) {
+      setErr(errorText(ex, 'Could not save the links'));
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  return (
+    <div className={card}>
+      <p className={label}>WhatsApp, Instagram & website</p>
+      {form === null ? (
+        <>
+          <div className="mt-3 space-y-2.5">
+            {LINKS.map(({ key, name, Icon, cls, show }) => (
+              <p key={key} className="flex items-center gap-3 text-sm">
+                <span className={`w-8 h-8 rounded-full flex items-center justify-center shrink-0 ${cls}`}><Icon className="w-4 h-4" /></span>
+                <span className={l[key] ? 'font-semibold text-slate-800 truncate' : 'text-slate-400'}>{l[key] ? show(l[key]) : `No ${name.toLowerCase()}`}</span>
+              </p>
+            ))}
+          </div>
+          <button type="button" onClick={() => { setErr(''); setForm({ whatsapp: l.whatsapp || '', instagram: l.instagram || '', website: l.website || '' }); }}
+            className={`${btn} mt-4 border border-brand-200 text-brand-700 hover:bg-brand-50`}><Link2 className="w-4 h-4" />{l.whatsapp || l.instagram || l.website ? 'Edit links' : 'Add links'}</button>
+        </>
+      ) : (
+        <form onSubmit={save} className="mt-3 space-y-2.5">
+          {LINKS.map(({ key, name, Icon, cls, placeholder, type, max }) => (
+            <label key={key} className="flex items-center gap-3">
+              <span className={`w-8 h-8 rounded-full flex items-center justify-center shrink-0 ${cls}`}><Icon className="w-4 h-4" /></span>
+              <input type={type} value={form[key]} maxLength={max} placeholder={placeholder} aria-label={name} autoComplete="off"
+                onChange={(e) => setForm((f) => ({ ...f, [key]: e.target.value }))}
+                className="flex-1 min-w-0 rounded-xl border border-slate-200 px-3 py-2 text-sm outline-none focus:border-brand-400" />
+            </label>
+          ))}
+          <p className="text-[11px] text-slate-400">Customers see these on your listing right away. Leave a box empty to remove it.</p>
+          {err && <p className="text-sm text-red-600 font-semibold">{err}</p>}
+          <div className="flex gap-2">
+            <button type="button" onClick={() => setForm(null)} className={`${btn} border border-slate-200 text-slate-600`}>Cancel</button>
+            <button type="submit" disabled={busy} className={`${btn} bg-brand-700 hover:bg-brand-800 text-white disabled:opacity-60`}>
+              {busy && <Loader2 className="w-4 h-4 animate-spin" />}Save links
+            </button>
+          </div>
+        </form>
       )}
     </div>
   );

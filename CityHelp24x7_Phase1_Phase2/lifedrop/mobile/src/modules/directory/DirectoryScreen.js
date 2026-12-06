@@ -5,7 +5,9 @@ import {
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
 import ScreenHeader from '../../components/ScreenHeader';
-import { directoryApi, SECTION_ICON, isMobileNumber, mediaUrl, errorText } from './directoryApi';
+import { directoryApi, SECTION_ICON, isMobileNumber, mediaUrl, errorText, ratingText } from './directoryApi';
+import { useLocation } from '../../hooks/useLocation';
+import { getJson, setJson } from '../../utils/storage';
 import { colors } from '../../theme/colors';
 import { fontFamilies } from '../../theme/typography';
 import { spacing, radii } from '../../theme/spacing';
@@ -23,6 +25,29 @@ export const openWhatsapp = (listing, n) => {
     `https://wa.me/91${n}?text=${encodeURIComponent(`Hello ${listing.name}, I found you on MyCityZone (Raigarh City Directory).`)}`
   );
 };
+const RECENT_KEY = 'dir_recent_searches';
+
+/** Filter chips shown above the results. */
+const FILTERS = [
+  { key: 'nearMe', label: 'Near me', icon: 'navigate' },
+  { key: 'topRated', label: 'Top rated', icon: 'star' },
+  { key: 'fourPlus', label: '4★ & above' },
+  { key: 'openNow', label: 'Open now' },
+  { key: 'verified', label: 'Verified' },
+];
+
+/** Small yellow "★ 4.3 (12)" badge. */
+export const RatingBadge = ({ listing, style }) => {
+  const r = ratingText(listing);
+  if (!r) return null;
+  return (
+    <View style={[styles.rating, style]}>
+      <Text style={styles.ratingText}>★ {r}</Text>
+      <Text style={styles.ratingCount}>({listing.ratingCount})</Text>
+    </View>
+  );
+};
+
 export const waNumber = (l) => (isMobileNumber(l.whatsapp) ? l.whatsapp : isMobileNumber(l.phone) ? l.phone : null);
 
 /**
@@ -44,12 +69,70 @@ export const DirectoryScreen = ({ navigation, route }) => {
   const [total, setTotal] = useState(0);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
+  const [filters, setFilters] = useState({});
+  const [coords, setCoords] = useState(null);
+  const [focused, setFocused] = useState(false);
+  const [suggest, setSuggest] = useState(null);
+  const [recent, setRecent] = useState([]);
   const reqId = useRef(0);
+  const { requestLocation } = useLocation();
 
   useEffect(() => {
     directoryApi.categories().then(setCats).catch((e) => setError(errorText(e)));
     directoryApi.localities().then(setAreas).catch(() => {});
+    getJson(RECENT_KEY).then((r) => Array.isArray(r) && setRecent(r)).catch(() => {});
   }, []);
+
+  // Suggestions while typing (debounced)
+  useEffect(() => {
+    const text = q.trim();
+    if (text.length < 2 || text === query.trim()) {
+      setSuggest(null);
+      return undefined;
+    }
+    let alive = true;
+    const t = setTimeout(() => {
+      directoryApi.suggest(text).then((r) => alive && setSuggest(r)).catch(() => {});
+    }, 250);
+    return () => {
+      alive = false;
+      clearTimeout(t);
+    };
+  }, [q, query]);
+
+  const remember = (text) => {
+    const t = (text || '').trim();
+    if (!t) return;
+    const next = [t, ...recent.filter((r) => r.toLowerCase() !== t.toLowerCase())].slice(0, 8);
+    setRecent(next);
+    setJson(RECENT_KEY, next).catch(() => {});
+  };
+
+  const runSearch = (text) => {
+    setQ(text);
+    setQuery(text);
+    setSuggest(null);
+    remember(text);
+  };
+
+  const toggleFilter = async (key) => {
+    if (key === 'nearMe' && !filters.nearMe) {
+      const loc = coords || (await requestLocation());
+      if (!loc) {
+        setError('Allow location to see businesses near you.');
+        return;
+      }
+      setCoords(loc);
+      setError('');
+      setFilters((f) => ({ ...f, nearMe: true, topRated: false }));
+      return;
+    }
+    if (key === 'topRated' && !filters.topRated) {
+      setFilters((f) => ({ ...f, topRated: true, nearMe: false }));
+      return;
+    }
+    setFilters((f) => ({ ...f, [key]: !f[key] }));
+  };
 
   const browsing = !categoryId && !query.trim() && !mohalla;
   // Opened as the Services bottom tab: there is nothing to go back to on the main page.
@@ -62,7 +145,18 @@ export const DirectoryScreen = ({ navigation, route }) => {
       setLoading(true);
       setError('');
       try {
-        const res = await directoryApi.listings({ categoryId, mohalla, q: query, page: nextPage });
+        const res = await directoryApi.listings({
+          categoryId,
+          mohalla,
+          q: query,
+          page: nextPage,
+          lat: coords?.latitude,
+          lng: coords?.longitude,
+          openNow: filters.openNow,
+          verified: filters.verified,
+          minRating: filters.fourPlus ? 4 : undefined,
+          sort: filters.nearMe ? 'distance' : filters.topRated ? 'rating' : undefined,
+        });
         if (id !== reqId.current) return;
         const content = res?.content || [];
         setItems((prev) => (nextPage === 0 ? content : [...prev, ...content]));
@@ -75,7 +169,7 @@ export const DirectoryScreen = ({ navigation, route }) => {
         if (id === reqId.current) setLoading(false);
       }
     },
-    [browsing, categoryId, mohalla, query]
+    [browsing, categoryId, mohalla, query, filters, coords]
   );
 
   useEffect(() => {
@@ -95,6 +189,7 @@ export const DirectoryScreen = ({ navigation, route }) => {
     setTitle(c.name);
     setQ('');
     setQuery('');
+    setSuggest(null);
   };
 
   const clearAll = () => {
@@ -104,6 +199,7 @@ export const DirectoryScreen = ({ navigation, route }) => {
     setQ('');
     setQuery('');
     setItems([]);
+    setFilters({});
   };
 
   const renderListing = ({ item }) => {
@@ -128,9 +224,19 @@ export const DirectoryScreen = ({ navigation, route }) => {
                 {item.verified ? <Ionicons name="checkmark-circle" size={15} color={colors.success} /> : null}
               </Text>
               <Text style={styles.cat}>{item.categoryName}</Text>
+              <View style={styles.metaRow}>
+                <RatingBadge listing={item} />
+                {item.distanceKm != null ? <Text style={styles.dist}>{Number(item.distanceKm).toFixed(1)} km</Text> : null}
+              </View>
             </View>
             {item.featured ? <Text style={styles.top}>TOP</Text> : null}
           </View>
+          {item.offer ? (
+            <View style={styles.offer}>
+              <Ionicons name="pricetag" size={13} color="#B45309" />
+              <Text style={styles.offerText} numberOfLines={1}>{item.offer}</Text>
+            </View>
+          ) : null}
           {item.claimed ? (
             <Text style={[styles.openTag, !item.openNow && styles.closedTag]}>{item.openNow ? 'Open now' : 'Closed now'}</Text>
           ) : null}
@@ -185,13 +291,20 @@ export const DirectoryScreen = ({ navigation, route }) => {
         subtitle="Raigarh, Chhattisgarh"
         showBack={!(asTab && browsing)}
         onBack={() => (browsing ? navigation.goBack() : clearAll())}
+        rightComponent={
+          <TouchableOpacity onPress={() => navigation.navigate('SavedListings')} style={styles.savedBtn} hitSlop={8}>
+            <Ionicons name="heart-outline" size={20} color={brand.main} />
+          </TouchableOpacity>
+        }
       />
       <View style={styles.searchWrap}>
         <Ionicons name="search" size={18} color={colors.lightMuted} />
         <TextInput
           value={q}
           onChangeText={setQ}
-          onSubmitEditing={() => setQuery(q)}
+          onSubmitEditing={() => runSearch(q)}
+          onFocus={() => setFocused(true)}
+          onBlur={() => setTimeout(() => setFocused(false), 200)}
           placeholder={title ? `Search in ${title}` : 'Search name, area or service'}
           placeholderTextColor={colors.lightMuted}
           style={styles.searchInput}
@@ -203,7 +316,60 @@ export const DirectoryScreen = ({ navigation, route }) => {
           </TouchableOpacity>
         ) : null}
       </View>
+      {focused && suggest && (suggest.categories.length || suggest.listings.length || suggest.areas.length) ? (
+        <View style={styles.suggestBox}>
+          {suggest.categories.map((c) => (
+            <TouchableOpacity key={`c${c.id}`} style={styles.suggestRow} onPress={() => pickCategory(c)}>
+              <Ionicons name="grid-outline" size={16} color={brand.main} />
+              <Text style={styles.suggestText}>{c.name}</Text>
+              <Text style={styles.suggestHint}>{c.count}</Text>
+            </TouchableOpacity>
+          ))}
+          {suggest.listings.map((l) => (
+            <TouchableOpacity key={`l${l.id}`} style={styles.suggestRow} onPress={() => { remember(l.name); navigation.navigate('ListingDetail', { id: l.id }); }}>
+              <Ionicons name="storefront-outline" size={16} color={colors.muted} />
+              <Text style={styles.suggestText} numberOfLines={1}>{l.name}</Text>
+              <Text style={styles.suggestHint} numberOfLines={1}>{[l.categoryName, l.mohalla].filter(Boolean).join(' · ')}</Text>
+            </TouchableOpacity>
+          ))}
+          {suggest.areas.map((a) => (
+            <TouchableOpacity key={`a${a}`} style={styles.suggestRow} onPress={() => { setMohalla(a); setQ(''); setQuery(''); setSuggest(null); }}>
+              <Ionicons name="location-outline" size={16} color={colors.muted} />
+              <Text style={styles.suggestText}>{a}</Text>
+              <Text style={styles.suggestHint}>Area</Text>
+            </TouchableOpacity>
+          ))}
+          <TouchableOpacity style={styles.suggestRow} onPress={() => runSearch(q)}>
+            <Ionicons name="search" size={16} color={colors.muted} />
+            <Text style={styles.suggestText}>Search "{q.trim()}"</Text>
+          </TouchableOpacity>
+        </View>
+      ) : null}
+      {focused && !q && recent.length ? (
+        <View style={styles.suggestBox}>
+          <Text style={styles.suggestHead}>Recent searches</Text>
+          {recent.map((r) => (
+            <TouchableOpacity key={r} style={styles.suggestRow} onPress={() => runSearch(r)}>
+              <Ionicons name="time-outline" size={16} color={colors.muted} />
+              <Text style={styles.suggestText}>{r}</Text>
+            </TouchableOpacity>
+          ))}
+        </View>
+      ) : null}
       {areas.length ? areaChips : null}
+      {!browsing ? (
+        <ScrollView horizontal showsHorizontalScrollIndicator={false} style={styles.areaBar} contentContainerStyle={styles.areaBarIn}>
+          {FILTERS.map((f) => {
+            const on = !!filters[f.key];
+            return (
+              <TouchableOpacity key={f.key} onPress={() => toggleFilter(f.key)} style={[styles.filterChip, on && styles.filterChipOn]} activeOpacity={0.8}>
+                {f.icon ? <Ionicons name={f.icon} size={12} color={on ? '#FFFFFF' : colors.ink} style={{ marginRight: 4 }} /> : null}
+                <Text style={[styles.areaChipText, on && styles.areaChipTextOn]}>{f.label}</Text>
+              </TouchableOpacity>
+            );
+          })}
+        </ScrollView>
+      ) : null}
 
       {error ? <Text style={styles.error}>{error}</Text> : null}
 
@@ -245,7 +411,28 @@ export const DirectoryScreen = ({ navigation, route }) => {
           renderItem={renderListing}
           contentContainerStyle={styles.content}
           ListHeaderComponent={
-            !loading || items.length ? <Text style={styles.resultCount}>{total} result{total === 1 ? '' : 's'}</Text> : null
+            !loading || items.length ? (
+              <View>
+                {categoryId ? (
+                  <TouchableOpacity
+                    style={styles.quote}
+                    activeOpacity={0.9}
+                    onPress={() => navigation.navigate('Enquiry', { categoryId, title, mohalla })}
+                  >
+                    <Ionicons name="chatbubbles" size={20} color="#FFFFFF" />
+                    <View style={{ flex: 1, marginLeft: 10 }}>
+                      <Text style={styles.quoteTitle}>Get best price</Text>
+                      <Text style={styles.quoteSub}>Tell {title} businesses what you need. They will call you.</Text>
+                    </View>
+                    <Ionicons name="chevron-forward" size={18} color="#FFFFFF" />
+                  </TouchableOpacity>
+                ) : null}
+                <Text style={styles.resultCount}>
+                  {total} result{total === 1 ? '' : 's'}
+                  {filters.nearMe ? ' · nearest first (businesses with a map pin)' : filters.topRated ? ' · best rated first' : ''}
+                </Text>
+              </View>
+            ) : null
           }
           ListEmptyComponent={
             loading ? (
@@ -372,6 +559,29 @@ const styles = StyleSheet.create({
   btnWa: { backgroundColor: '#DCFCE7' },
   btnTextLight: { fontFamily: fontFamilies.semiBold, fontSize: 13, color: '#FFFFFF', marginLeft: 6 },
   btnTextWa: { fontFamily: fontFamilies.semiBold, fontSize: 13, color: '#15803D', marginLeft: 6 },
+  savedBtn: { width: 38, height: 38, borderRadius: 19, backgroundColor: '#FFFFFF', alignItems: 'center', justifyContent: 'center', borderWidth: 1, borderColor: brand.border },
+  suggestBox: {
+    backgroundColor: '#FFFFFF', marginHorizontal: spacing.lg, marginTop: -4, marginBottom: spacing.sm, borderRadius: radii.input,
+    borderWidth: 1, borderColor: brand.border, paddingVertical: 4, ...shadows.cardSoft,
+  },
+  suggestHead: { fontFamily: fontFamilies.bold, fontSize: 12, color: colors.muted, paddingHorizontal: spacing.md, paddingTop: 6 },
+  suggestRow: { flexDirection: 'row', alignItems: 'center', paddingVertical: 9, paddingHorizontal: spacing.md },
+  suggestText: { flexShrink: 1, fontFamily: fontFamilies.semiBold, fontSize: 14, color: colors.ink, marginLeft: 10 },
+  suggestHint: { flex: 1, textAlign: 'right', fontFamily: fontFamilies.medium, fontSize: 12, color: colors.lightMuted, marginLeft: 8 },
+  filterChip: {
+    flexDirection: 'row', alignItems: 'center', backgroundColor: '#F1F5F9', borderRadius: radii.pill, paddingHorizontal: 12, paddingVertical: 6, marginRight: 8,
+  },
+  filterChipOn: { backgroundColor: colors.ink },
+  metaRow: { flexDirection: 'row', alignItems: 'center', marginTop: 4 },
+  rating: { flexDirection: 'row', alignItems: 'center', backgroundColor: '#15803D', borderRadius: 6, paddingHorizontal: 6, paddingVertical: 1, marginRight: 8 },
+  ratingText: { fontFamily: fontFamilies.bold, fontSize: 11.5, color: '#FFFFFF' },
+  ratingCount: { fontFamily: fontFamilies.medium, fontSize: 11, color: '#DCFCE7', marginLeft: 3 },
+  dist: { fontFamily: fontFamilies.semiBold, fontSize: 12, color: colors.muted },
+  offer: { flexDirection: 'row', alignItems: 'center', backgroundColor: '#FEF3C7', borderRadius: 8, paddingHorizontal: 8, paddingVertical: 5, marginTop: spacing.sm },
+  offerText: { flex: 1, fontFamily: fontFamilies.semiBold, fontSize: 12.5, color: '#92400E', marginLeft: 6 },
+  quote: { flexDirection: 'row', alignItems: 'center', backgroundColor: colors.ink, borderRadius: radii.card, padding: spacing.md, marginBottom: spacing.md },
+  quoteTitle: { fontFamily: fontFamilies.bold, fontSize: 14.5, color: '#FFFFFF' },
+  quoteSub: { fontFamily: fontFamilies.medium, fontSize: 12, color: '#CBD5E1', marginTop: 2 },
   noPhone: { fontFamily: fontFamilies.medium, fontSize: 12, color: colors.lightMuted, marginTop: spacing.sm },
 });
 

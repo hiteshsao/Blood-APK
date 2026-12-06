@@ -12,6 +12,9 @@ import DirectoryScreen from './DirectoryScreen';
 import ListingDetailScreen from './ListingDetailScreen';
 import BusinessScreen from './BusinessScreen';
 import BusinessFormScreen from './BusinessFormScreen';
+import EnquiryScreen from './EnquiryScreen';
+import SavedListingsScreen from './SavedListingsScreen';
+import LeadsScreen from './LeadsScreen';
 
 registerHomeSection({ id: 'directory', featureKey: 'directory', order: 20, Component: HomeDirectorySection });
 registerStackScreen('Directory', DirectoryScreen);
@@ -19,3 +22,6 @@ registerTabScreen('Services', DirectoryScreen); // bottom tab
 registerStackScreen('ListingDetail', ListingDetailScreen);
 registerStackScreen('Business', BusinessScreen);
 registerStackScreen('BusinessForm', BusinessFormScreen);
+registerStackScreen('Enquiry', EnquiryScreen);
+registerStackScreen('SavedListings', SavedListingsScreen);
+registerStackScreen('Leads', LeadsScreen);

@@ -49,7 +49,26 @@ public class DirectoryService {
                              String mohalla, String address, String phone, String phones, String whatsapp,
                              String description, String hours, String logoUrl, List<String> photoUrls,
                              Double latitude, Double longitude,
-                             boolean verified, boolean active, boolean featured, boolean openNow, boolean claimed) {
+                             boolean verified, boolean active, boolean featured, boolean openNow, boolean claimed,
+                             Double rating, int ratingCount, String offer, Double distanceKm,
+                             String instagram, String website) {
+    }
+
+    /**
+     * Extra filters for the public directory search. lat/lng (the user's position) add distanceKm to each result;
+     * sort is relevance (default), distance or rating.
+     */
+    public record SearchFilters(Double lat, Double lng, boolean openNow, boolean verifiedOnly, Double minRating, String sort) {
+        public boolean hasPoint() {
+            return lat != null && lng != null;
+        }
+    }
+
+    public record SuggestListing(Long id, String name, String categoryName, String mohalla) {
+    }
+
+    /** Typeahead: matching categories, businesses and areas. */
+    public record Suggestions(List<CategoryDto> categories, List<SuggestListing> listings, List<String> areas) {
     }
 
     public record ListingRequest(
@@ -158,6 +177,81 @@ public class DirectoryService {
         Map<Long, DirectoryCategory> cats = new HashMap<>();
         categoryRepository.findAll().forEach(c -> cats.put(c.getId(), c));
         return PageResponse.from(p.map(l -> toDto(l, cats.get(l.getCategoryId()))));
+    }
+
+    /**
+     * Public search with filters and sorting. A city has a few hundred to a few thousand listings, so the
+     * matches are filtered and sorted in memory (distance and rating cannot be sorted in the query).
+     */
+    @Transactional(readOnly = true)
+    public PageResponse<ListingDto> browse(Long cityId, Long categoryId, String mohalla, String q, SearchFilters f,
+                                           int page, int size) {
+        requireEnabled();
+        City city = resolveCity(cityId);
+        if (f.hasPoint() && (f.lat() < -90 || f.lat() > 90 || f.lng() < -180 || f.lng() > 180)) {
+            throw new BadRequestException("Invalid location");
+        }
+        Map<Long, DirectoryCategory> cats = new HashMap<>();
+        categoryRepository.findAll().forEach(c -> cats.put(c.getId(), c));
+        List<ListingDto> rows = new java.util.ArrayList<>();
+        for (DirectoryListing l : listingRepository.searchAll(city.getId(), categoryId,
+                mohalla == null ? "" : mohalla.trim(), q == null ? "" : q.trim())) {
+            if (f.openNow() && Boolean.FALSE.equals(l.getOpenNow())) {
+                continue;
+            }
+            if (f.verifiedOnly() && !Boolean.TRUE.equals(l.getVerified())) {
+                continue;
+            }
+            if (f.minRating() != null && (l.getRatingAvg() == null || l.getRatingAvg() < f.minRating())) {
+                continue;
+            }
+            Double distance = null;
+            if (f.hasPoint() && l.getLatitude() != null && l.getLongitude() != null) {
+                distance = com.lifedrop.util.DistanceCalculator.roundToOneDecimal(
+                        com.lifedrop.util.DistanceCalculator.calculateDistance(f.lat(), f.lng(), l.getLatitude(), l.getLongitude()));
+            }
+            rows.add(toDto(l, cats.get(l.getCategoryId()), distance));
+        }
+        Comparator<ListingDto> byName = Comparator.comparing(ListingDto::name, String.CASE_INSENSITIVE_ORDER);
+        Comparator<ListingDto> byRating = Comparator.comparing((ListingDto d) -> d.rating() == null ? 0.0 : d.rating(), Comparator.reverseOrder())
+                .thenComparing(ListingDto::ratingCount, Comparator.reverseOrder());
+        Comparator<ListingDto> order = switch (f.sort() == null ? "" : f.sort().toLowerCase()) {
+            case "distance" -> Comparator.comparing(ListingDto::distanceKm, Comparator.nullsLast(Comparator.<Double>naturalOrder()))
+                    .thenComparing(byName);
+            case "rating" -> byRating.thenComparing(byName);
+            default -> Comparator.comparing(ListingDto::featured, Comparator.reverseOrder())
+                    .thenComparing(ListingDto::verified, Comparator.reverseOrder())
+                    .thenComparing(byRating)
+                    .thenComparing(byName);
+        };
+        rows.sort(order);
+        return PageResponse.of(rows, Math.max(page, 0), Math.min(Math.max(size, 1), 100));
+    }
+
+    /** Typeahead for the search box: up to 5 categories, 6 businesses and 3 areas matching q. */
+    @Transactional(readOnly = true)
+    public Suggestions suggest(Long cityId, String q) {
+        requireEnabled();
+        String needle = q == null ? "" : q.trim().toLowerCase();
+        if (needle.length() < 2) {
+            return new Suggestions(List.of(), List.of(), List.of());
+        }
+        City city = resolveCity(cityId);
+        List<CategoryDto> cats = categories(city.getId(), false).stream()
+                .filter(c -> c.name().toLowerCase().contains(needle))
+                .sorted(Comparator.comparing((CategoryDto c) -> !c.name().toLowerCase().startsWith(needle))
+                        .thenComparing(CategoryDto::count, Comparator.reverseOrder()))
+                .limit(5).toList();
+        Map<Long, DirectoryCategory> catById = new HashMap<>();
+        categoryRepository.findAll().forEach(c -> catById.put(c.getId(), c));
+        List<SuggestListing> listings = listingRepository.nameMatches(city.getId(), needle, PageRequest.of(0, 6)).stream()
+                .map(l -> new SuggestListing(l.getId(), l.getName(),
+                        catById.containsKey(l.getCategoryId()) ? catById.get(l.getCategoryId()).getName() : null, l.getMohalla()))
+                .toList();
+        List<String> areas = localityRepository.findByCityIdOrderByNameAsc(city.getId()).stream()
+                .filter(l -> Boolean.TRUE.equals(l.getActive()) && l.getName().toLowerCase().contains(needle))
+                .map(Locality::getName).limit(3).toList();
+        return new Suggestions(cats, listings, areas);
     }
 
     /** One visible listing. Counts a view unless the viewer is the owner. */
@@ -279,6 +373,50 @@ public class DirectoryService {
     }
 
     /** A 10-digit Indian mobile number, or null if blank. Rejects anything else. */
+    private static final java.util.regex.Pattern IG_HANDLE = java.util.regex.Pattern.compile("[A-Za-z0-9._]{1,30}");
+
+    /** "@name", "name" or an instagram.com/name link -> "name"; blank -> null. */
+    static String instagramOrNull(String s) {
+        if (s == null || s.isBlank()) {
+            return null;
+        }
+        String v = s.trim();
+        v = v.replaceFirst("(?i)^(https?://)?(www\\.|m\\.)?(instagram\\.com|instagr\\.am)/", "");
+        v = v.replaceFirst("^@", "");
+        int cut = v.indexOf('?');
+        if (cut >= 0) {
+            v = v.substring(0, cut);
+        }
+        v = v.replaceAll("/+$", "");
+        if (!IG_HANDLE.matcher(v).matches() || v.startsWith(".") || v.endsWith(".") || v.contains("..")) {
+            throw new BadRequestException("Enter your Instagram username, e.g. @yourshop");
+        }
+        return v;
+    }
+
+    /** "shop.com" or "https://shop.com/..." -> a full http(s) URL; blank -> null. */
+    static String websiteOrNull(String s) {
+        if (s == null || s.isBlank()) {
+            return null;
+        }
+        String v = s.trim();
+        if (!v.matches("(?i)^https?://.*")) {
+            v = "https://" + v;
+        }
+        try {
+            java.net.URI uri = new java.net.URI(v);
+            String host = uri.getHost();
+            String scheme = uri.getScheme() == null ? "" : uri.getScheme().toLowerCase();
+            if (v.length() > 200 || host == null || !host.contains(".") || host.startsWith(".") || host.endsWith(".")
+                    || uri.getUserInfo() != null || !(scheme.equals("http") || scheme.equals("https"))) {
+                throw new BadRequestException("Enter a valid website, e.g. www.yourshop.com");
+            }
+            return v;
+        } catch (java.net.URISyntaxException e) {
+            throw new BadRequestException("Enter a valid website, e.g. www.yourshop.com");
+        }
+    }
+
     static String mobileOrNull(String s) {
         if (s == null || s.isBlank()) {
             return null;
@@ -302,12 +440,19 @@ public class DirectoryService {
     }
 
     static ListingDto toDto(DirectoryListing l, DirectoryCategory c) {
+        return toDto(l, c, null);
+    }
+
+    static ListingDto toDto(DirectoryListing l, DirectoryCategory c, Double distanceKm) {
+        Double rating = l.getRatingAvg() == null ? null : Math.round(l.getRatingAvg() * 10.0) / 10.0;
         return new ListingDto(l.getId(), l.getCategoryId(), c == null ? null : c.getName(), c == null ? null : c.getSection(),
                 l.getName(), l.getMohalla(), l.getAddress(), l.getPhone(), l.getPhones(), l.getWhatsapp(),
                 l.getDescription(), l.getHours(), MediaService.url(l.getLogoId()),
                 photoIds(l).stream().map(MediaService::url).toList(),
                 l.getLatitude(), l.getLongitude(),
                 Boolean.TRUE.equals(l.getVerified()), Boolean.TRUE.equals(l.getActive()),
-                Boolean.TRUE.equals(l.getFeatured()), !Boolean.FALSE.equals(l.getOpenNow()), l.getOwnerId() != null);
+                Boolean.TRUE.equals(l.getFeatured()), !Boolean.FALSE.equals(l.getOpenNow()), l.getOwnerId() != null,
+                rating, l.getRatingCount() == null ? 0 : l.getRatingCount(), l.getOffer(), distanceKm,
+                l.getInstagram(), l.getWebsite());
     }
 }
