@@ -10,8 +10,7 @@ import {
   Dimensions,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import MapView, { Marker, Circle } from 'react-native-maps';
-import { mapsEnabled, MapFallback } from '../../utils/maps';
+import OsmMap from '../../components/osm/OsmMap';
 import * as Location from 'expo-location';
 import { Ionicons } from '@expo/vector-icons';
 import recipientApi from '../../api/recipientApi';
@@ -125,15 +124,7 @@ export const NearbyDonorsScreen = ({ navigation, embedded = false }) => {
   const handleSelectDonor = (donor) => {
     setSelectedDonorId(donor.id);
     if (mapRef.current && donor.latitude && donor.longitude) {
-      mapRef.current.animateToRegion(
-        {
-          latitude: donor.latitude,
-          longitude: donor.longitude,
-          latitudeDelta: 0.05,
-          longitudeDelta: 0.05,
-        },
-        500
-      );
+      mapRef.current.flyTo(donor.latitude, donor.longitude, 14);
     }
   };
 
@@ -266,64 +257,29 @@ export const NearbyDonorsScreen = ({ navigation, embedded = false }) => {
       </View>
 
       {/* Map View */}
-      <View style={[styles.mapContainer, !mapsEnabled && styles.mapContainerNoMap]}>
-        {mapsEnabled ? (
-        <MapView
+      <View style={styles.mapContainer}>
+        <OsmMap
           ref={mapRef}
           style={styles.map}
-          initialRegion={{
-            latitude: userLocation.latitude,
-            longitude: userLocation.longitude,
-            latitudeDelta: selectedRadius * 0.02,
-            longitudeDelta: selectedRadius * 0.02,
+          center={userLocation}
+          circle={{ center: userLocation, radius: selectedRadius * 1000, fillOpacity: 0.08 }}
+          fitCircle
+          markers={[
+            { id: 'me', latitude: userLocation.latitude, longitude: userLocation.longitude, color: '#2563EB', title: 'Your location' },
+            ...donors.map((donor) => ({
+              id: donor.id,
+              latitude: donor.latitude,
+              longitude: donor.longitude,
+              label: donor.bloodGroup || selectedBloodGroup,
+              selected: donor.id === selectedDonorId,
+              title: `${donor.firstName || 'Donor'} (${donor.bloodGroup}), ${donor.distanceKm} km`,
+            })),
+          ]}
+          onMarkerPress={(id) => {
+            const d = donors.find((x) => String(x.id) === id);
+            if (d) setSelectedDonorId(d.id);
           }}
-        >
-          {/* User Location Marker & Radius Circle */}
-          <Circle
-            center={userLocation}
-            radius={selectedRadius * 1000}
-            fillColor="rgba(220, 38, 38, 0.08)"
-            strokeColor="#DC2626"
-            strokeWidth={1.5}
-          />
-          <Marker
-            coordinate={userLocation}
-            title="Your Location"
-            description="Center of search radius"
-            pinColor="blue"
-          />
-
-          {/* Donor Markers */}
-          {donors.map((donor) => {
-            const isSelected = donor.id === selectedDonorId;
-            return (
-              <Marker
-                key={String(donor.id)}
-                coordinate={{
-                  latitude: donor.latitude,
-                  longitude: donor.longitude,
-                }}
-                onPress={() => setSelectedDonorId(donor.id)}
-                title={`${donor.firstName || 'Donor'} (${donor.bloodGroup})`}
-                description={`${donor.distanceKm} km away`}
-              >
-                <View
-                  style={[
-                    styles.donorMapMarker,
-                    isSelected && styles.donorMapMarkerSelected,
-                  ]}
-                >
-                  <Text style={styles.donorMapMarkerText}>
-                    {donor.bloodGroup || selectedBloodGroup}
-                  </Text>
-                </View>
-              </Marker>
-            );
-          })}
-        </MapView>
-        ) : (
-          <MapFallback latitude={userLocation.latitude} longitude={userLocation.longitude} />
-        )}
+        />
 
         {loading && (
           <View style={styles.mapLoadingOverlay}>
@@ -451,9 +407,6 @@ const styles = StyleSheet.create({
     borderColor: colors.borderPink,
     marginTop: spacing.xs,
   },
-  mapContainerNoMap: {
-    height: 150,
-  },
   map: {
     ...StyleSheet.absoluteFillObject,
   },
@@ -462,26 +415,6 @@ const styles = StyleSheet.create({
     backgroundColor: 'rgba(255, 245, 245, 0.7)',
     justifyContent: 'center',
     alignItems: 'center',
-  },
-  donorMapMarker: {
-    backgroundColor: colors.primaryRed,
-    paddingVertical: 4,
-    paddingHorizontal: 8,
-    borderRadius: radii.pill,
-    borderWidth: 1.5,
-    borderColor: '#FFFFFF',
-    ...shadows.redGlow,
-  },
-  donorMapMarkerSelected: {
-    backgroundColor: colors.primaryDark,
-    borderColor: '#F59E0B',
-    borderWidth: 2.5,
-    transform: [{ scale: 1.15 }],
-  },
-  donorMapMarkerText: {
-    fontFamily: fontFamilies.extraBold,
-    fontSize: 11,
-    color: '#FFFFFF',
   },
   bottomSection: {
     flex: 1,

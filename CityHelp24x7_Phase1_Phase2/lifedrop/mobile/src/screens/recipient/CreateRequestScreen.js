@@ -11,8 +11,7 @@ import {
   ActivityIndicator,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import MapView, { Marker, Circle } from 'react-native-maps';
-import { mapsEnabled, MapFallback } from '../../utils/maps';
+import OsmMap from '../../components/osm/OsmMap';
 import * as Location from 'expo-location';
 import { Feather, Ionicons } from '@expo/vector-icons';
 import recipientApi from '../../api/recipientApi';
@@ -148,8 +147,7 @@ export const CreateRequestScreen = ({ route, navigation }) => {
   };
 
   // Map tap / drag handler
-  const handleMapPress = (e) => {
-    const { latitude: lat, longitude: lng } = e.nativeEvent.coordinate;
+  const handleMapPress = ({ latitude: lat, longitude: lng }) => {
     setLatitude(lat);
     setLongitude(lng);
     setLocationAddress(`Pin at: ${lat.toFixed(4)}, ${lng.toFixed(4)}`);
@@ -424,54 +422,27 @@ export const CreateRequestScreen = ({ route, navigation }) => {
               <View style={styles.permissionDeniedNotice}>
                 <Ionicons name="information-circle-outline" size={16} color={colors.warning} />
                 <Text style={styles.permissionDeniedText}>
-                  GPS permission denied. {mapsEnabled ? 'Tap anywhere on the map below or drag the pin to place your location.' : 'The request will use the Raigarh city centre. Allow location to use your exact spot.'}
+                  GPS permission denied. Tap anywhere on the map below or drag the pin to place your location.
                 </Text>
               </View>
             )}
 
             {/* Small interactive map with movable pin */}
             <View style={styles.mapContainer}>
-              {mapsEnabled ? (
-              <>
-              <MapView
+              <OsmMap
                 style={styles.map}
-                region={{
-                  latitude,
-                  longitude,
-                  latitudeDelta: 0.04,
-                  longitudeDelta: 0.04,
-                }}
+                center={{ latitude, longitude }}
+                zoom={13}
+                circle={{ center: { latitude, longitude }, radius: urgency === 'URGENT' ? 3000 : 1500 }}
+                markers={[{ id: 'patient', latitude, longitude, draggable: true, title: 'Patient location' }]}
                 onPress={handleMapPress}
-              >
-                <Circle
-                  center={{ latitude, longitude }}
-                  radius={urgency === 'URGENT' ? 3000 : 1500}
-                  fillColor="rgba(220, 38, 38, 0.15)"
-                  strokeColor="#DC2626"
-                  strokeWidth={1.5}
-                />
-                <Marker
-                  coordinate={{ latitude, longitude }}
-                  draggable
-                  onDragEnd={(e) => {
-                    const c = e.nativeEvent.coordinate;
-                    setLatitude(c.latitude);
-                    setLongitude(c.longitude);
-                    setLocationAddress(`Pin at: ${c.latitude.toFixed(4)}, ${c.longitude.toFixed(4)}`);
-                  }}
-                  title="Patient Location"
-                  description="Tap or drag pin to adjust"
-                />
-              </MapView>
+                onMarkerDragEnd={(id, c) => handleMapPress(c)}
+              />
 
               <View style={styles.mapHintBadge}>
                 <Ionicons name="hand-right-outline" size={13} color="#FFFFFF" />
                 <Text style={styles.mapHintText}>Tap map or drag pin to adjust location</Text>
               </View>
-              </>
-              ) : (
-                <MapFallback latitude={latitude} longitude={longitude} />
-              )}
             </View>
           </Card>
 
