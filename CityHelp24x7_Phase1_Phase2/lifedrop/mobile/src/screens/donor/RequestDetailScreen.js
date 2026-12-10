@@ -10,8 +10,7 @@ import {
   Platform,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import MapView, { Marker, Circle } from 'react-native-maps';
-import { mapsEnabled, MapFallback } from '../../utils/maps';
+import OsmMap from '../../components/osm/OsmMap';
 import { Ionicons, Feather, MaterialCommunityIcons } from '@expo/vector-icons';
 import requestApi from '../../api/requestApi';
 import { colors } from '../../theme/colors';
@@ -341,34 +340,14 @@ export const RequestDetailScreen = ({ route, navigation }) => {
           </Text>
 
           <View style={styles.mapWrapper}>
-            {mapsEnabled ? (
-            <MapView
+            <OsmMap
               style={styles.map}
-              initialRegion={{
-                latitude: mapLat,
-                longitude: mapLng,
-                latitudeDelta: 0.05,
-                longitudeDelta: 0.05,
-              }}
-              scrollEnabled={false}
-              zoomEnabled={false}
-            >
-              <Circle
-                center={{ latitude: mapLat, longitude: mapLng }}
-                radius={1200}
-                fillColor="rgba(220, 38, 38, 0.18)"
-                strokeColor="#DC2626"
-                strokeWidth={1.5}
-              />
-              <Marker
-                coordinate={{ latitude: mapLat, longitude: mapLng }}
-                title={request.city || 'Recipient Location'}
-                description="Approximate vicinity"
-              />
-            </MapView>
-            ) : (
-              <MapFallback latitude={mapLat} longitude={mapLng} />
-            )}
+              center={{ latitude: mapLat, longitude: mapLng }}
+              zoom={13}
+              interactive={false}
+              circle={{ center: { latitude: mapLat, longitude: mapLng }, radius: 1200, fillOpacity: 0.18 }}
+              markers={[{ id: 'recipient', latitude: mapLat, longitude: mapLng, title: request.city || 'Recipient location' }]}
+            />
           </View>
         </Card>
 
