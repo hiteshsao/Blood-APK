@@ -23,6 +23,7 @@ import { BLOOD_GROUPS } from '../utils/bloodCompatibility';
 import { Skeleton } from '../components/Skeleton';
 import AccountSecurityCard from '../components/AccountSecurityCard';
 import LaunchBusinessCard from '../components/LaunchBusinessCard';
+import BecomeDonorCard from '../components/BecomeDonorCard';
 import { LAUNCH_AREA } from '../config/launchArea';
 import { Avatar, ChangePhotoButton } from '../components/ProfilePhoto';
 import { Camera, FlaskConical } from 'lucide-react';
@@ -362,6 +363,17 @@ export default function Profile() {
               </div>
             </form>
           </div>
+        )}
+
+        {profile && !isDonorUser(profile) && (
+          <BecomeDonorCard
+            profile={profile}
+            onDone={async () => {
+              await loadProfileData();
+              refreshUser();
+              toast.success('You are now a blood donor. Thank you!');
+            }}
+          />
         )}
 
         {isDonorUser(profile) && (
