@@ -52,6 +52,8 @@ public class DonorController {
             @AuthenticationPrincipal UserPrincipal principal,
             @RequestParam(name = "cityId", required = false) Long cityId
     ) {
+        // Pick up requests that were posted before this donor joined or came online
+        bloodRequestService.matchOpenRequestsForDonor(principal.getId());
         List<DonorIncomingRequestDto> requests = bloodRequestService.getDonorPendingRequests(principal.getId(), cityId);
         return ResponseEntity.ok(ApiResponse.success(
                 "Retrieved " + requests.size() + " incoming blood requests",

@@ -396,6 +396,57 @@ class BloodRequestFlowIntegrationTest {
     }
 
     @Test
+    @DisplayName("Donor who comes online after a request was posted still sees it; a declined one does not come back")
+    void testLateDonorSeesOpenRequest() throws Exception {
+        // Donor 2 is offline when the request is posted, so only donor 1 is matched
+        donor2.setAvailable(false);
+        userRepository.save(donor2);
+
+        CreateBloodRequestDto createDto = CreateBloodRequestDto.builder()
+                .patientName("Late Match")
+                .mohalla("Chakradhar Nagar")
+                .bloodGroup(BloodGroup.A_POSITIVE)
+                .unitsNeeded(1)
+                .urgency(Urgency.NORMAL)
+                .city("Delhi")
+                .latitude(centerLat)
+                .longitude(centerLng)
+                .radiusKm(10.0)
+                .build();
+        MvcResult result = mockMvc.perform(post("/api/recipient/requests")
+                        .header("Authorization", "Bearer " + recipientToken)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(objectMapper.writeValueAsString(createDto)))
+                .andExpect(status().isCreated())
+                .andExpect(jsonPath("$.data.matchedDonorCount").value(1))
+                .andReturn();
+        long reqId = objectMapper.readTree(result.getResponse().getContentAsString()).get("data").get("id").asLong();
+
+        // Donor 2 comes online later and opens the requests list
+        donor2.setAvailable(true);
+        userRepository.save(donor2);
+        mockMvc.perform(get("/api/donor/requests").header("Authorization", "Bearer " + donor2Token))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.data", hasSize(1)))
+                .andExpect(jsonPath("$.data[0].requestId").value(reqId));
+        // Asking again does not create a second match
+        mockMvc.perform(get("/api/donor/requests").header("Authorization", "Bearer " + donor2Token))
+                .andExpect(jsonPath("$.data", hasSize(1)));
+        assertEquals(2, requestResponseRepository.countByRequestId(reqId));
+
+        // A donor far away is still not matched
+        mockMvc.perform(get("/api/donor/requests").header("Authorization", "Bearer " + outsiderDonorToken))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.data", hasSize(0)));
+
+        // Declined stays declined
+        mockMvc.perform(post("/api/donor/requests/" + reqId + "/reject").header("Authorization", "Bearer " + donor2Token))
+                .andExpect(status().isOk());
+        mockMvc.perform(get("/api/donor/requests").header("Authorization", "Bearer " + donor2Token))
+                .andExpect(jsonPath("$.data", hasSize(0)));
+    }
+
+    @Test
     @DisplayName("Completing request fails if request is not in ACCEPTED status")
     void testCompleteFailsIfNotAccepted() throws Exception {
         CreateBloodRequestDto createDto = CreateBloodRequestDto.builder()

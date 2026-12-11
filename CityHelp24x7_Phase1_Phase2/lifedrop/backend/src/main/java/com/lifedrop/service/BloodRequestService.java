@@ -433,6 +433,54 @@ public class BloodRequestService {
     // ==========================================
 
     /**
+     * Late matching: requests are matched to donors when they are created, so a donor who signs up,
+     * turns on donor mode or comes back online later would never see a request that is still open.
+     * Before the donor's list is shown, link them to every open request they qualify for now
+     * (same rules as at creation: compatible group, inside the request radius, available, past the
+     * donation gap, platelets opt-in). Not transactional on purpose: each link is saved on its own,
+     * so a duplicate from two parallel polls is skipped instead of failing the whole list.
+     *
+     * @return how many open requests were newly linked to this donor
+     */
+    public int matchOpenRequestsForDonor(Long donorId) {
+        User donor = userRepository.findById(donorId).orElse(null);
+        if (donor == null || !Boolean.TRUE.equals(donor.getDonorEnabled()) || donor.getBloodGroup() == null
+                || donor.getLatitude() == null || donor.getLongitude() == null) {
+            return 0;
+        }
+        int linked = 0;
+        for (BloodRequest req : bloodRequestRepository.findByStatus(RequestStatus.PENDING)) {
+            if (req.getRecipient() != null && donorId.equals(req.getRecipient().getId())) continue;
+            if (!com.lifedrop.util.BloodCompatibility.isCompatible(donor.getBloodGroup(), req.getBloodGroup())) continue;
+            Double km = calculateDistanceBetween(donor, req);
+            double radius = req.getRadiusKm() != null ? req.getRadiusKm() : 10.0;
+            if (km == null || km > radius) continue;
+            if (requestResponseRepository.existsByRequestIdAndDonorId(req.getId(), donorId)) continue;
+            // Re-use the creation-time rules (availability, donation gap, platelets) for this one request
+            boolean eligible = matchingService.findCompatibleDonors(
+                    req.getBloodGroup(), req.getLatitude(), req.getLongitude(), radius, null,
+                    req.getRecipient() != null ? req.getRecipient().getId() : null,
+                    req.getRequestType() == RequestType.PLATELETS
+            ).stream().anyMatch(d -> donorId.equals(d.getId()));
+            if (!eligible) continue;
+            try {
+                requestResponseRepository.save(RequestResponse.builder()
+                        .request(req)
+                        .donor(donor)
+                        .status(ResponseStatus.PENDING)
+                        .build());
+                linked++;
+            } catch (org.springframework.dao.DataIntegrityViolationException dup) {
+                // another poll linked it a moment ago
+            }
+        }
+        if (linked > 0) {
+            log.info("Late-matched donor ID: {} to {} open request(s)", donorId, linked);
+        }
+        return linked;
+    }
+
+    /**
      * Retrieves incoming blood requests where the donor's response is PENDING.
      */
     @Transactional(readOnly = true)

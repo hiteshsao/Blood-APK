@@ -79,7 +79,8 @@ export default function DonorDashboard() {
     try {
       const res = await axiosInstance.get('/api/donor/requests');
       if (res.data?.data) {
-        setIncomingRequests(res.data.data);
+        // The API sends requestId; accept/decline and keys below use req.id
+        setIncomingRequests(res.data.data.map((req) => ({ ...req, id: req.id ?? req.requestId })));
       } else {
         setIncomingRequests([]);
       }
