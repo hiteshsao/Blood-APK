@@ -189,8 +189,10 @@ export default function RecipientDashboard() {
       }
       const msg = err.response?.data?.message || 'Failed to create blood request.';
       toast.error(msg);
-      if (err.response?.data?.errors) {
-        setFormErrors(err.response.data.errors);
+      // Server puts field errors in `data` ({ field: message }); other errors carry a `code`
+      const fieldErrors = err.response?.data?.errors || err.response?.data?.data;
+      if (fieldErrors && typeof fieldErrors === 'object' && !fieldErrors.code) {
+        setFormErrors(fieldErrors);
       }
     } finally {
       setSubmitting(false);

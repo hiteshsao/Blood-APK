@@ -30,7 +30,7 @@ const TRUST = [
 ];
 
 const STEPS = [
-  { icon: Search, title: 'Search what you need', text: 'Electrician, doctor, school, shop... by name, category or mohalla.' },
+  { icon: Search, title: 'Search what you need', text: 'Electrician, doctor, school, shop... by name, category or area name.' },
   { icon: BadgeCheck, title: 'Pick a local business', text: 'See photos, timing, address and the Verified badge.' },
   { icon: Phone, title: 'Call or WhatsApp', text: 'Talk to the owner directly. MyCityZone only connects you.' },
 ];

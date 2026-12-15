@@ -125,7 +125,7 @@ export default function SosModal({
       return;
     }
     if (!address.mohalla.trim()) {
-      toast.error("Type the patient's mohalla / area.");
+      toast.error("Type the patient's area name.");
       return;
     }
     if (!(await photoGate.ask('Add your photo to send SOS. It takes 10 seconds and helps donors trust the alert.'))) {

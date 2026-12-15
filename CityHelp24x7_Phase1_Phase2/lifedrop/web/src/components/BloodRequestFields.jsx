@@ -12,7 +12,7 @@ export const typeLabel = (t) => (t === 'PLATELETS' ? 'Platelets' : 'Blood');
 
 /** Error text, or null when the address is good enough. */
 export const addressError = (a) => {
-  if (!a?.mohalla?.trim()) return "Type the patient's mohalla / area.";
+  if (!a?.mohalla?.trim()) return "Type the patient's area name.";
   if (!a?.hospital?.trim() && !a?.addressLine?.trim()) return 'Add the hospital name or the house / street.';
   return null;
 };
@@ -83,7 +83,7 @@ export function PatientAddressFields({ value, onChange, idPrefix = 'pa' }) {
   return (
     <div className="grid gap-4 sm:grid-cols-2">
       <div>
-        <label className={label} htmlFor={`${idPrefix}-mohalla`}>Mohalla / ward *</label>
+        <label className={label} htmlFor={`${idPrefix}-mohalla`}>Area name *</label>
         <input
           id={`${idPrefix}-mohalla`}
           className={input}
@@ -123,7 +123,7 @@ export function PatientAddressFields({ value, onChange, idPrefix = 'pa' }) {
       </div>
       <p className="sm:col-span-2 flex items-start gap-1.5 text-xs font-medium text-slate-500">
         <Lock className="mt-0.5 h-3.5 w-3.5 shrink-0" />
-        Donors see the mohalla and hospital. House and landmark are shared only with the donor who accepts.
+        Donors see the area name and hospital. House and landmark are shared only with the donor who accepts.
       </p>
     </div>
   );

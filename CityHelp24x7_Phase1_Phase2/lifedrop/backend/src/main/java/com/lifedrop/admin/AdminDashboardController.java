@@ -351,7 +351,7 @@ public class AdminDashboardController {
         StringBuilder csv = new StringBuilder("﻿"); // BOM so Excel shows Hindi names correctly
         switch (kind) {
             case "users" -> {
-                line(csv, "ID", "Name", "Email", "Phone", "Role", "Donor", "Blood group", "Platelets", "Mohalla",
+                line(csv, "ID", "Name", "Email", "Phone", "Role", "Donor", "Blood group", "Platelets", "Area name",
                         "City", "Active", "Email verified", "Joined");
                 for (User u : em.createQuery("select u from User u order by u.id", User.class).getResultList()) {
                     line(csv, u.getId(), u.getName(), u.getEmail(), u.getPhone(), u.getRole(),
@@ -362,7 +362,7 @@ public class AdminDashboardController {
             }
             case "requests" -> {
                 line(csv, "ID", "Created", "Type", "Blood group", "Units", "Urgency", "Status", "Patient",
-                        "Hospital", "Mohalla", "Requester", "Requester phone", "Donor", "Donor phone");
+                        "Hospital", "Area name", "Requester", "Requester phone", "Donor", "Donor phone");
                 for (BloodRequest r : em.createQuery("select r from BloodRequest r left join fetch r.recipient "
                         + "left join fetch r.acceptedDonor order by r.id", BloodRequest.class).getResultList()) {
                     line(csv, r.getId(), ts(r.getCreatedAt()), r.getRequestType(),
@@ -373,7 +373,7 @@ public class AdminDashboardController {
                 }
             }
             case "businesses" -> {
-                line(csv, "ID", "Name", "Phone", "WhatsApp", "Mohalla", "Address", "Owner user ID", "Source",
+                line(csv, "ID", "Name", "Phone", "WhatsApp", "Area name", "Address", "Owner user ID", "Source",
                         "Verified", "Visible", "Featured", "Added");
                 for (var l : em.createQuery("select l from DirectoryListing l order by l.id",
                         com.lifedrop.directory.entity.DirectoryListing.class).getResultList()) {

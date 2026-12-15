@@ -124,7 +124,7 @@ export default function Navbar() {
     try {
       await axiosInstance.put(`/api/notifications/${id}/read`);
       setNotifications((prev) =>
-        prev.map((n) => (n.id === id ? { ...n, isRead: true } : n))
+        prev.map((n) => (n.id === id ? { ...n, read: true } : n))
       );
       setUnreadCount((prev) => Math.max(0, prev - 1));
     } catch {
@@ -135,7 +135,7 @@ export default function Navbar() {
   const handleMarkAllAsRead = async () => {
     try {
       await axiosInstance.put('/api/notifications/read-all');
-      setNotifications((prev) => prev.map((n) => ({ ...n, isRead: true })));
+      setNotifications((prev) => prev.map((n) => ({ ...n, read: true })));
       setUnreadCount(0);
       toast.success('All notifications marked as read.');
     } catch {
@@ -262,10 +262,10 @@ export default function Navbar() {
                                 setNotificationOpen(false);
                               }}
                               className={`p-3.5 hover:bg-slate-50 cursor-pointer transition-colors flex items-start gap-3 ${
-                                !n.isRead ? 'bg-red-50/40' : ''
+                                !n.read ? 'bg-red-50/40' : ''
                               }`}
                             >
-                              <div className={`w-2 h-2 rounded-full mt-1.5 shrink-0 ${!n.isRead ? 'bg-red-600' : 'bg-transparent'}`} />
+                              <div className={`w-2 h-2 rounded-full mt-1.5 shrink-0 ${!n.read ? 'bg-red-600' : 'bg-transparent'}`} />
                               <div className="flex-1">
                                 <h5 className="font-bold text-navy-900 text-xs">{n.title}</h5>
                                 <p className="text-slate-600 text-xs mt-0.5 line-clamp-2">{n.body}</p>
@@ -273,7 +273,7 @@ export default function Navbar() {
                                   {new Date(n.createdAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
                                 </span>
                               </div>
-                              {!n.isRead && (
+                              {!n.read && (
                                 <button
                                   type="button"
                                   onClick={(e) => handleMarkAsRead(n.id, e)}

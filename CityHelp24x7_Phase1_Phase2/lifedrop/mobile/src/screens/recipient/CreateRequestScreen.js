@@ -277,8 +277,8 @@ export const CreateRequestScreen = ({ route, navigation }) => {
               Select the exact blood type needed for the patient:
             </Text>
             <BloodGroupPicker
-              selectedGroup={bloodGroup}
-              onSelect={setBloodGroup}
+              value={bloodGroup}
+              onChange={setBloodGroup}
             />
           </Card>
 

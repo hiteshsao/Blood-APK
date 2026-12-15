@@ -244,7 +244,7 @@ export default function Profile() {
 
         {!profile?.photoUrl && (
           <div className="rounded-2xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm font-semibold text-amber-800">
-            Add your profile photo (camera button above). It is needed to ask for blood or to donate.
+            Add your profile photo (camera button above). It is optional and helps donors and families trust you.
           </div>
         )}
 

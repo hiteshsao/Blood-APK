@@ -305,7 +305,7 @@ export const ProfileScreen = ({ navigation }) => {
           {!user?.photoUrl ? (
             <TouchableOpacity style={styles.photoHint} onPress={handleChangePhoto} activeOpacity={0.85}>
               <Ionicons name="alert-circle" size={16} color="#B45309" />
-              <Text style={styles.photoHintText}>Add your photo. It is needed to ask for blood or to donate.</Text>
+              <Text style={styles.photoHintText}>Add your photo (optional). It helps donors and families trust you.</Text>
             </TouchableOpacity>
           ) : null}
           {photoError ? <Text style={styles.photoErr}>{photoError}</Text> : null}

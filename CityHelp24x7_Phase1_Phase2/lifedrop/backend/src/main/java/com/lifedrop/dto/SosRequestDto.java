@@ -42,8 +42,8 @@ public class SosRequestDto {
     /** BLOOD (default) or PLATELETS. */
     private com.lifedrop.enums.RequestType requestType;
 
-    @jakarta.validation.constraints.NotBlank(message = "Type the patient's mohalla / area")
-    @jakarta.validation.constraints.Size(max = 120, message = "Mohalla name is too long")
+    @jakarta.validation.constraints.NotBlank(message = "Type the patient's area name")
+    @jakarta.validation.constraints.Size(max = 120, message = "Area name is too long")
     private String mohalla;
 
     @jakarta.validation.constraints.Size(max = 160, message = "Hospital name is too long")

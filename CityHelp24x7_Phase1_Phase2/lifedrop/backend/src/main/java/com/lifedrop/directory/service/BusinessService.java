@@ -49,7 +49,7 @@ public class BusinessService {
     public record BusinessRequest(
             @NotNull(message = "Choose a category") Long categoryId,
             @NotBlank(message = "Business name is required") @Size(max = 150, message = "Business name is too long") String name,
-            @NotBlank(message = "Choose your mohalla / area") @Size(max = 80, message = "Area name is too long") String mohalla,
+            @NotBlank(message = "Choose your area name") @Size(max = 80, message = "Area name is too long") String mohalla,
             @NotBlank(message = "Address is required") @Size(max = 255, message = "Address is too long") String address,
             @NotBlank(message = "Phone number is required") @Size(max = 120, message = "Phone list is too long") String phones,
             @Size(max = 20, message = "WhatsApp number is too long") String whatsapp,

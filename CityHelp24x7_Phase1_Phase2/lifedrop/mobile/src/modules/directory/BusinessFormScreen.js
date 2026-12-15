@@ -108,7 +108,7 @@ export const BusinessFormScreen = ({ navigation, route }) => {
   const submit = async () => {
     setError('');
     const missing = !form.categoryId ? 'Choose a category' : !form.name.trim() ? 'Write your business name'
-      : !form.mohalla.trim() ? 'Choose your mohalla / area' : !form.address.trim() ? 'Write the address'
+      : !form.mohalla.trim() ? 'Choose your area name' : !form.address.trim() ? 'Write the address'
         : !form.phones.trim() ? 'Add a phone number' : !form.logoId ? 'Upload your logo or shop photo'
           : !form.photoIds.length ? 'Add at least one photo' : null;
     if (missing) {
@@ -155,7 +155,7 @@ export const BusinessFormScreen = ({ navigation, route }) => {
           <Label text="Category *" />
           <Select value={catName} placeholder="Choose a category" onPress={() => setPicker('cat')} />
 
-          <Label text="Mohalla / area *" />
+          <Label text="Area name *" />
           <Select value={otherArea ? OTHER : form.mohalla} placeholder="Choose your area" onPress={() => setPicker('area')} />
           {otherArea ? (
             <TextInput value={form.mohalla} onChangeText={set('mohalla')} placeholder="Type your area name" style={[styles.input, { marginTop: 8 }]} placeholderTextColor={colors.lightMuted} />
@@ -229,7 +229,7 @@ export const BusinessFormScreen = ({ navigation, route }) => {
       />
       <PickerModal
         visible={picker === 'area'}
-        title="Choose your mohalla / area"
+        title="Choose your area name"
         items={[...areas.map((a) => ({ key: String(a.id), label: a.name })), { key: 'other', label: OTHER }]}
         onClose={() => setPicker(null)}
         onPick={(it) => {

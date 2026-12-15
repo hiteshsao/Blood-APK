@@ -212,7 +212,7 @@ export default function Directory() {
               )}
             </div>
             <select value={mohalla} onChange={(e) => go({ q: query, category: categoryId, area: e.target.value })}
-              className="sm:w-48 px-3 py-2.5 rounded-xl bg-slate-50 text-slate-700 font-semibold outline-none" aria-label="Filter by mohalla">
+              className="sm:w-48 px-3 py-2.5 rounded-xl bg-slate-50 text-slate-700 font-semibold outline-none" aria-label="Filter by area name">
               <option value="">All areas</option>
               {areas.map((a) => <option key={a.id} value={a.name}>{a.name}</option>)}
             </select>

@@ -90,7 +90,7 @@ export const SosBottomSheet = ({
       return;
     }
     if (!address.mohalla.trim()) {
-      setError("Type the patient's mohalla / area so nearby donors know where to come.");
+      setError("Type the patient's area name so nearby donors know where to come.");
       return;
     }
     if (!(await photoGate.ask('Add your photo to send SOS. It takes 10 seconds and helps donors trust the alert.'))) {
