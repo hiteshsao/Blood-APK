@@ -53,7 +53,7 @@ public class BloodRequestService {
             MatchingService matchingService,
             NotificationService notificationService,
             com.lifedrop.repository.ReportRepository reportRepository,
-            @org.springframework.beans.factory.annotation.Value("${app.blood.require-photo:true}") boolean requirePhoto
+            @org.springframework.beans.factory.annotation.Value("${app.blood.require-photo:false}") boolean requirePhoto
     ) {
         this.requirePhoto = requirePhoto;
         this.bloodRequestRepository = bloodRequestRepository;

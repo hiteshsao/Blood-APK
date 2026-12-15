@@ -12,7 +12,7 @@ export const typeLabel = (t) => (t === 'PLATELETS' ? 'Platelets' : 'Blood');
 
 /** Error text, or null when the address is good enough. */
 export const addressError = (a) => {
-  if (!a?.mohalla?.trim()) return "Choose the patient's mohalla / area.";
+  if (!a?.mohalla?.trim()) return "Type the patient's mohalla / area.";
   if (!a?.hospital?.trim() && !a?.addressLine?.trim()) return 'Add the hospital name or the house / street.';
   return null;
 };
@@ -68,13 +68,10 @@ export function RequestTypeBadge({ type }) {
  * only after they accept.
  */
 export function PatientAddressFields({ value, onChange, idPrefix = 'pa' }) {
-  const [areas, setAreas] = useState([]);
   const [hospitals, setHospitals] = useState([]);
-  const [otherArea, setOtherArea] = useState(false);
   const [otherHospital, setOtherHospital] = useState(false);
 
   useEffect(() => {
-    axiosInstance.get('/api/directory/localities').then((r) => setAreas(r.data?.data || [])).catch(() => {});
     axiosInstance
       .get('/api/facilities', { params: { type: 'HOSPITAL', size: 100 } })
       .then((r) => setHospitals(r.data?.data?.content || []))
@@ -87,22 +84,15 @@ export function PatientAddressFields({ value, onChange, idPrefix = 'pa' }) {
     <div className="grid gap-4 sm:grid-cols-2">
       <div>
         <label className={label} htmlFor={`${idPrefix}-mohalla`}>Mohalla / ward *</label>
-        <select
+        <input
           id={`${idPrefix}-mohalla`}
           className={input}
-          value={otherArea ? OTHER : value.mohalla}
-          onChange={(e) => {
-            if (e.target.value === OTHER) { setOtherArea(true); onChange({ ...value, mohalla: '' }); }
-            else { setOtherArea(false); onChange({ ...value, mohalla: e.target.value }); }
-          }}
-        >
-          <option value="">Choose the area</option>
-          {areas.map((a) => <option key={a.id} value={a.name}>{a.name}</option>)}
-          <option value={OTHER}>Other (type below)</option>
-        </select>
-        {otherArea && (
-          <input className={`${input} mt-2`} value={value.mohalla} onChange={set('mohalla')} maxLength={120} placeholder="Type the mohalla / ward" />
-        )}
+          value={value.mohalla}
+          onChange={set('mohalla')}
+          maxLength={120}
+          autoComplete="address-level3"
+          placeholder="e.g. Chakradhar Nagar, Ward 12"
+        />
       </div>
       <div>
         <label className={label} htmlFor={`${idPrefix}-hospital`}>Hospital</label>

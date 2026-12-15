@@ -32,7 +32,7 @@ public class UserService {
             CityRepository cityRepository,
             com.lifedrop.services.repository.ServiceProviderRepository serviceProviderRepository,
             com.lifedrop.media.MediaService mediaService,
-            @org.springframework.beans.factory.annotation.Value("${app.blood.require-photo:true}") boolean requirePhoto
+            @org.springframework.beans.factory.annotation.Value("${app.blood.require-photo:false}") boolean requirePhoto
     ) {
         this.userRepository = userRepository;
         this.cityRepository = cityRepository;
