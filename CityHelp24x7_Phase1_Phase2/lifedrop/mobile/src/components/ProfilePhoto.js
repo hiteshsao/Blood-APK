@@ -35,7 +35,7 @@ export const Avatar = ({ uri, name, size = 48, style }) => {
 };
 
 /**
- * usePhotoGate(): ask(reason) resolves true when the user has a photo (or just added one).
+ * usePhotoGate(): ask() always resolves true (profile photo is optional).
  * Render {sheet} once in the screen. force(reason) always opens it (for a PHOTO_REQUIRED answer).
  */
 export const usePhotoGate = () => {
@@ -43,7 +43,9 @@ export const usePhotoGate = () => {
   const [pending, setPending] = useState(null);
 
   const open = useCallback((reason) => new Promise((resolve) => setPending({ reason, resolve })), []);
-  const ask = useCallback((reason) => (user?.photoUrl ? Promise.resolve(true) : open(reason)), [user?.photoUrl, open]);
+  // Photo is optional: never block the user up front. The sheet only opens via force() when the
+  // server answers PHOTO_REQUIRED (i.e. BLOOD_REQUIRE_PHOTO=true was turned on).
+  const ask = useCallback(() => Promise.resolve(true), []);
 
   const close = (ok) => {
     pending?.resolve(ok);

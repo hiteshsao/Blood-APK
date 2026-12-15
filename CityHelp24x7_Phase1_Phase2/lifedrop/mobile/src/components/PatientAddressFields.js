@@ -1,7 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { StyleSheet, View, Text, TextInput, TouchableOpacity } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
-import { directoryApi } from '../modules/directory/directoryApi';
 import { PickerModal } from '../modules/directory/BusinessFormScreen';
 import facilityApi from '../api/facilityApi';
 import { colors } from '../theme/colors';
@@ -14,7 +13,7 @@ export const EMPTY_ADDRESS = { mohalla: '', hospital: '', addressLine: '', landm
 
 /** Returns an error message, or null when the address is good enough to send. */
 export const addressError = (a) => {
-  if (!a?.mohalla?.trim()) return "Choose the patient's mohalla / area.";
+  if (!a?.mohalla?.trim()) return "Type the patient's mohalla / area.";
   if (!a?.hospital?.trim() && !a?.addressLine?.trim()) return 'Add the hospital name or the house / street.';
   return null;
 };
@@ -27,19 +26,16 @@ export const addressPayload = (a) => ({
 });
 
 /**
- * Patient address, Raigarh style: mohalla from the list (or typed), hospital from the list
+ * Patient address, Raigarh style: mohalla typed by the user, hospital from the list
  * (or typed), house / street and a landmark. Donors see mohalla and hospital first;
  * house and landmark only after they accept.
  */
 export const PatientAddressFields = ({ value, onChange }) => {
-  const [areas, setAreas] = useState([]);
   const [hospitals, setHospitals] = useState([]);
   const [picker, setPicker] = useState(null);
-  const [otherArea, setOtherArea] = useState(false);
   const [otherHospital, setOtherHospital] = useState(false);
 
   useEffect(() => {
-    directoryApi.localities().then(setAreas).catch(() => {});
     facilityApi.search({ type: 'HOSPITAL', size: 100 }).then((p) => setHospitals(p?.content || [])).catch(() => {});
   }, []);
 
@@ -48,10 +44,15 @@ export const PatientAddressFields = ({ value, onChange }) => {
   return (
     <View>
       <Text style={styles.label}>Mohalla / ward *</Text>
-      <Select value={otherArea ? OTHER : value.mohalla} placeholder="Choose the area" onPress={() => setPicker('area')} />
-      {otherArea ? (
-        <TextInput style={[styles.input, styles.gap]} value={value.mohalla} onChangeText={set('mohalla')} placeholder="Type the mohalla / ward" placeholderTextColor={colors.lightMuted} />
-      ) : null}
+      <TextInput
+        style={styles.input}
+        value={value.mohalla}
+        onChangeText={set('mohalla')}
+        placeholder="e.g. Chakradhar Nagar, Ward 12"
+        placeholderTextColor={colors.lightMuted}
+        maxLength={120}
+        autoCapitalize="words"
+      />
 
       <Text style={styles.label}>Hospital</Text>
       <Select value={otherHospital ? OTHER : value.hospital} placeholder="Choose hospital (if admitted)" onPress={() => setPicker('hospital')} />
@@ -70,22 +71,6 @@ export const PatientAddressFields = ({ value, onChange }) => {
         <Text style={styles.noteText}>Donors see the mohalla and hospital. House and landmark are shared only with the donor who accepts.</Text>
       </View>
 
-      <PickerModal
-        visible={picker === 'area'}
-        title="Mohalla / ward"
-        items={[...areas.map((a) => ({ key: String(a.id), label: a.name })), { key: 'other', label: OTHER }]}
-        onPick={(it) => {
-          setPicker(null);
-          if (it.key === 'other') {
-            setOtherArea(true);
-            onChange({ ...value, mohalla: '' });
-          } else {
-            setOtherArea(false);
-            onChange({ ...value, mohalla: it.label });
-          }
-        }}
-        onClose={() => setPicker(null)}
-      />
       <PickerModal
         visible={picker === 'hospital'}
         title="Hospital"

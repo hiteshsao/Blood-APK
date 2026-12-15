@@ -55,14 +55,16 @@ export function ChangePhotoButton({ children, className = '', onError, onDone, l
 }
 
 /**
- * usePhotoGate(): ask(reason) resolves true when the user has (or just added) a photo.
+ * usePhotoGate(): ask() always resolves true (profile photo is optional).
  * Render {sheet} once. force(reason) always opens it.
  */
 export function usePhotoGate() {
   const { user, refreshUser } = useAuth();
   const [pending, setPending] = useState(null);
   const open = useCallback((reason) => new Promise((resolve) => setPending({ reason, resolve })), []);
-  const ask = useCallback((reason) => (user?.photoUrl ? Promise.resolve(true) : open(reason)), [user?.photoUrl, open]);
+  // Photo is optional: never block the user up front. The sheet only opens via force() when the
+  // server answers PHOTO_REQUIRED (i.e. BLOOD_REQUIRE_PHOTO=true was turned on).
+  const ask = useCallback(() => Promise.resolve(true), []);
   const close = (ok) => {
     pending?.resolve(ok);
     setPending(null);
