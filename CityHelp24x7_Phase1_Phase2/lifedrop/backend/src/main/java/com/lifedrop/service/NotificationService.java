@@ -20,6 +20,12 @@ public interface NotificationService {
     void notifyDonorsOfNewRequest(BloodRequest request, List<User> donors);
 
     /**
+     * An SOS raised by an admin also goes out as an alert to everyone else on the platform
+     * (in-app + push), so anyone who can donate or knows a donor sees it.
+     */
+    void notifyEveryoneOfSos(BloodRequest request, List<User> people);
+
+    /**
      * Notifies the recipient when a donor accepts their blood request ("A donor accepted your request").
      */
     void notifyRecipientDonorAccepted(BloodRequest request, User donor);

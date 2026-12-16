@@ -38,7 +38,7 @@ export default function Navbar() {
   const navLinks = [
     { name: 'Home', path: '/' },
     { name: 'Directory', path: '/directory' },
-    { name: 'My Business', path: '/business', auth: true },
+    { name: 'My Business', path: '/business', auth: true, hideForAdmin: true },
     { name: 'Find Donors', path: '/find-donors' },
     { name: 'Blood Requests', path: '/requests' },
   ];
@@ -55,6 +55,9 @@ export default function Navbar() {
     dashboardLinks.push({ name: 'Admin', path: '/admin' });
   }
   navLinks.splice(1, 0, ...dashboardLinks);
+  // Admin manages the platform; it does not list its own business
+  const isAdmin = isAdminUser(user);
+  const visibleLinks = navLinks.filter((l) => (!l.auth || isAuthenticated) && !(isAdmin && l.hideForAdmin));
 
   // Poll unread notification count every 30 seconds
   useEffect(() => {
@@ -239,7 +242,7 @@ export default function Navbar() {
 
           {/* Center Links (Desktop) */}
           <div className="hidden lg:flex items-center gap-1">
-            {navLinks.filter((l) => !l.auth || isAuthenticated).map((link) => {
+            {visibleLinks.map((link) => {
               const active = isActive(link.path);
               return (
                 <Link
@@ -371,7 +374,7 @@ export default function Navbar() {
       {mobileMenuOpen && (
         <div className="lg:hidden border-t border-slate-200 bg-white px-4 pt-3 pb-6 shadow-xl space-y-3">
           <div className="flex flex-col space-y-1">
-            {navLinks.filter((l) => !l.auth || isAuthenticated).map((link) => {
+            {visibleLinks.map((link) => {
               const active = isActive(link.path);
               return (
                 <Link

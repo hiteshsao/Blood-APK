@@ -1,4 +1,4 @@
-import { isDonorUser } from '../../utils/userRoles';
+import { isDonorUser, isAdminUser } from '../../utils/userRoles';
 import { useFeatures } from '../../context/AppConfigContext';
 import React, { useState, useEffect } from 'react';
 import {
@@ -37,7 +37,9 @@ import { LAUNCH_AREA } from '../../config/launchArea';
 
 export const ProfileScreen = ({ navigation }) => {
   const { user, role, logout, refreshUser } = useAuth();
-  const isDonor = isDonorUser(user);
+  // Admin is a management account: no donor tools, no business listing, no self-delete
+  const isAdmin = isAdminUser(user);
+  const isDonor = isDonorUser(user) && !isAdmin;
   const features = useFeatures();
 
   const [available, setAvailable] = useState(user?.available ?? true);
@@ -298,7 +300,7 @@ export const ProfileScreen = ({ navigation }) => {
               <Text style={styles.profileName}>{user?.name || 'MyCityZone user'}</Text>
               <Text style={styles.profileEmail}>{user?.email || ''}</Text>
               <View style={[styles.roleBadge, !isDonor && styles.memberBadge]}>
-                <Text style={[styles.roleBadgeText, !isDonor && styles.memberBadgeText]}>{isDonor ? 'DONOR' : 'MEMBER'}</Text>
+                <Text style={[styles.roleBadgeText, !isDonor && styles.memberBadgeText]}>{isAdmin ? 'ADMIN' : isDonor ? 'DONOR' : 'MEMBER'}</Text>
               </View>
             </View>
           </View>
@@ -311,7 +313,7 @@ export const ProfileScreen = ({ navigation }) => {
           {photoError ? <Text style={styles.photoErr}>{photoError}</Text> : null}
         </Card>
 
-        {features.directory && (
+        {features.directory && !isAdmin && (
           <Card style={styles.settingCard}>
             <TouchableOpacity style={styles.settingRow} activeOpacity={0.8} onPress={() => navigation.navigate('Business')}>
               <View style={{ flex: 1 }}>
@@ -323,7 +325,7 @@ export const ProfileScreen = ({ navigation }) => {
           </Card>
         )}
 
-        {!isDonor && (
+        {!isDonor && !isAdmin && (
           <Card style={styles.settingCard}>
             <View style={styles.settingRow}>
               <View style={{ flex: 1 }}>
@@ -485,6 +487,7 @@ export const ProfileScreen = ({ navigation }) => {
         />
 
         {/* Delete My Account Option (Play Store Compliance) */}
+        {!isAdmin && (
         <View style={styles.dangerZoneCard}>
           <TouchableOpacity
             activeOpacity={0.7}
@@ -505,6 +508,7 @@ export const ProfileScreen = ({ navigation }) => {
             Permanently anonymizes your personal information (name, phone, location, push tokens) and deactivates your account.
           </Text>
         </View>
+        )}
       </ScrollView>
 
       {/* Edit Profile Modal */}

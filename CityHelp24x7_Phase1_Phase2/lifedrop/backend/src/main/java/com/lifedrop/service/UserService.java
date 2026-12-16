@@ -100,6 +100,9 @@ public class UserService {
     @Transactional
     public UserProfileResponse enableDonorProfile(Long userId, UpdateDonorProfileRequest request) {
         User user = getUserById(userId);
+        if (user.getRole() == Role.ADMIN) {
+            throw new BadRequestException("Admin accounts cannot become donors. Use a normal member account to donate.");
+        }
 
         if (request.getBloodGroup() == null) {
             throw new BadRequestException("Blood group is required for donors");
@@ -175,6 +178,10 @@ public class UserService {
     @Transactional
     public void deleteAccount(Long userId) {
         User user = getUserById(userId);
+        if (user.getRole() == Role.ADMIN) {
+            // Deleting the only admin would lock everyone out of the admin console
+            throw new BadRequestException("Admin accounts cannot be deleted from the profile.");
+        }
         String anonymizedId = java.util.UUID.randomUUID().toString().substring(0, 8);
         user.setName("Deleted User");
         user.setEmail("deleted_" + user.getId() + "_" + anonymizedId + "@anonymized.local");

@@ -32,6 +32,8 @@ public interface UserRepository extends JpaRepository<User, Long> {
 
     List<User> findByDonorEnabledTrue();
 
+    List<User> findByActiveTrue();
+
     List<User> findByRoleAndAvailableTrue(Role role);
 
     List<User> findByRoleAndBloodGroupAndAvailableTrue(Role role, BloodGroup bloodGroup);

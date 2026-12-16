@@ -140,6 +140,53 @@ public class ExpoNotificationService implements NotificationService {
 
     @Override
     @Transactional
+    public void notifyEveryoneOfSos(BloodRequest request, List<User> people) {
+        if (people == null || people.isEmpty()) {
+            return;
+        }
+        String bloodGroupLabel = request.getBloodGroup() != null ? request.getBloodGroup().getLabel() : "";
+        String what = request.getRequestType() == com.lifedrop.enums.RequestType.PLATELETS ? "platelets" : "blood";
+        String place = request.getMohalla() != null ? request.getMohalla() : (request.getCity() != null ? request.getCity() : "your city");
+        if (request.getHospital() != null) {
+            place = request.getHospital() + ", " + place;
+        }
+        String title = String.format("SOS: %s %s needed urgently", bloodGroupLabel, what);
+        String body = String.format("Emergency at %s. If you can donate %s %s or know someone who can, please help now.",
+                place, bloodGroupLabel, what);
+
+        log.info("📢 [NOTIFICATION] Admin SOS #{} sent to everyone: {} people", request.getId(), people.size());
+
+        List<Notification> inAppList = new ArrayList<>();
+        List<ExpoPushMessageDto> messages = new ArrayList<>();
+        Map<String, Object> data = requestData(request, "BROADCAST");
+        for (User person : people) {
+            inAppList.add(Notification.builder()
+                    .user(person)
+                    .title(title)
+                    .body(body)
+                    .type("BROADCAST")
+                    .relatedRequestId(request.getId())
+                    .read(false)
+                    .build());
+            if (hasPushToken(person)) {
+                messages.add(ExpoPushMessageDto.builder()
+                        .to(person.getPushToken().trim())
+                        .title(title)
+                        .body(body)
+                        .sound("default")
+                        .data(data)
+                        .priority("high")
+                        .channelId("urgent")
+                        .ttl(SOS_TTL_SECONDS)
+                        .build());
+            }
+        }
+        notificationRepository.saveAll(inAppList);
+        afterCommit(() -> sendBatch(messages));
+    }
+
+    @Override
+    @Transactional
     public void notifyRecipientDonorAccepted(BloodRequest request, User donor) {
         User recipient = request.getRecipient();
         String bloodGroupLabel = request.getBloodGroup() != null ? request.getBloodGroup().getLabel() : "";

@@ -326,7 +326,7 @@ export default function Profile() {
                   </select>
                 </div>
 
-                {isDonorUser(profile) && (
+                {isDonorUser(profile) && !isAdminUser(profile) && (
                   <div>
                     <label className="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1">
                       Blood Group *
@@ -365,7 +365,7 @@ export default function Profile() {
           </div>
         )}
 
-        {profile && !isDonorUser(profile) && (
+        {profile && !isAdminUser(profile) && !isDonorUser(profile) && (
           <BecomeDonorCard
             profile={profile}
             onDone={async () => {
@@ -376,7 +376,7 @@ export default function Profile() {
           />
         )}
 
-        {isDonorUser(profile) && (
+        {isDonorUser(profile) && !isAdminUser(profile) && (
           <div className="bg-white rounded-3xl p-6 shadow-sm border border-slate-200 flex items-center justify-between gap-4">
             <div className="flex items-start gap-3">
               <FlaskConical className="mt-0.5 h-5 w-5 text-violet-600" />
@@ -406,7 +406,7 @@ export default function Profile() {
         )}
 
         {/* Donor Operations (Availability & Eligibility) */}
-        {isDonorUser(profile) && (
+        {isDonorUser(profile) && !isAdminUser(profile) && (
           <div className="bg-white rounded-3xl p-6 sm:p-8 shadow-sm border border-slate-200 space-y-6">
             <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 border-b border-slate-100 pb-5">
               <div>
@@ -465,11 +465,13 @@ export default function Profile() {
           </div>
         )}
 
-        <LaunchBusinessCard />
+        {/* Admin is a management account: no business listing, no donor tools, no self-delete */}
+        {!isAdminUser(profile) && <LaunchBusinessCard />}
 
         <AccountSecurityCard />
 
         {/* Danger Zone: Account Deletion (Play Store / Privacy Compliance) */}
+        {!isAdminUser(profile) && (
         <div className="bg-white rounded-3xl p-6 sm:p-8 shadow-sm border border-red-100 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
           <div>
             <h4 className="text-base font-bold text-red-900 flex items-center gap-2">
@@ -487,6 +489,7 @@ export default function Profile() {
             Delete My Account
           </button>
         </div>
+        )}
 
         {/* Delete Confirmation Modal */}
         {deleteModalOpen && (

@@ -70,7 +70,7 @@ public class SecurityConfig {
 
                 // Role-restricted routes
                 .requestMatchers("/api/donor/**").hasAnyRole("USER", "DONOR")
-                .requestMatchers("/api/recipient/**").hasAnyRole("USER", "RECIPIENT", "DONOR")
+                .requestMatchers("/api/recipient/**").hasAnyRole("USER", "RECIPIENT", "DONOR", "ADMIN")
                 .requestMatchers("/api/admin/**").hasRole("ADMIN")
 
                 // All other endpoints require authentication
