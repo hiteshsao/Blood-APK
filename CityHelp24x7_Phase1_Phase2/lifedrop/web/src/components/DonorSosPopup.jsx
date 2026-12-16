@@ -7,14 +7,51 @@ import { isDonorUser } from '../utils/userRoles';
 import { typeLabel } from './BloodRequestFields';
 
 /**
- * SOS popup for signed-in donors on the website.
- * Checks the donor feed every 30 s (and when the tab is shown again) for urgent
+ * Blood request popup for signed-in donors on the website.
+ * Checks the donor feed every 30 s (and when the tab is shown again) for new
  * requests still waiting for this donor, and shows each one once.
+ * It also tells the server where the donor is: the server only sends requests
+ * to donors it can place near the patient.
  */
 
 const SEEN_KEY = 'mcz_sos_seen';
+const PLACE_SYNC_KEY = 'mcz_donor_place_sync';
 const POLL_MS = 30000;
+const PLACE_SYNC_MS = 30 * 60 * 1000;
 const MAX_AGE_MS = 6 * 60 * 60 * 1000;
+
+/**
+ * Share the donor's location with the server (at most every 30 minutes).
+ * If the browser gives no location and the donor has no city yet, use the only
+ * city the service runs in, so the donor still gets requests from that city.
+ */
+const syncDonorPlace = async (user) => {
+  const last = Number(localStorage.getItem(PLACE_SYNC_KEY) || 0);
+  if (Date.now() - last < PLACE_SYNC_MS) return;
+  localStorage.setItem(PLACE_SYNC_KEY, String(Date.now()));
+
+  const coords = await new Promise((resolve) => {
+    if (!navigator.geolocation) return resolve(null);
+    navigator.geolocation.getCurrentPosition(
+      (pos) => resolve(pos.coords),
+      () => resolve(null),
+      { enableHighAccuracy: false, timeout: 15000, maximumAge: 10 * 60 * 1000 }
+    );
+  });
+  try {
+    if (coords) {
+      await axiosInstance.put('/api/users/location', { latitude: coords.latitude, longitude: coords.longitude });
+      return;
+    }
+    if (!user?.cityId) {
+      const res = await axiosInstance.get('/api/cities');
+      const cities = res.data?.data || [];
+      if (cities.length === 1) await axiosInstance.put('/api/users/city', { cityId: cities[0].id });
+    }
+  } catch {
+    localStorage.removeItem(PLACE_SYNC_KEY); // try again next visit
+  }
+};
 
 const groupLabel = (g) => (g ? String(g).replace('_POSITIVE', '+').replace('_NEGATIVE', '-') : '?');
 
@@ -39,7 +76,6 @@ export default function DonorSosPopup() {
       const now = Date.now();
       const fresh = (res.data?.data || []).filter(
         (r) =>
-          r.urgency === 'URGENT' &&
           r.myResponseStatus === 'PENDING' &&
           !seen.current.has(r.requestId) &&
           (!r.createdAt || now - new Date(r.createdAt).getTime() < MAX_AGE_MS)
@@ -54,7 +90,7 @@ export default function DonorSosPopup() {
 
   useEffect(() => {
     if (!donor) return undefined;
-    check();
+    syncDonorPlace(user).finally(check);
     const timer = setInterval(() => document.visibilityState === 'visible' && check(), POLL_MS);
     const onShow = () => document.visibilityState === 'visible' && check();
     document.addEventListener('visibilitychange', onShow);
@@ -62,6 +98,7 @@ export default function DonorSosPopup() {
       clearInterval(timer);
       document.removeEventListener('visibilitychange', onShow);
     };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [donor, check]);
 
   const current = queue[0];
@@ -87,7 +124,7 @@ export default function DonorSosPopup() {
       <div className="w-full max-w-sm rounded-[28px] bg-white p-6 text-center shadow-2xl">
         <div className="flex items-center justify-between">
           <span className="inline-flex items-center gap-1.5 rounded-full bg-red-600 px-3 py-1.5 text-xs font-black tracking-wider text-white">
-            <AlertCircle className="h-4 w-4" /> SOS ALERT
+            <AlertCircle className="h-4 w-4" /> {current.urgency === 'URGENT' ? 'SOS ALERT' : 'BLOOD REQUEST'}
           </span>
           {queue.length > 1 && <span className="text-xs font-bold text-slate-500">+{queue.length - 1} more</span>}
         </div>
@@ -97,10 +134,10 @@ export default function DonorSosPopup() {
         </div>
 
         <h2 id="sos-title" className="mt-4 text-2xl font-black text-slate-900">
-          {groupLabel(current.bloodGroup)} {what} needed now
+          {groupLabel(current.bloodGroup)} {what} needed{current.urgency === 'URGENT' ? ' now' : ''}
         </h2>
         <p className="mt-1 text-sm font-bold text-slate-600">
-          {current.unitsNeeded ? `${current.unitsNeeded} unit(s)` : 'Urgent'}
+          {current.unitsNeeded ? `${current.unitsNeeded} unit(s)` : current.urgency === 'URGENT' ? 'Urgent' : ''}
           {current.distanceKm != null && ` · ${Number(current.distanceKm).toFixed(1)} km away`}
         </p>
 

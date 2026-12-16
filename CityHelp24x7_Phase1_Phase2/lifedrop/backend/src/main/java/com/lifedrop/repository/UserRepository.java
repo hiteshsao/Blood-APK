@@ -48,6 +48,8 @@ public interface UserRepository extends JpaRepository<User, Long> {
 
     /**
      * Native Haversine query to find eligible nearby donors with distance projection.
+     * A donor who never shared a location (e.g. signed up on the website) is placed at the
+     * centre of their chosen city, so they still get requests from their city.
      */
     @Query(value = """
         SELECT u.id AS id,
@@ -58,25 +60,26 @@ public interface UserRepository extends JpaRepository<User, Long> {
                u.longitude AS longitude,
                u.last_donated_date AS lastDonatedDate,
                (6371.0 * acos(least(1.0, greatest(-1.0,
-                   cos(radians(:lat)) * cos(radians(u.latitude)) *
-                   cos(radians(u.longitude) - radians(:lng)) +
-                   sin(radians(:lat)) * sin(radians(u.latitude))
+                   cos(radians(:lat)) * cos(radians(COALESCE(u.latitude, c.latitude))) *
+                   cos(radians(COALESCE(u.longitude, c.longitude)) - radians(:lng)) +
+                   sin(radians(:lat)) * sin(radians(COALESCE(u.latitude, c.latitude)))
                )))) AS distance
         FROM users u
+        LEFT JOIN cities c ON c.id = u.city_id
         WHERE u.donor_enabled = true
           AND u.active = true
           AND u.available = true
           AND u.id <> :excludeUserId
           AND u.blood_group IN (:groups)
-          AND u.latitude IS NOT NULL
-          AND u.longitude IS NOT NULL
+          AND COALESCE(u.latitude, c.latitude) IS NOT NULL
+          AND COALESCE(u.longitude, c.longitude) IS NOT NULL
           AND (u.last_donated_date IS NULL OR u.last_donated_date <= :eligibleBefore)
           AND (u.last_platelet_date IS NULL OR u.last_platelet_date <= :plateletBefore)
           AND (:platelets = false OR u.can_donate_platelets = true)
           AND (6371.0 * acos(least(1.0, greatest(-1.0,
-                   cos(radians(:lat)) * cos(radians(u.latitude)) *
-                   cos(radians(u.longitude) - radians(:lng)) +
-                   sin(radians(:lat)) * sin(radians(u.latitude))
+                   cos(radians(:lat)) * cos(radians(COALESCE(u.latitude, c.latitude))) *
+                   cos(radians(COALESCE(u.longitude, c.longitude)) - radians(:lng)) +
+                   sin(radians(:lat)) * sin(radians(COALESCE(u.latitude, c.latitude)))
                )))) < :radiusKm
         ORDER BY distance ASC
         """, nativeQuery = true)
@@ -103,26 +106,27 @@ public interface UserRepository extends JpaRepository<User, Long> {
                u.longitude AS longitude,
                u.last_donated_date AS lastDonatedDate,
                (6371.0 * acos(least(1.0, greatest(-1.0,
-                   cos(radians(:lat)) * cos(radians(u.latitude)) *
-                   cos(radians(u.longitude) - radians(:lng)) +
-                   sin(radians(:lat)) * sin(radians(u.latitude))
+                   cos(radians(:lat)) * cos(radians(COALESCE(u.latitude, c.latitude))) *
+                   cos(radians(COALESCE(u.longitude, c.longitude)) - radians(:lng)) +
+                   sin(radians(:lat)) * sin(radians(COALESCE(u.latitude, c.latitude)))
                )))) AS distance
         FROM users u
+        LEFT JOIN cities c ON c.id = u.city_id
         WHERE u.donor_enabled = true
           AND u.active = true
           AND u.available = true
           AND u.id <> :excludeUserId
           AND u.blood_group IN (:groups)
-          AND u.latitude IS NOT NULL
-          AND u.longitude IS NOT NULL
+          AND COALESCE(u.latitude, c.latitude) IS NOT NULL
+          AND COALESCE(u.longitude, c.longitude) IS NOT NULL
           AND (u.last_donated_date IS NULL OR u.last_donated_date <= :eligibleBefore)
           AND (u.last_platelet_date IS NULL OR u.last_platelet_date <= :plateletBefore)
           AND (:platelets = false OR u.can_donate_platelets = true)
           AND u.city_id = :cityId
           AND (6371.0 * acos(least(1.0, greatest(-1.0,
-                   cos(radians(:lat)) * cos(radians(u.latitude)) *
-                   cos(radians(u.longitude) - radians(:lng)) +
-                   sin(radians(:lat)) * sin(radians(u.latitude))
+                   cos(radians(:lat)) * cos(radians(COALESCE(u.latitude, c.latitude))) *
+                   cos(radians(COALESCE(u.longitude, c.longitude)) - radians(:lng)) +
+                   sin(radians(:lat)) * sin(radians(COALESCE(u.latitude, c.latitude)))
                )))) < :radiusKm
         ORDER BY distance ASC
         """, nativeQuery = true)

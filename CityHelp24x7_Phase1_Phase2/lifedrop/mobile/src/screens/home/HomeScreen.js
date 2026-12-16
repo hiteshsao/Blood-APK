@@ -42,6 +42,7 @@ export const HomeScreen = ({ navigation }) => {
   const [cityOpen, setCityOpen] = useState(false);
   const [activeSos, setActiveSos] = useState(null);
   const [incomingCount, setIncomingCount] = useState(0);
+  const [eligibility, setEligibility] = useState(null);
   const [available, setAvailable] = useState(user?.available ?? true);
   const [savingAvailability, setSavingAvailability] = useState(false);
   const [refreshing, setRefreshing] = useState(false);
@@ -74,8 +75,14 @@ export const HomeScreen = ({ navigation }) => {
       } catch {
         setIncomingCount(0);
       }
+      try {
+        setEligibility(await requestApi.getEligibility());
+      } catch {
+        setEligibility(null);
+      }
     } else {
       setIncomingCount(0);
+      setEligibility(null);
     }
   }, [donor]);
 
@@ -145,13 +152,25 @@ export const HomeScreen = ({ navigation }) => {
     </TouchableOpacity>
   ) : null;
 
+  // Right after a donation the body needs rest; the server sends no requests until then.
+  const resting = donor && eligibility && eligibility.eligible === false;
+  const nextDate = resting && eligibility.nextEligibleDate
+    ? new Date(eligibility.nextEligibleDate).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' })
+    : null;
+
   const donorStrip = donor ? (
     <View style={styles.bloodDonorRow}>
-      <View style={[styles.statusDot, { backgroundColor: available ? colors.success : colors.lightMuted }]} />
+      <View style={[styles.statusDot, { backgroundColor: available && !resting ? colors.success : colors.lightMuted }]} />
       <View style={{ flex: 1 }}>
-        <Text style={styles.donorTitle}>{available ? 'You are available to donate' : 'Donor mode is OFF'}</Text>
+        <Text style={styles.donorTitle}>
+          {!available ? 'Donor mode is OFF' : resting ? 'Resting after your donation' : 'You are available to donate'}
+        </Text>
         <Text style={styles.donorSub}>
-          {available ? 'Nearby patients can reach you.' : 'Turn ON to get request alerts.'}
+          {!available
+            ? 'Turn ON to get request alerts.'
+            : resting
+              ? `Thank you! New requests reach you again${nextDate ? ` from ${nextDate}` : ''}${eligibility.daysRemaining ? ` (${eligibility.daysRemaining} days)` : ''}.`
+              : 'Nearby patients can reach you.'}
         </Text>
       </View>
       <Switch

@@ -7,11 +7,14 @@ import { useAuth } from '../context/AuthContext';
 import { isDonorUser } from '../utils/userRoles';
 import { navigate } from '../navigation/navigationRef';
 import { typeLabel } from './RequestTypeToggle';
+import { useLocation } from '../hooks/useLocation';
 
 /**
- * Full-screen SOS alert for donors.
- * Opens when an urgent push arrives while the app is open, and also from polling
+ * Full-screen blood request alert for donors (red SOS style when urgent).
+ * Opens when a new-request push arrives while the app is open, and also from polling
  * the donor feed (every 30 s and when the app comes back), so it works even before FCM is set up.
+ * It also keeps the donor's location fresh on the server (every 30 min), which is how
+ * the server finds donors near a patient.
  */
 
 const SEEN_KEY = 'mcz_sos_seen';
@@ -53,6 +56,7 @@ const normalize = (d) => ({
   bloodGroup: groupLabel(d.bloodGroup),
   requestType: d.requestType || 'BLOOD',
   units: d.units ?? d.unitsNeeded,
+  urgent: d.urgency === 'URGENT',
   hospital: d.hospital,
   mohalla: d.mohalla || d.city,
   distanceKm: d.distanceKm,
@@ -62,6 +66,7 @@ const normalize = (d) => ({
 export default function SosAlertPopup() {
   const { user, isAuthenticated } = useAuth();
   const donor = isAuthenticated && isDonorUser(user);
+  useLocation({ autoSyncDonor: true });
   const [queue, setQueue] = useState([]);
   const seenRef = useRef(null);
 
@@ -85,7 +90,7 @@ export default function SosAlertPopup() {
     };
   }, [donor, enqueue]);
 
-  // Polling fallback: urgent, still-pending requests in my feed
+  // Polling fallback: new, still-pending requests in my feed
   useEffect(() => {
     if (!donor) return undefined;
     let alive = true;
@@ -95,7 +100,7 @@ export default function SosAlertPopup() {
         if (!alive) return;
         const now = Date.now();
         rows
-          .filter((r) => r.urgency === 'URGENT' && r.myResponseStatus === 'PENDING')
+          .filter((r) => r.myResponseStatus === 'PENDING')
           .filter((r) => !r.createdAt || now - new Date(r.createdAt).getTime() < MAX_AGE_MS)
           .forEach(enqueue);
       } catch {
@@ -136,11 +141,11 @@ export default function SosAlertPopup() {
   return (
     <Modal visible transparent animationType="fade" statusBarTranslucent onRequestClose={() => close(false)}>
       <View style={styles.backdrop}>
-        <View style={styles.card} accessibilityRole="alert" accessibilityLabel={`SOS. ${current.bloodGroup} ${what} needed`}>
+        <View style={styles.card} accessibilityRole="alert" accessibilityLabel={`${current.urgent ? 'SOS. ' : ''}${current.bloodGroup} ${what} needed`}>
           <View style={styles.header}>
             <View style={styles.sosPill}>
               <Ionicons name="alert-circle" size={16} color="#fff" />
-              <Text style={styles.sosText}>SOS ALERT</Text>
+              <Text style={styles.sosText}>{current.urgent ? 'SOS ALERT' : 'BLOOD REQUEST'}</Text>
             </View>
             {queue.length > 1 && <Text style={styles.more}>+{queue.length - 1} more</Text>}
           </View>
@@ -150,10 +155,10 @@ export default function SosAlertPopup() {
           </View>
 
           <Text style={styles.title}>
-            {current.bloodGroup} {what} needed now
+            {current.bloodGroup} {what} needed{current.urgent ? ' now' : ''}
           </Text>
           <Text style={styles.units}>
-            {current.units ? `${current.units} unit(s)` : 'Urgent'}
+            {current.units ? `${current.units} unit(s)` : current.urgent ? 'Urgent' : ''}
             {current.distanceKm != null ? `  ·  ${Number(current.distanceKm).toFixed(1)} km away` : ''}
           </Text>
 

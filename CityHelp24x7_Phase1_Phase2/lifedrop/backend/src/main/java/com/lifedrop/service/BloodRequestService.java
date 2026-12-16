@@ -445,14 +445,14 @@ public class BloodRequestService {
     public int matchOpenRequestsForDonor(Long donorId) {
         User donor = userRepository.findById(donorId).orElse(null);
         if (donor == null || !Boolean.TRUE.equals(donor.getDonorEnabled()) || donor.getBloodGroup() == null
-                || donor.getLatitude() == null || donor.getLongitude() == null) {
+                || donorPoint(donor) == null) {
             return 0;
         }
         int linked = 0;
         for (BloodRequest req : bloodRequestRepository.findByStatus(RequestStatus.PENDING)) {
             if (req.getRecipient() != null && donorId.equals(req.getRecipient().getId())) continue;
             if (!com.lifedrop.util.BloodCompatibility.isCompatible(donor.getBloodGroup(), req.getBloodGroup())) continue;
-            Double km = calculateDistanceBetween(donor, req);
+            Double km = matchingDistance(donor, req);
             double radius = req.getRadiusKm() != null ? req.getRadiusKm() : 10.0;
             if (km == null || km > radius) continue;
             if (requestResponseRepository.existsByRequestIdAndDonorId(req.getId(), donorId)) continue;
@@ -812,15 +812,50 @@ public class BloodRequestService {
         return donor;
     }
 
+    /** Distance shown to the donor: only from a location they shared (a city centre would show a fake "0 km"). */
     private Double calculateDistanceBetween(User donor, BloodRequest req) {
-        if (donor.getLatitude() != null && donor.getLongitude() != null &&
-                req.getLatitude() != null && req.getLongitude() != null) {
-            double dist = DistanceCalculator.calculateDistance(
-                    donor.getLatitude(), donor.getLongitude(),
-                    req.getLatitude(), req.getLongitude()
-            );
-            return DistanceCalculator.roundToOneDecimal(dist);
+        if (donor.getLatitude() == null || donor.getLongitude() == null) {
+            return null;
         }
-        return null;
+        return matchingDistance(donor, req);
+    }
+
+    /** Distance used to decide a match: shared location, else the donor's city centre. */
+    private Double matchingDistance(User donor, BloodRequest req) {
+        if (req.getLatitude() == null || req.getLongitude() == null) {
+            return null;
+        }
+        double[] point = donorPoint(donor);
+        if (point == null) {
+            return null;
+        }
+        double dist = DistanceCalculator.calculateDistance(point[0], point[1], req.getLatitude(), req.getLongitude());
+        return DistanceCalculator.roundToOneDecimal(dist);
+    }
+
+    /** Optional so hand-built services in unit tests keep working. */
+    private com.lifedrop.repository.CityRepository cityRepository;
+
+    @org.springframework.beans.factory.annotation.Autowired(required = false)
+    void setCityRepository(com.lifedrop.repository.CityRepository cityRepository) {
+        this.cityRepository = cityRepository;
+    }
+
+    /**
+     * Where a donor is for matching: their last shared location, else the centre of their chosen
+     * city (website donors who never shared a location), else null. Same rule as the SQL search.
+     */
+    private double[] donorPoint(User donor) {
+        if (donor.getLatitude() != null && donor.getLongitude() != null) {
+            return new double[]{donor.getLatitude(), donor.getLongitude()};
+        }
+        Long cityId = donor.getCityId();
+        if (cityId == null || cityRepository == null) {
+            return null;
+        }
+        return cityRepository.findById(cityId)
+                .filter(c -> c.getLatitude() != null && c.getLongitude() != null)
+                .map(c -> new double[]{c.getLatitude(), c.getLongitude()})
+                .orElse(null);
     }
 }

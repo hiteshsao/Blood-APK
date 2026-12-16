@@ -446,6 +446,63 @@ class BloodRequestFlowIntegrationTest {
                 .andExpect(jsonPath("$.data", hasSize(0)));
     }
 
+    @Autowired
+    private com.lifedrop.repository.CityRepository cityRepository;
+
+    @Test
+    @DisplayName("Website donor with no shared location is matched by their city, at creation and later")
+    void testDonorWithoutLocationMatchedByCity() throws Exception {
+        com.lifedrop.entity.City city = cityRepository.save(com.lifedrop.entity.City.builder()
+                .name("Fallbackpur " + System.nanoTime())
+                .state("Test")
+                .latitude(centerLat)
+                .longitude(centerLng)
+                .build());
+        // Donor 2 signed up on the website: no location, only a city
+        donor2.setLatitude(null);
+        donor2.setLongitude(null);
+        donor2.setCityRef(city);
+        userRepository.save(donor2);
+        // A donor with neither location nor city cannot be placed and is not matched
+        donor1.setLatitude(null);
+        donor1.setLongitude(null);
+        userRepository.save(donor1);
+
+        CreateBloodRequestDto createDto = CreateBloodRequestDto.builder()
+                .patientName("City Match")
+                .mohalla("Chakradhar Nagar")
+                .bloodGroup(BloodGroup.A_POSITIVE)
+                .unitsNeeded(1)
+                .urgency(Urgency.NORMAL)
+                .city("Delhi")
+                .latitude(centerLat)
+                .longitude(centerLng)
+                .radiusKm(10.0)
+                .build();
+        MvcResult result = mockMvc.perform(post("/api/recipient/requests")
+                        .header("Authorization", "Bearer " + recipientToken)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(objectMapper.writeValueAsString(createDto)))
+                .andExpect(status().isCreated())
+                .andExpect(jsonPath("$.data.matchedDonorCount").value(1))
+                .andReturn();
+        long reqId = objectMapper.readTree(result.getResponse().getContentAsString()).get("data").get("id").asLong();
+
+        mockMvc.perform(get("/api/donor/requests").header("Authorization", "Bearer " + donor2Token))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.data", hasSize(1)))
+                .andExpect(jsonPath("$.data[0].requestId").value(reqId));
+        mockMvc.perform(get("/api/donor/requests").header("Authorization", "Bearer " + donor1Token))
+                .andExpect(jsonPath("$.data", hasSize(0)));
+
+        // Late matching also uses the city: a second city donor who turns on donating afterwards
+        donor1.setCityRef(city);
+        userRepository.save(donor1);
+        mockMvc.perform(get("/api/donor/requests").header("Authorization", "Bearer " + donor1Token))
+                .andExpect(jsonPath("$.data", hasSize(1)))
+                .andExpect(jsonPath("$.data[0].requestId").value(reqId));
+    }
+
     @Test
     @DisplayName("Completing request fails if request is not in ACCEPTED status")
     void testCompleteFailsIfNotAccepted() throws Exception {
