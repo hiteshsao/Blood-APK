@@ -170,24 +170,24 @@ export default function DonorDashboard() {
         
         {/* Top Header Card */}
         <div className="bg-white rounded-3xl p-6 sm:p-8 shadow-sm border border-slate-200 flex flex-col md:flex-row items-start md:items-center justify-between gap-6">
-          <div className="flex items-center gap-5">
-            <div className="w-16 h-16 rounded-2xl bg-gradient-to-br from-red-600 to-red-800 flex items-center justify-center text-white font-black text-2xl shadow-md">
+          <div className="flex items-center gap-4 sm:gap-5 w-full min-w-0">
+            <div className="w-14 h-14 sm:w-16 sm:h-16 shrink-0 rounded-2xl bg-gradient-to-br from-red-600 to-red-800 flex items-center justify-center text-white font-black text-2xl shadow-md">
               {user?.bloodGroup?.replace('_POSITIVE', '+').replace('_NEGATIVE', '-') || <Droplet className="w-8 h-8" />}
             </div>
-            <div>
-              <div className="flex items-center gap-2">
-                <h1 className="text-2xl sm:text-3xl font-extrabold text-navy-900 tracking-tight">
+            <div className="min-w-0 flex-1">
+              <div className="flex flex-wrap items-center gap-2">
+                <h1 className="text-xl sm:text-3xl font-extrabold text-navy-900 tracking-tight break-words">
                   Welcome, {user?.name || 'Donor'}
                 </h1>
                 <span className="text-xs font-bold px-2.5 py-0.5 rounded-full bg-red-100 text-red-800 uppercase tracking-wider">
                   Voluntary Donor
                 </span>
               </div>
-              <p className="text-slate-500 text-sm mt-1 flex items-center gap-2">
-                <MapPin className="w-4 h-4 text-slate-400" />
+              <p className="text-slate-500 text-xs sm:text-sm mt-1 flex flex-wrap items-center gap-x-2">
+                <MapPin className="w-4 h-4 text-slate-400 shrink-0" />
                 <span>{user?.city || LAUNCH_AREA.city}</span>
                 <span>•</span>
-                <span>{user?.email}</span>
+                <span className="break-all">{user?.email}</span>
               </p>
             </div>
           </div>
@@ -221,10 +221,10 @@ export default function DonorDashboard() {
 
         {/* Eligibility Card */}
         <div className="bg-white rounded-3xl p-6 sm:p-8 shadow-sm border border-slate-200">
-          <div className="flex items-center justify-between mb-4 pb-3 border-b border-slate-100">
+          <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1 mb-4 pb-3 border-b border-slate-100">
             <div className="flex items-center gap-2.5">
-              <Activity className="w-5 h-5 text-red-600" />
-              <h2 className="text-lg font-bold text-navy-900">Medical Donation Eligibility</h2>
+              <Activity className="w-5 h-5 text-red-600 shrink-0" />
+              <h2 className="text-base sm:text-lg font-bold text-navy-900">Medical Donation Eligibility</h2>
             </div>
             <span className="text-xs font-bold text-slate-400">90-Day Clinical Recovery Rule</span>
           </div>
@@ -288,8 +288,8 @@ export default function DonorDashboard() {
 
         {/* Incoming Requests Section */}
         <div className="space-y-4">
-          <div className="flex items-center justify-between">
-            <div>
+          <div className="flex items-start justify-between gap-3">
+            <div className="min-w-0">
               <h2 className="text-xl sm:text-2xl font-extrabold text-navy-900 tracking-tight">
                 Incoming Emergency Requests
               </h2>
@@ -297,7 +297,7 @@ export default function DonorDashboard() {
                 Compatible patient blood requests dispatched to your location.
               </p>
             </div>
-            <span className="text-xs font-black bg-red-100 text-red-800 px-3 py-1 rounded-full">
+            <span className="shrink-0 whitespace-nowrap text-xs font-black bg-red-100 text-red-800 px-3 py-1 rounded-full">
               {incomingRequests.length} Pending
             </span>
           </div>

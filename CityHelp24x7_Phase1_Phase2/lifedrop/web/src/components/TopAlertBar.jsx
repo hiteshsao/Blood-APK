@@ -10,21 +10,21 @@ export default function TopAlertBar() {
           <span className="w-1.5 h-1.5 rounded-full bg-white -ml-3"></span>
           LIVE
         </span>
-        <span className="flex items-center gap-1.5">
-          <span>Medical emergency? Call</span>
+        <span className="flex items-center gap-1.5 whitespace-nowrap">
+          <span><span className="hidden sm:inline">Medical emergency? </span>Call</span>
           <a
             href="tel:112"
             className="underline underline-offset-2 hover:text-red-100 transition-colors inline-flex items-center gap-0.5 font-black"
           >
             <PhoneCall className="w-3 h-3" />
-            112 (Emergency)
+            112<span className="hidden sm:inline">&nbsp;(Emergency)</span>
           </a>
           <span>/</span>
           <a
             href="tel:108"
             className="underline underline-offset-2 hover:text-red-100 transition-colors inline-flex items-center gap-0.5 font-black"
           >
-            108 (Ambulance)
+            108<span className="hidden sm:inline">&nbsp;(Ambulance)</span>
           </a>
         </span>
       </div>

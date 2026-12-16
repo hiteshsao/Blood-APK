@@ -48,9 +48,9 @@ const errMsg = (e, f) => e?.response?.data?.message || f;
 function Card({ label, value, tone = 'brand' }) {
   const tones = { brand: 'text-brand-700', amber: 'text-amber-600', green: 'text-emerald-600', slate: 'text-slate-700' };
   return (
-    <div className="bg-white rounded-2xl border border-slate-100 shadow-card-soft p-5">
-      <p className="text-xs font-bold uppercase tracking-wider text-slate-400">{label}</p>
-      <p className={`text-3xl font-extrabold mt-1 ${tones[tone]}`}>{value ?? '-'}</p>
+    <div className="h-full bg-white rounded-2xl border border-slate-100 shadow-card-soft p-4 sm:p-5">
+      <p className="text-[11px] sm:text-xs font-bold uppercase tracking-wider text-slate-400">{label}</p>
+      <p className={`text-2xl sm:text-3xl font-extrabold mt-1 ${tones[tone]}`}>{value ?? '-'}</p>
     </div>
   );
 }
@@ -71,12 +71,12 @@ function Overview({ goTo }) {
         <Card label="Lives helped" value={req.COMPLETED} tone="green" />
       </div>
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
-        <button type="button" onClick={() => goTo('businesses')} className="text-left">
+        <button type="button" onClick={() => goTo('businesses')} className="text-left h-full">
           <Card label="Businesses waiting" value={d.pendingBusinesses} tone="amber" />
         </button>
         <Card label="Owner-managed businesses" value={d.ownerBusinesses} tone="green" />
         <Card label="Directory listings" value={d.listings} tone="slate" />
-        <button type="button" onClick={() => goTo('reports')} className="text-left">
+        <button type="button" onClick={() => goTo('reports')} className="text-left h-full">
           <Card label="Reports" value={d.reports} tone={d.reports ? 'brand' : 'slate'} />
         </button>
       </div>
@@ -276,7 +276,30 @@ function UsersTab() {
         <button className="bg-brand-700 text-white text-sm font-bold px-4 py-2 rounded-lg">Search</button>
       </form>
       {!data ? <Loading /> : data.content.length === 0 ? <Empty>No users found.</Empty> : (
-        <div className="bg-white rounded-2xl border border-slate-100 shadow-card-soft overflow-x-auto">
+        <div className="bg-white rounded-2xl border border-slate-100 shadow-card-soft overflow-hidden">
+          {/* Phones: one card per user, Block button always in view */}
+          <ul className="lg:hidden divide-y divide-slate-100">
+            {data.content.map((u) => (
+              <li key={u.id} className="p-4 flex items-start justify-between gap-3">
+                <div className="min-w-0">
+                  <p className="font-bold text-navy-900 break-words">{u.name}</p>
+                  <p className="text-xs text-slate-600 break-all">{u.email}</p>
+                  <p className="text-xs text-slate-500">{u.phone}{u.city ? ` · ${u.city}` : ''}</p>
+                  <div className="mt-1.5 flex flex-wrap items-center gap-2">
+                    {u.role === 'ADMIN' ? <Pill value="ADMIN" /> : u.donor ? <span className="text-xs font-bold text-brand-700">Donor {bg(u.bloodGroup)}</span> : <span className="text-xs text-slate-500">User</span>}
+                    {u.active ? <Pill value="ACTIVE" /> : <Pill value="BLOCKED" />}
+                    <span className="text-[11px] text-slate-400">Joined {fmtDate(u.createdAt)}</span>
+                  </div>
+                </div>
+                {u.role !== 'ADMIN' && (
+                  <button type="button" onClick={() => toggle(u)} className={`shrink-0 inline-flex items-center gap-1 text-xs font-bold px-2.5 py-1.5 rounded-lg ${u.active ? 'text-red-700 border border-red-200 hover:bg-red-50' : 'bg-emerald-600 text-white'}`}>
+                    {u.active ? <><Ban className="w-3.5 h-3.5" /> Block</> : <><Unlock className="w-3.5 h-3.5" /> Unblock</>}
+                  </button>
+                )}
+              </li>
+            ))}
+          </ul>
+          <div className="hidden lg:block overflow-x-auto">
           <table className="w-full text-sm">
             <thead className="bg-slate-50 text-left text-xs uppercase tracking-wider text-slate-500">
               <tr>
@@ -306,6 +329,7 @@ function UsersTab() {
               ))}
             </tbody>
           </table>
+          </div>
           <div className="flex items-center justify-between px-4 py-3 text-sm text-slate-500 border-t border-slate-100">
             <span>{data.totalElements} users</span>
             <div className="flex gap-2">
@@ -486,6 +510,12 @@ function DirectoryAdmin() {
     }
   };
 
+  const editListing = (l) => setForm({
+    id: l.id, categoryId: String(l.categoryId), name: l.name, mohalla: l.mohalla || '', address: l.address || '',
+    phones: l.phones || '', whatsapp: l.whatsapp || '', hours: l.hours || '', description: l.description || '',
+    verified: l.verified, featured: l.featured,
+  });
+
   const feature = async (l) => {
     try {
       await axiosInstance.put(`/api/admin/directory/listings/${l.id}/${l.featured ? 'unfeature' : 'feature'}`);
@@ -572,7 +602,36 @@ function DirectoryAdmin() {
       <AreasManager areas={areas} reload={loadAreas} />
 
       {!data ? <Loading /> : data.content.length === 0 ? <Empty>No listings found.</Empty> : (
-        <div className="bg-white rounded-2xl border border-slate-100 shadow-card-soft overflow-x-auto">
+        <div className="bg-white rounded-2xl border border-slate-100 shadow-card-soft overflow-hidden">
+          {/* Phones: one card per listing with its actions */}
+          <ul className="lg:hidden divide-y divide-slate-100">
+            {data.content.map((l) => (
+              <li key={l.id} className={`p-4 ${l.active ? '' : 'opacity-50'}`}>
+                <div className="flex items-start justify-between gap-3">
+                  <div className="min-w-0">
+                    <p className="font-bold text-navy-900 break-words">
+                      {l.name}{l.verified && <CheckCircle2 className="inline w-4 h-4 text-emerald-600 ml-1" />}
+                      {l.featured && <Star className="inline w-4 h-4 text-amber-500 ml-1" />}
+                    </p>
+                    <p className="text-xs text-slate-600">{l.categoryName}{l.claimed && <span className="ml-1 font-bold text-emerald-700">· Owner managed</span>}</p>
+                    <p className="text-xs text-slate-500 break-words">{l.mohalla && <b className="text-slate-700">{l.mohalla}. </b>}{l.address}</p>
+                    <p className="text-xs text-slate-600">{l.phones || '-'}</p>
+                  </div>
+                  {l.active ? <Pill value="ACTIVE" /> : <Pill value="HIDDEN" />}
+                </div>
+                <div className="mt-2 flex gap-1">
+                  <button type="button" title="Edit" onClick={() => editListing(l)} className="p-2 rounded-lg border border-slate-200"><Pencil className="w-4 h-4 text-slate-600" /></button>
+                  <button type="button" title={l.featured ? 'Remove from top' : 'Pin to top'} onClick={() => feature(l)} className="p-2 rounded-lg border border-slate-200">
+                    <Star className={`w-4 h-4 ${l.featured ? 'text-amber-500 fill-amber-400' : 'text-slate-500'}`} />
+                  </button>
+                  <button type="button" title={l.active ? 'Hide' : 'Show'} onClick={() => toggle(l)} className="p-2 rounded-lg border border-slate-200">
+                    {l.active ? <EyeOff className="w-4 h-4 text-red-600" /> : <Eye className="w-4 h-4 text-emerald-600" />}
+                  </button>
+                </div>
+              </li>
+            ))}
+          </ul>
+          <div className="hidden lg:block overflow-x-auto">
           <table className="w-full text-sm">
             <thead className="bg-slate-50 text-left text-xs uppercase tracking-wider text-slate-500">
               <tr>
@@ -596,11 +655,7 @@ function DirectoryAdmin() {
                     <button
                       type="button"
                       title="Edit"
-                      onClick={() => setForm({
-                        id: l.id, categoryId: String(l.categoryId), name: l.name, mohalla: l.mohalla || '', address: l.address || '',
-                        phones: l.phones || '', whatsapp: l.whatsapp || '', hours: l.hours || '', description: l.description || '',
-                        verified: l.verified, featured: l.featured,
-                      })}
+                      onClick={() => editListing(l)}
                       className="p-1.5 rounded-lg hover:bg-slate-100"
                     >
                       <Pencil className="w-4 h-4 text-slate-600" />
@@ -616,6 +671,7 @@ function DirectoryAdmin() {
               ))}
             </tbody>
           </table>
+          </div>
           <div className="flex items-center justify-between px-4 py-3 text-sm text-slate-500 border-t border-slate-100">
             <span>{data.totalElements} listings</span>
             <div className="flex gap-2">
