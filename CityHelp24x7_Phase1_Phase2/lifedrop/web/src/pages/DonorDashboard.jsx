@@ -1,4 +1,5 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
+import useLiveRefresh from '../utils/useLiveRefresh';
 import { Link, useLocation } from 'react-router-dom';
 import {
   Droplet,
@@ -43,11 +44,13 @@ export default function DonorDashboard() {
 
   // Opened from the SOS popup (#req-ID): bring that request into view once loaded
   const { hash } = useLocation();
+  const scrolledFor = useRef(null); // scroll once per link, not on every live refresh
   useEffect(() => {
     const id = hash.slice(1);
-    if (!loadingRequests && id.startsWith('req-')) {
+    if (!loadingRequests && id.startsWith('req-') && scrolledFor.current !== hash) {
       const el = document.getElementById(id);
       if (el) {
+        scrolledFor.current = hash;
         el.scrollIntoView({ behavior: 'smooth', block: 'center' });
         el.classList.add('ring-4', 'ring-red-300');
       }
@@ -60,8 +63,15 @@ export default function DonorDashboard() {
     fetchHistory();
   }, []);
 
-  async function fetchEligibility() {
-    setLoadingEligibility(true);
+  // Keep incoming requests and history live without showing the loader again
+  useLiveRefresh(() => {
+    fetchEligibility(true);
+    fetchIncomingRequests(true);
+    fetchHistory(true);
+  });
+
+  async function fetchEligibility(silent = false) {
+    if (!silent) setLoadingEligibility(true);
     try {
       const res = await axiosInstance.get('/api/donor/eligibility');
       if (res.data?.data) {
@@ -74,8 +84,8 @@ export default function DonorDashboard() {
     }
   }
 
-  async function fetchIncomingRequests() {
-    setLoadingRequests(true);
+  async function fetchIncomingRequests(silent = false) {
+    if (!silent) setLoadingRequests(true);
     try {
       const res = await axiosInstance.get('/api/donor/requests');
       if (res.data?.data) {
@@ -85,14 +95,15 @@ export default function DonorDashboard() {
         setIncomingRequests([]);
       }
     } catch (err) {
-      setIncomingRequests([]);
+      // A failed background refresh keeps the list on screen
+      if (!silent) setIncomingRequests([]);
     } finally {
       setLoadingRequests(false);
     }
   }
 
-  async function fetchHistory() {
-    setLoadingHistory(true);
+  async function fetchHistory(silent = false) {
+    if (!silent) setLoadingHistory(true);
     try {
       const res = await axiosInstance.get('/api/donor/history');
       if (res.data?.data) {
@@ -101,7 +112,7 @@ export default function DonorDashboard() {
         setHistory([]);
       }
     } catch (err) {
-      setHistory([]);
+      if (!silent) setHistory([]);
     } finally {
       setLoadingHistory(false);
     }

@@ -24,6 +24,8 @@ public class NotificationResponseDto {
     private Long relatedRequestId;
     private boolean read;
     private LocalDateTime createdAt;
+    /** Seconds since it was created, measured by the server so time zones do not matter. */
+    private Long ageSeconds;
 
     public static NotificationResponseDto fromEntity(Notification entity) {
         if (entity == null) {
@@ -36,6 +38,8 @@ public class NotificationResponseDto {
                 .type(entity.getType())
                 .relatedRequestId(entity.getRelatedRequestId())
                 .read(entity.isRead())
+                .ageSeconds(entity.getCreatedAt() == null ? null
+                        : java.time.Duration.between(entity.getCreatedAt(), LocalDateTime.now()).getSeconds())
                 .createdAt(entity.getCreatedAt())
                 .build();
     }

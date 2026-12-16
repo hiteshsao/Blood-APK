@@ -504,7 +504,7 @@ class BloodRequestFlowIntegrationTest {
     }
 
     @Test
-    @DisplayName("Completing request fails if request is not in ACCEPTED status")
+    @DisplayName("A PENDING request can be completed once (blood arranged elsewhere)")
     void testCompleteFailsIfNotAccepted() throws Exception {
         CreateBloodRequestDto createDto = CreateBloodRequestDto.builder()
                 .patientName("Simran Verma")
@@ -526,7 +526,13 @@ class BloodRequestFlowIntegrationTest {
 
         long reqId = objectMapper.readTree(result.getResponse().getContentAsString()).get("data").get("id").asLong();
 
-        // While still PENDING, complete should fail with 400 Bad Request
+        // A PENDING request can be completed when blood was arranged elsewhere
+        mockMvc.perform(post("/api/recipient/requests/" + reqId + "/complete")
+                        .header("Authorization", "Bearer " + recipientToken))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.data.status").value("COMPLETED"));
+
+        // Completing it again is refused
         mockMvc.perform(post("/api/recipient/requests/" + reqId + "/complete")
                         .header("Authorization", "Bearer " + recipientToken))
                 .andExpect(status().isBadRequest())

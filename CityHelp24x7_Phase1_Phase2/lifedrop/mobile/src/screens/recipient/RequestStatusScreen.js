@@ -77,6 +77,26 @@ export const RequestStatusScreen = ({ route, navigation }) => {
     }
   };
 
+  // Blood arranged before any donor accepted: close the request as done
+  const handleArranged = async () => {
+    const ok = await confirmAsync(
+      'Blood arranged?',
+      'This marks the request finished and donors stop seeing it.',
+      'Yes, arranged'
+    );
+    if (!ok) return;
+    try {
+      setActing(true);
+      const completed = await recipientApi.completeRequest(requestId);
+      setRequest(completed);
+      Alert.alert('Done', 'Request closed. You can create a new one any time.');
+    } catch (err) {
+      Alert.alert('Error', err?.response?.data?.message || 'Failed to close request.');
+    } finally {
+      setActing(false);
+    }
+  };
+
   const handleComplete = async () => {
     const donorName = request?.acceptedDonor?.name || 'the donor';
     const what = typeLabel(request?.requestType).toLowerCase();
@@ -155,6 +175,8 @@ export const RequestStatusScreen = ({ route, navigation }) => {
   const isPending = request.status === 'PENDING';
   const isAccepted = request.status === 'ACCEPTED';
   const isCompleted = request.status === 'COMPLETED';
+  // Closed with "Blood arranged" before any donor accepted: no donation through the app
+  const arrangedElsewhere = isCompleted && !request.acceptedDonor;
   const isCancelled = request.status === 'CANCELLED';
 
   const matchedCount = request.matchedDonorCount != null ? request.matchedDonorCount : 0;
@@ -223,6 +245,8 @@ export const RequestStatusScreen = ({ route, navigation }) => {
                 ? `${matchedCount} Compatible Donors Notified`
                 : isAccepted
                 ? 'Donor Connected & Ready'
+                : isCompleted && !request.acceptedDonor
+                ? 'Blood Arranged, Request Closed'
                 : isCompleted
                 ? 'Donation Finished Successfully'
                 : 'Broadcast Stopped'}
@@ -328,10 +352,11 @@ export const RequestStatusScreen = ({ route, navigation }) => {
             <View style={styles.completedIconCircle}>
               <Ionicons name="heart" size={32} color={colors.primaryRed} />
             </View>
-            <Text style={styles.completedHeading}>Donation Completed! ❤️</Text>
+            <Text style={styles.completedHeading}>{arrangedElsewhere ? 'Request Closed' : 'Donation Completed! ❤️'}</Text>
             <Text style={styles.completedSubheading}>
-              {acceptedDonor?.name ? `Donor ${acceptedDonor.name} completed the blood donation.` : 'The donation was completed.'}{' '}
-              A life was saved with zero intermediaries. Thank you for using MyCityZone!
+              {arrangedElsewhere
+                ? 'You marked that blood was arranged. Waiting donors were told it is no longer needed.'
+                : `${acceptedDonor?.name ? `Donor ${acceptedDonor.name} completed the blood donation.` : 'The donation was completed.'} A life was saved with zero intermediaries. Thank you for using MyCityZone!`}
             </Text>
           </Card>
         )}
@@ -400,7 +425,7 @@ export const RequestStatusScreen = ({ route, navigation }) => {
                 <View
                   style={[
                     styles.timelineDot,
-                    (isAccepted || isCompleted)
+                    (isAccepted || (isCompleted && !arrangedElsewhere))
                       ? styles.timelineDotComplete
                       : isPending
                       ? styles.timelineDotPending
@@ -409,7 +434,7 @@ export const RequestStatusScreen = ({ route, navigation }) => {
                 >
                   <Ionicons
                     name={
-                      (isAccepted || isCompleted)
+                      (isAccepted || (isCompleted && !arrangedElsewhere))
                         ? 'checkmark'
                         : isCancelled
                         ? 'close'
@@ -432,6 +457,8 @@ export const RequestStatusScreen = ({ route, navigation }) => {
                 <Text style={styles.timelineStepDesc}>
                   {isAccepted
                     ? `${acceptedDonor?.name || 'A donor'} accepted this request! Contact details exchanged.`
+                    : arrangedElsewhere
+                    ? 'Not needed: blood was arranged elsewhere.'
                     : isCompleted
                     ? `Accepted by ${acceptedDonor?.name || 'donor'}.`
                     : isCancelled
@@ -463,7 +490,9 @@ export const RequestStatusScreen = ({ route, navigation }) => {
               <View style={styles.timelineContent}>
                 <Text style={styles.timelineStepTitle}>4. Donation Completed</Text>
                 <Text style={styles.timelineStepDesc}>
-                  {isCompleted
+                  {arrangedElsewhere
+                    ? 'Closed: blood arranged by the family.'
+                    : isCompleted
                     ? 'Donation confirmed. Donor recovery gap started.'
                     : 'Recipient marks completed after blood is provided.'}
                 </Text>
@@ -497,6 +526,12 @@ If you can donate, please help. Find and contact verified donors on the MyCityZo
         {isPending && (
           <View style={styles.cancelSection}>
             <CustomButton tone="blood"
+              title="Blood arranged"
+              onPress={handleArranged}
+              loading={acting}
+              style={[styles.cancelBtn, { marginBottom: spacing.sm }]}
+            />
+            <CustomButton tone="blood"
               title="Cancel request"
               onPress={handleCancel}
               loading={acting}
@@ -505,7 +540,7 @@ If you can donate, please help. Find and contact verified donors on the MyCityZo
               textStyle={{ color: colors.danger }}
             />
             <Text style={styles.cancelNotice}>
-              Cancel only if you no longer require blood or have arranged it elsewhere.
+              Got blood from family or a blood bank? Tap Blood arranged. Cancel only if it is no longer needed.
             </Text>
           </View>
         )}

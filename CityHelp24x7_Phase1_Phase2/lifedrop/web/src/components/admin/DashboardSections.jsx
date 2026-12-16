@@ -1,5 +1,6 @@
 import React, { useCallback, useEffect, useState } from 'react';
-import { AlertTriangle, Download, Megaphone, Phone, RefreshCw } from 'lucide-react';
+import { AlertTriangle, Download, Megaphone, Phone, RefreshCw, XCircle } from 'lucide-react';
+import { useAuth } from '../../context/AuthContext';
 import axiosInstance from '../../api/axiosInstance';
 import { useToast } from '../../context/ToastContext';
 import { DailyBars, RankBars } from './Charts';
@@ -124,8 +125,11 @@ export function Insights() {
 
 /** Open SOS alerts, refreshed every 30 s. */
 export function LiveSos() {
+  const { user } = useAuth();
+  const { toast } = useToast();
   const [rows, setRows] = useState(null);
   const [at, setAt] = useState(null);
+  const [closingId, setClosingId] = useState(null);
   const load = useCallback(() => {
     axiosInstance
       .get('/api/admin/sos/live')
@@ -134,15 +138,34 @@ export function LiveSos() {
   }, []);
   useEffect(() => {
     load();
-    const id = setInterval(() => document.visibilityState === 'visible' && load(), 30000);
-    return () => clearInterval(id);
+    const run = () => document.visibilityState === 'visible' && load();
+    const id = setInterval(run, 10000);
+    document.addEventListener('visibilitychange', run);
+    return () => {
+      clearInterval(id);
+      document.removeEventListener('visibilitychange', run);
+    };
   }, [load]);
+
+  const closeSos = async (r) => {
+    if (!window.confirm(`Close SOS #${r.id} for ${r.patientName}? Use this when it is fake, solved or no longer needed.`)) return;
+    setClosingId(r.id);
+    try {
+      await axiosInstance.put(`/api/admin/blood-requests/${r.id}/close`);
+      toast.success('SOS closed');
+      load();
+    } catch (e) {
+      toast.error(e?.response?.data?.message || 'Could not close the SOS');
+    } finally {
+      setClosingId(null);
+    }
+  };
 
   return (
     <section className="space-y-4">
       <div className="flex items-center justify-between">
         <p className="text-sm text-slate-500">
-          Open SOS alerts. Refreshes every 30 seconds{at ? `, last at ${at.toLocaleTimeString('en-IN')}` : ''}.
+          Open SOS alerts. Refreshes every 10 seconds{at ? `, last at ${at.toLocaleTimeString('en-IN')}` : ''}.
         </p>
         <button type="button" onClick={load} className="inline-flex items-center gap-1.5 text-sm font-semibold text-slate-600 hover:text-slate-900">
           <RefreshCw className="h-4 w-4" /> Refresh
@@ -165,6 +188,9 @@ export function LiveSos() {
                     <div>
                       <p className="font-bold text-slate-900">
                         {r.patientName} <span className="text-xs font-semibold text-slate-400">#{r.id}</span>
+                        {user?.id != null && r.requesterId === user.id && (
+                          <span className="ml-1.5 inline-block whitespace-nowrap rounded-md bg-red-600 px-1.5 py-0.5 text-[10px] font-black text-white align-middle">YOUR SOS</span>
+                        )}
                       </p>
                       <p className="text-sm text-slate-500">{[r.hospital, r.mohalla].filter(Boolean).join(', ') || 'Raigarh'}</p>
                     </div>
@@ -195,6 +221,16 @@ export function LiveSos() {
                       <Phone className="h-3.5 w-3.5" /> Donor: {r.donorName} ({r.donorPhone})
                     </a>
                   )}
+                </div>
+                <div className="mt-4 flex justify-end">
+                  <button
+                    type="button"
+                    onClick={() => closeSos(r)}
+                    disabled={closingId === r.id}
+                    className="inline-flex items-center gap-1.5 rounded-lg border border-red-200 px-3 py-1.5 text-xs font-bold text-red-700 hover:bg-red-50 disabled:opacity-50"
+                  >
+                    <XCircle className="h-3.5 w-3.5" /> {closingId === r.id ? 'Closing...' : 'Close SOS'}
+                  </button>
                 </div>
               </article>
             );

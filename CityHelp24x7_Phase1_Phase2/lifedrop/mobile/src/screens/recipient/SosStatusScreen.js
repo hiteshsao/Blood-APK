@@ -162,11 +162,35 @@ export const SosStatusScreen = ({ route, navigation }) => {
     );
   };
 
+  // Blood arranged before any donor accepted: close the SOS as done so a new one can be sent later
+  const handleArranged = () => {
+    Alert.alert('Blood arranged?', 'This marks the SOS complete and donors stop seeing it.', [
+      { text: 'Not yet', style: 'cancel' },
+      {
+        text: 'Yes, arranged',
+        onPress: async () => {
+          try {
+            setCompleting(true);
+            const updated = await recipientApi.completeRequest(requestId);
+            setRequest(updated);
+            Alert.alert('Done', 'SOS closed. You can send a new SOS if needed.');
+          } catch (err) {
+            Alert.alert('Error', err?.response?.data?.message || 'Failed to close SOS.');
+          } finally {
+            setCompleting(false);
+          }
+        },
+      },
+    ]);
+  };
+
   const donorsCount = request?.matchedDonorCount ?? initialNotified ?? 0;
   const radius = request?.radiusKm ?? initialRadius ?? 25;
   const status = request?.status || 'PENDING';
-  const isAccepted = status === 'ACCEPTED' || status === 'COMPLETED';
   const isCompleted = status === 'COMPLETED';
+  // Closed with "Blood arranged" before any donor accepted: no donor is coming
+  const arrangedElsewhere = isCompleted && !request?.acceptedDonor;
+  const isAccepted = status === 'ACCEPTED' || (isCompleted && !arrangedElsewhere);
   const isCancelled = status === 'CANCELLED';
 
   const acceptedDonor = request?.acceptedDonor;
@@ -263,11 +287,11 @@ export const SosStatusScreen = ({ route, navigation }) => {
             <View
               style={[
                 styles.radarCenter,
-                isAccepted && styles.radarCenterAccepted,
+                (isAccepted || arrangedElsewhere) && styles.radarCenterAccepted,
                 isCancelled && styles.radarCenterCancelled,
               ]}
             >
-              {isAccepted ? (
+              {isAccepted || arrangedElsewhere ? (
                 <Ionicons name="checkmark-sharp" size={38} color="#FFFFFF" />
               ) : isCancelled ? (
                 <Ionicons name="close-outline" size={38} color="#FFFFFF" />
@@ -279,7 +303,9 @@ export const SosStatusScreen = ({ route, navigation }) => {
 
           {/* Status Headline */}
           <Text style={styles.statusTitle}>
-            {isAccepted
+            {arrangedElsewhere
+              ? 'Blood Arranged, SOS Closed'
+              : isAccepted
               ? 'Donor Accepted & En Route!'
               : isCancelled
               ? 'Emergency SOS Cancelled'
@@ -287,7 +313,9 @@ export const SosStatusScreen = ({ route, navigation }) => {
           </Text>
 
           <Text style={styles.statusSubtitle}>
-            {isAccepted
+            {arrangedElsewhere
+              ? 'You marked that blood was arranged. Waiting donors were told it is no longer needed. You can send a new SOS if needed.'
+              : isAccepted
               ? 'A volunteer donor has answered your emergency request. Contact them immediately below.'
               : isCancelled
               ? 'This alert was cancelled. You can create a new request if needed.'
@@ -448,6 +476,19 @@ export const SosStatusScreen = ({ route, navigation }) => {
             MyCityZone connects donors and recipients. In a medical emergency, contact a hospital or call 112.
           </Text>
         </View>
+
+        {/* Blood arranged elsewhere */}
+        {!isAccepted && !isCancelled && !isCompleted && (
+          <TouchableOpacity
+            activeOpacity={0.7}
+            onPress={handleArranged}
+            disabled={completing}
+            style={[styles.cancelButton, { borderColor: '#10B981', marginBottom: 10 }]}
+          >
+            <Feather name="check-circle" size={16} color="#059669" />
+            <Text style={[styles.cancelButtonText, { color: '#059669' }]}>Blood arranged (close SOS)</Text>
+          </TouchableOpacity>
+        )}
 
         {/* Cancel Action */}
         {!isAccepted && !isCancelled && !isCompleted && (

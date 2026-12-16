@@ -35,6 +35,12 @@ public interface NotificationService {
      */
     void notifyRequestCancelled(BloodRequest request, List<User> pendingDonors);
 
+    /** Tells donors still waiting on a request that it is no longer needed (blood arranged, or closed by admin). */
+    void notifyRequestNoLongerNeeded(BloodRequest request, List<User> pendingDonors, String reason);
+
+    /** The request is over: its "help needed" broadcasts stop popping up for people who have not read them. */
+    void closeBroadcastsFor(Long requestId);
+
     /**
      * Notifies the donor when a blood request is completed ("Thank you for saving a life").
      */

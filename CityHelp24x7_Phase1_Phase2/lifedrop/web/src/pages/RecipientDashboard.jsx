@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from 'react';
+import useLiveRefresh from '../utils/useLiveRefresh';
 import {
   PlusCircle,
   Clock,
@@ -64,8 +65,11 @@ export default function RecipientDashboard() {
     }));
   }, []);
 
-  async function fetchMyRequests() {
-    setLoadingRequests(true);
+  // Status changes (donor accepted, completed) show up without a page reload
+  useLiveRefresh(() => fetchMyRequests(true));
+
+  async function fetchMyRequests(silent = false) {
+    if (!silent) setLoadingRequests(true);
     try {
       const res = await axiosInstance.get('/api/recipient/requests');
       if (res.data?.data) {
@@ -74,7 +78,8 @@ export default function RecipientDashboard() {
         setRequests([]);
       }
     } catch (err) {
-      setRequests([]);
+      // A failed background refresh keeps the list on screen
+      if (!silent) setRequests([]);
     } finally {
       setLoadingRequests(false);
     }
@@ -199,7 +204,8 @@ export default function RecipientDashboard() {
     }
   };
 
-  const handleCompleteRequest = async (requestId) => {
+  const handleCompleteRequest = async (requestId, noDonorYet = false) => {
+    if (noDonorYet && !window.confirm('Blood arranged? This closes the request and donors stop seeing it.')) return;
     setActionId(requestId);
     try {
       await axiosInstance.post(`/api/recipient/requests/${requestId}/complete`);
@@ -303,6 +309,8 @@ export default function RecipientDashboard() {
                 const isCompleted = req.status === 'COMPLETED';
                 const isPending = req.status === 'PENDING';
                 const isCancelled = req.status === 'CANCELLED';
+                // Completed without a donor from the app: blood was arranged elsewhere
+                const arrangedElsewhere = isCompleted && !req.acceptedDonor;
 
                 return (
                   <div
@@ -381,16 +389,16 @@ export default function RecipientDashboard() {
 
                         {/* Step 2: Accepted */}
                         <div className={`p-3 rounded-2xl border transition-all ${
-                          isAccepted || isCompleted
+                          isAccepted || (isCompleted && !arrangedElsewhere)
                             ? 'bg-purple-50 border-purple-300 text-purple-950'
                             : 'bg-slate-50 border-slate-200 text-slate-400'
                         }`}>
                           <div className="flex items-center justify-center gap-1.5 mb-1">
-                            <CheckCircle2 className={`w-4 h-4 ${isAccepted || isCompleted ? 'text-purple-600' : 'text-slate-300'}`} />
+                            <CheckCircle2 className={`w-4 h-4 ${isAccepted || (isCompleted && !arrangedElsewhere) ? 'text-purple-600' : 'text-slate-300'}`} />
                             <span>2. Accepted</span>
                           </div>
                           <span className="text-[10px] text-slate-500 font-normal">
-                            {isAccepted || isCompleted ? 'Donor connected' : 'Awaiting donor'}
+                            {arrangedElsewhere ? 'Not needed' : isAccepted || isCompleted ? 'Donor connected' : 'Awaiting donor'}
                           </span>
                         </div>
 
@@ -405,7 +413,7 @@ export default function RecipientDashboard() {
                             <span>3. Completed</span>
                           </div>
                           <span className="text-[10px] text-slate-500 font-normal">
-                            {isCompleted ? 'Donation finished' : 'Pending completion'}
+                            {arrangedElsewhere ? 'Blood arranged' : isCompleted ? 'Donation finished' : 'Pending completion'}
                           </span>
                         </div>
                       </div>
@@ -474,15 +482,15 @@ export default function RecipientDashboard() {
                           </button>
                         )}
 
-                        {isAccepted && (
+                        {(isAccepted || isPending) && (
                           <button
                             type="button"
                             disabled={actionId === req.id}
-                            onClick={() => handleCompleteRequest(req.id)}
+                            onClick={() => handleCompleteRequest(req.id, isPending)}
                             className="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold shadow-sm transition-colors flex items-center gap-1.5"
                           >
                             <Check className="w-4 h-4" />
-                            <span>Mark as Completed</span>
+                            <span>{isPending ? 'Blood arranged' : 'Mark as Completed'}</span>
                           </button>
                         )}
                       </div>

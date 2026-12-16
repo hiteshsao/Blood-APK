@@ -10,6 +10,9 @@ import com.lifedrop.exception.BadRequestException;
 import com.lifedrop.exception.ResourceNotFoundException;
 import com.lifedrop.repository.BloodRequestRepository;
 import com.lifedrop.repository.ReportRepository;
+import com.lifedrop.repository.RequestResponseRepository;
+import com.lifedrop.entity.RequestResponse;
+import com.lifedrop.enums.ResponseStatus;
 import com.lifedrop.repository.UserRepository;
 import com.lifedrop.security.UserPrincipal;
 import com.lifedrop.services.entity.ServiceProvider;
@@ -28,6 +31,7 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PutMapping;
@@ -58,6 +62,8 @@ public class AdminController {
     private final ServiceProviderRepository providerRepository;
     private final BookingRepository bookingRepository;
     private final ServiceReportRepository serviceReportRepository;
+    private final RequestResponseRepository requestResponseRepository;
+    private final com.lifedrop.service.NotificationService notificationService;
     private final com.lifedrop.directory.repository.DirectoryListingRepository listingRepository;
     private final com.lifedrop.directory.repository.BusinessSubmissionRepository submissionRepository;
 
@@ -68,7 +74,9 @@ public class AdminController {
                            BookingRepository bookingRepository,
                            ServiceReportRepository serviceReportRepository,
                            com.lifedrop.directory.repository.DirectoryListingRepository listingRepository,
-                           com.lifedrop.directory.repository.BusinessSubmissionRepository submissionRepository) {
+                           com.lifedrop.directory.repository.BusinessSubmissionRepository submissionRepository,
+                           RequestResponseRepository requestResponseRepository,
+                           com.lifedrop.service.NotificationService notificationService) {
         this.userRepository = userRepository;
         this.bloodRequestRepository = bloodRequestRepository;
         this.reportRepository = reportRepository;
@@ -77,6 +85,8 @@ public class AdminController {
         this.serviceReportRepository = serviceReportRepository;
         this.listingRepository = listingRepository;
         this.submissionRepository = submissionRepository;
+        this.requestResponseRepository = requestResponseRepository;
+        this.notificationService = notificationService;
     }
 
     public record UserRow(Long id, String name, String email, String phone, String role, boolean donor,
@@ -94,8 +104,8 @@ public class AdminController {
                              String donorName, long reports, LocalDateTime createdAt) {
     }
 
-    public record ReportRow(String kind, Long id, Long targetId, String targetLabel, Long reporterId,
-                            String reason, LocalDateTime createdAt) {
+    public record ReportRow(String kind, Long id, Long targetId, String targetLabel, String targetStatus,
+                            Long reporterId, String reason, LocalDateTime createdAt) {
     }
 
     @GetMapping("/overview")
@@ -205,13 +215,25 @@ public class AdminController {
     @Operation(summary = "Close a fake or abusive blood request (marks it CANCELLED)")
     @Transactional
     public ResponseEntity<ApiResponse<Void>> closeRequest(@PathVariable Long id) {
-        BloodRequest r = bloodRequestRepository.findById(id)
+        BloodRequest r = bloodRequestRepository.findByIdForUpdate(id)
                 .orElseThrow(() -> new ResourceNotFoundException("BloodRequest", "id", id));
         if (r.getStatus() == RequestStatus.COMPLETED) {
             throw new BadRequestException("Completed requests cannot be closed");
         }
         r.setStatus(RequestStatus.CANCELLED);
         bloodRequestRepository.save(r);
+        // Donors still waiting on it stop seeing the closed request
+        List<RequestResponse> waiting = requestResponseRepository.findByRequestIdAndStatus(id, ResponseStatus.PENDING);
+        for (RequestResponse rr : waiting) {
+            rr.setStatus(ResponseStatus.EXPIRED);
+            rr.setRespondedAt(LocalDateTime.now());
+        }
+        requestResponseRepository.saveAll(waiting);
+        if (!waiting.isEmpty()) {
+            notificationService.notifyRequestNoLongerNeeded(r,
+                    waiting.stream().map(RequestResponse::getDonor).toList(), "it was closed by the MyCityZone team");
+        }
+        notificationService.closeBroadcastsFor(id);
         return ResponseEntity.ok(ApiResponse.success("Request closed", null));
     }
 
@@ -224,15 +246,32 @@ public class AdminController {
             BloodRequest br = r.getRequest();
             rows.add(new ReportRow("BLOOD_REQUEST", r.getId(), br == null ? null : br.getId(),
                     br == null ? "-" : br.getPatientName() + " (" + br.getBloodGroup() + ", " + br.getCity() + ")",
+                    br == null || br.getStatus() == null ? null : br.getStatus().name(),
                     r.getReporter() == null ? null : r.getReporter().getId(), r.getReason(), r.getCreatedAt()));
         }
         for (ServiceReport r : serviceReportRepository.findAll()) {
             String label = providerRepository.findById(r.getProviderId())
                     .map(ServiceProvider::getDisplayName).orElse("-");
-            rows.add(new ReportRow("SERVICE_PROVIDER", r.getId(), r.getProviderId(), label, r.getReporterId(),
+            rows.add(new ReportRow("SERVICE_PROVIDER", r.getId(), r.getProviderId(), label, null, r.getReporterId(),
                     r.getReason(), r.getCreatedAt()));
         }
         rows.sort(Comparator.comparing(ReportRow::createdAt, Comparator.nullsLast(Comparator.reverseOrder())));
         return ResponseEntity.ok(ApiResponse.success("Reports", rows));
+    }
+
+    @DeleteMapping("/reports/{kind}/{id}")
+    @Operation(summary = "Dismiss a report after checking it (BLOOD_REQUEST or SERVICE_PROVIDER)")
+    @Transactional
+    public ResponseEntity<ApiResponse<Void>> dismissReport(@PathVariable String kind, @PathVariable Long id) {
+        if ("BLOOD_REQUEST".equals(kind)) {
+            if (!reportRepository.existsById(id)) throw new ResourceNotFoundException("Report", "id", id);
+            reportRepository.deleteById(id);
+        } else if ("SERVICE_PROVIDER".equals(kind)) {
+            if (!serviceReportRepository.existsById(id)) throw new ResourceNotFoundException("Report", "id", id);
+            serviceReportRepository.deleteById(id);
+        } else {
+            throw new BadRequestException("Unknown report kind: " + kind);
+        }
+        return ResponseEntity.ok(ApiResponse.success("Report dismissed", null));
     }
 }

@@ -88,8 +88,14 @@ export default function SosModal({
     try {
       setPollingLoading(true);
       const res = await axiosInstance.get(`/api/recipient/requests/${requestId}`);
-      if (res.data?.data) {
-        setCurrentRequest(res.data.data);
+      const latest = res.data?.data;
+      if (latest && (latest.status === 'COMPLETED' || latest.status === 'CANCELLED')) {
+        // This SOS is over: show the form again so a new SOS can be sent
+        setCurrentRequest(null);
+        if (onSosCancelled) onSosCancelled();
+        toast.success(latest.status === 'COMPLETED' ? 'Your SOS is complete. You can send a new SOS if needed.' : 'Your SOS was cancelled.');
+      } else if (latest) {
+        setCurrentRequest(latest);
       }
     } catch (err) {
       console.warn('[SOS Poll Error]', err?.response?.data || err?.message);
@@ -183,6 +189,25 @@ export default function SosModal({
       }
     } finally {
       setSubmitting(false);
+    }
+  };
+
+
+  // Blood arranged (with or without a donor from the app): close the SOS as completed
+  const handleCompleteSos = async () => {
+    const reqId = currentRequest?.id;
+    if (!reqId) return;
+    if (!window.confirm('Blood arranged? This marks the SOS complete and donors stop seeing it.')) return;
+    setCancelling(true);
+    try {
+      await axiosInstance.post(`/api/recipient/requests/${reqId}/complete`);
+      toast.success('SOS marked complete. You can send a new SOS if needed.');
+      if (onSosCancelled) onSosCancelled();
+      setCurrentRequest(null);
+    } catch (err) {
+      toast.error(err.response?.data?.message || 'Failed to complete SOS.');
+    } finally {
+      setCancelling(false);
     }
   };
 
@@ -385,6 +410,14 @@ export default function SosModal({
               {/* Action buttons (Cancel) */}
               {!isAccepted && (
                 <div className="pt-1 flex items-center justify-between">
+                  <button
+                    type="button"
+                    onClick={handleCompleteSos}
+                    disabled={cancelling}
+                    className="text-xs font-bold text-emerald-700 hover:text-emerald-900 underline disabled:opacity-50"
+                  >
+                    Blood arranged (complete)
+                  </button>
                   <button
                     type="button"
                     onClick={handleCancelSos}

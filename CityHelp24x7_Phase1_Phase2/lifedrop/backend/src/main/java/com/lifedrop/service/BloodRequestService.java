@@ -372,7 +372,7 @@ public class BloodRequestService {
      */
     @Transactional
     public BloodRequestRecipientResponseDto cancelRequest(Long recipientId, Long requestId) {
-        BloodRequest request = bloodRequestRepository.findById(requestId)
+        BloodRequest request = bloodRequestRepository.findByIdForUpdate(requestId)
                 .orElseThrow(() -> new NotFoundException("Blood request not found with ID: " + requestId));
 
         if (!request.getRecipient().getId().equals(recipientId)) {
@@ -402,6 +402,7 @@ public class BloodRequestService {
         if (!pendingDonors.isEmpty()) {
             notificationService.notifyRequestCancelled(request, pendingDonors);
         }
+        notificationService.closeBroadcastsFor(requestId);
 
         log.info("BloodRequest ID: {} cancelled by recipient ID: {}. {} pending donors notified.",
                 requestId, recipientId, pendingDonors.size());
@@ -410,23 +411,37 @@ public class BloodRequestService {
     }
 
     /**
-     * Marks an ACCEPTED blood request as COMPLETED and updates the accepted donor's lastDonatedDate to today.
+     * Marks a request as COMPLETED. When a donor had accepted, their last donation date becomes today.
+     * A PENDING request can also be completed (blood arranged elsewhere): waiting donors stop seeing it.
      */
     @Transactional
     public BloodRequestRecipientResponseDto completeRequest(Long recipientId, Long requestId) {
-        BloodRequest request = bloodRequestRepository.findById(requestId)
+        BloodRequest request = bloodRequestRepository.findByIdForUpdate(requestId)
                 .orElseThrow(() -> new NotFoundException("Blood request not found with ID: " + requestId));
 
         if (!request.getRecipient().getId().equals(recipientId)) {
             throw new ForbiddenException("You are not authorized to complete this request");
         }
 
-        if (request.getStatus() != RequestStatus.ACCEPTED) {
-            throw new BadRequestException("Only ACCEPTED requests can be marked as COMPLETED. Current status: " + request.getStatus());
+        if (request.getStatus() != RequestStatus.ACCEPTED && request.getStatus() != RequestStatus.PENDING) {
+            throw new BadRequestException("Only open requests can be marked as COMPLETED. Current status: " + request.getStatus());
         }
 
         request.setStatus(RequestStatus.COMPLETED);
         request = bloodRequestRepository.save(request);
+
+        // Donors who never answered no longer need to see this request, and are told it is over
+        List<RequestResponse> waiting = requestResponseRepository.findByRequestIdAndStatus(requestId, ResponseStatus.PENDING);
+        for (RequestResponse rr : waiting) {
+            rr.setStatus(ResponseStatus.EXPIRED);
+            rr.setRespondedAt(LocalDateTime.now());
+        }
+        requestResponseRepository.saveAll(waiting);
+        if (request.getAcceptedDonor() == null && !waiting.isEmpty()) {
+            notificationService.notifyRequestNoLongerNeeded(request,
+                    waiting.stream().map(RequestResponse::getDonor).toList(), "the family has arranged blood");
+        }
+        notificationService.closeBroadcastsFor(requestId);
 
         User donor = request.getAcceptedDonor();
         if (donor != null) {
@@ -612,7 +627,7 @@ public class BloodRequestService {
         RequestResponse myResponse = requestResponseRepository.findByRequestIdAndDonorId(requestId, donorId)
                 .orElseThrow(() -> new ForbiddenException("You can only respond to requests that were matched to you"));
 
-        BloodRequest req = bloodRequestRepository.findById(requestId)
+        BloodRequest req = bloodRequestRepository.findByIdForUpdate(requestId)
                 .orElseThrow(() -> new NotFoundException("Blood request not found with ID: " + requestId));
 
         if (req.getStatus() != RequestStatus.PENDING) {
@@ -788,6 +803,7 @@ public class BloodRequestService {
                 rr.setRespondedAt(LocalDateTime.now());
             }
             requestResponseRepository.saveAll(pending);
+            notificationService.closeBroadcastsFor(request.getId());
             count++;
         }
 

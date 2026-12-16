@@ -228,11 +228,35 @@ public class ExpoNotificationService implements NotificationService {
         }
 
         String bloodGroupLabel = request.getBloodGroup() != null ? request.getBloodGroup().getLabel() : "";
-        String title = "Blood request cancelled";
         String body = String.format("The request for %s blood in %s has been cancelled by the recipient.",
                 bloodGroupLabel,
                 request.getCity() != null ? request.getCity() : "your area");
+        sendRequestClosed(request, pendingDonors, "Blood request cancelled", body);
+    }
 
+    @Override
+    @Transactional
+    public void notifyRequestNoLongerNeeded(BloodRequest request, List<User> pendingDonors, String reason) {
+        if (pendingDonors == null || pendingDonors.isEmpty()) {
+            return;
+        }
+        String bloodGroupLabel = request.getBloodGroup() != null ? request.getBloodGroup().getLabel() : "";
+        String body = String.format("The request for %s blood in %s is no longer needed: %s. Thank you for being ready to help.",
+                bloodGroupLabel,
+                request.getCity() != null ? request.getCity() : "your area",
+                reason);
+        sendRequestClosed(request, pendingDonors, "Blood no longer needed", body);
+    }
+
+    @Override
+    @Transactional
+    public void closeBroadcastsFor(Long requestId) {
+        if (requestId != null) {
+            notificationRepository.markBroadcastsReadForRequest(requestId);
+        }
+    }
+
+    private void sendRequestClosed(BloodRequest request, List<User> pendingDonors, String title, String body) {
         List<Notification> inAppList = new ArrayList<>();
         for (User donor : pendingDonors) {
             inAppList.add(Notification.builder()

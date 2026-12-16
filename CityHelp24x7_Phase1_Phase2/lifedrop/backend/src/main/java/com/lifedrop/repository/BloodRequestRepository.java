@@ -4,7 +4,9 @@ import com.lifedrop.entity.BloodRequest;
 import com.lifedrop.entity.User;
 import com.lifedrop.enums.BloodGroup;
 import com.lifedrop.enums.RequestStatus;
+import jakarta.persistence.LockModeType;
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Lock;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Repository;
@@ -14,6 +16,14 @@ import java.util.List;
 
 @Repository
 public interface BloodRequestRepository extends JpaRepository<BloodRequest, Long> {
+
+    /** Loads the request and locks its row until the transaction ends, so two status changes cannot both win. */
+    @Lock(LockModeType.PESSIMISTIC_WRITE)
+    @Query("select r from BloodRequest r where r.id = :id")
+    java.util.Optional<BloodRequest> findByIdForUpdate(@Param("id") Long id);
+
+    /** Requests that a donor from the app actually fulfilled (not ones arranged elsewhere). */
+    long countByStatusAndAcceptedDonorIsNotNull(RequestStatus status);
 
     List<BloodRequest> findByRecipient(User recipient);
 

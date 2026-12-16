@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from 'react';
+import useLiveRefresh from '../utils/useLiveRefresh';
 import { Link } from 'react-router-dom';
 import {
   Droplet,
@@ -39,7 +40,10 @@ export default function BloodRequests() {
     fetchRequests();
   }, [isAuthenticated, user]);
 
-  async function fetchRequests() {
+  // New and accepted requests show up without reloading the page
+  useLiveRefresh(() => fetchRequests(true), { enabled: isAuthenticated });
+
+  async function fetchRequests(silent = false) {
     // Guests: there is no public requests endpoint, so we show a sign-in prompt instead of data.
     if (!isAuthenticated || (!isDonor && !canRequest)) {
       setRequests([]);
@@ -47,7 +51,7 @@ export default function BloodRequests() {
       return;
     }
 
-    setLoading(true);
+    if (!silent) setLoading(true);
     try {
       // Donors see compatible requests near them; other members see the requests they posted.
       const endpoint = isDonor ? '/api/donor/requests' : '/api/recipient/requests';
@@ -56,7 +60,7 @@ export default function BloodRequests() {
       // Donor feed items carry requestId; recipient items carry id.
       setRequests(list.map((req) => ({ ...req, id: req.id ?? req.requestId })));
     } catch (err) {
-      setRequests([]);
+      if (!silent) setRequests([]);
     } finally {
       setLoading(false);
     }
