@@ -266,7 +266,7 @@ class EmergencySosIntegrationTest {
 
     @Test
     @DisplayName("5. Donor-enabled USER can also create SOS (unified account) and ADMIN receives 403 Forbidden")
-    void testDonorCanCreateSosAndAdminForbidden() throws Exception {
+    void testDonorAndAdminCanCreateSos() throws Exception {
         SosRequestDto sos = SosRequestDto.builder()
                 .patientName("Donor Requesting SOS")
                 .mohalla("Chakradhar Nagar")
@@ -299,6 +299,9 @@ class EmergencySosIntegrationTest {
                         .header("Authorization", "Bearer " + adminToken)
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(objectMapper.writeValueAsString(sos)))
-                .andExpect(status().isForbidden());
+                .andExpect(status().isCreated())
+                .andExpect(jsonPath("$.success").value(true))
+                // An admin's SOS also informs everyone else on the platform
+                .andExpect(jsonPath("$.data.message").value(org.hamcrest.Matchers.containsString("other people informed")));
     }
 }

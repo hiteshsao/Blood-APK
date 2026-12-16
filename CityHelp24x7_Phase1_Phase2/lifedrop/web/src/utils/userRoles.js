@@ -7,8 +7,9 @@
 export const isDonorUser = (user) =>
   !!user && (user.donorEnabled === true || user.role === 'DONOR');
 
+/** Anyone signed in can ask for blood or raise an SOS, admins included (emergencies are not role-bound). */
 export const canRequestBlood = (user) =>
-  !!user && ['USER', 'RECIPIENT', 'DONOR'].includes(user.role);
+  !!user && ['USER', 'RECIPIENT', 'DONOR', 'ADMIN'].includes(user.role);
 
 export const isAdminUser = (user) => !!user && user.role === 'ADMIN';
 

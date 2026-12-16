@@ -292,6 +292,19 @@ public class BloodRequestService {
             notificationService.notifyDonorsOfNewRequest(request, donorUsers);
         }
 
+        // An admin's SOS also reaches everyone else on the platform (matched donors already got their alert)
+        int everyoneCount = 0;
+        if (recipient.getRole() == com.lifedrop.enums.Role.ADMIN) {
+            java.util.Set<Long> skip = new java.util.HashSet<>();
+            skip.add(recipientId);
+            matched.forEach(d -> skip.add(d.getId()));
+            List<User> everyone = userRepository.findByActiveTrue().stream()
+                    .filter(u -> !skip.contains(u.getId()))
+                    .toList();
+            everyoneCount = everyone.size();
+            notificationService.notifyEveryoneOfSos(request, everyone);
+        }
+
         log.info("🚨 [EMERGENCY SOS] Created BloodRequest #{} for recipient ID: {} with {} matched donors within {} km",
                 request.getId(), recipientId, matchedCount, request.getRadiusKm());
 
@@ -300,8 +313,11 @@ public class BloodRequestService {
                 .donorsNotified(matchedCount)
                 .radiusKm(request.getRadiusKm())
                 .status(request.getStatus().name())
-                .message(String.format("Emergency SOS broadcasted successfully. %d nearby compatible donors alerted within %.0f km.",
-                        matchedCount, request.getRadiusKm()))
+                .message(everyoneCount > 0
+                        ? String.format("Emergency SOS sent. %d nearby compatible donors alerted, and %d other people informed.",
+                                matchedCount, everyoneCount)
+                        : String.format("Emergency SOS broadcasted successfully. %d nearby compatible donors alerted within %.0f km.",
+                                matchedCount, request.getRadiusKm()))
                 .build();
     }
 
