@@ -18,7 +18,7 @@ import { useLocation } from '../hooks/useLocation';
  */
 
 const SEEN_KEY = 'mcz_sos_seen';
-const POLL_MS = 30000;
+const POLL_MS = 10000;
 const MAX_AGE_MS = 6 * 60 * 60 * 1000; // same as the push TTL
 const VIBRATE = [0, 600, 300, 600, 300, 600];
 

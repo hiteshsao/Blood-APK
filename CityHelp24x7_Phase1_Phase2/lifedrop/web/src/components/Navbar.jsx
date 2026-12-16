@@ -76,10 +76,15 @@ export default function Navbar() {
 
     if (isAuthenticated) {
       fetchUnreadCount();
-      const interval = setInterval(fetchUnreadCount, 30000);
+      const interval = setInterval(() => document.visibilityState === 'visible' && fetchUnreadCount(), 10000);
+      const onShow = () => document.visibilityState === 'visible' && fetchUnreadCount();
+      document.addEventListener('visibilitychange', onShow);
+      window.addEventListener('focus', onShow);
       return () => {
         isMounted = false;
         clearInterval(interval);
+        document.removeEventListener('visibilitychange', onShow);
+        window.removeEventListener('focus', onShow);
       };
     } else {
       setUnreadCount(0);
@@ -125,7 +130,7 @@ export default function Navbar() {
   };
 
   const handleMarkAsRead = async (id, e) => {
-    e.stopPropagation();
+    e?.stopPropagation();
     try {
       await axiosInstance.put(`/api/notifications/${id}/read`);
       setNotifications((prev) =>
@@ -193,7 +198,9 @@ export default function Navbar() {
             <div
               key={n.id}
               onClick={() => {
-                if (isDonorUser(user)) navigate('/donor/dashboard');
+                if (!n.read) handleMarkAsRead(n.id);
+                if (isAdminUser(user)) navigate('/admin');
+                else if (isDonorUser(user)) navigate('/donor/dashboard');
                 else navigate('/recipient/dashboard');
                 setNotificationOpen(false);
               }}

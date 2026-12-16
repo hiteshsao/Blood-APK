@@ -77,6 +77,26 @@ export const RequestStatusScreen = ({ route, navigation }) => {
     }
   };
 
+  // Blood arranged before any donor accepted: close the request as done
+  const handleArranged = async () => {
+    const ok = await confirmAsync(
+      'Blood arranged?',
+      'This marks the request finished and donors stop seeing it.',
+      'Yes, arranged'
+    );
+    if (!ok) return;
+    try {
+      setActing(true);
+      const completed = await recipientApi.completeRequest(requestId);
+      setRequest(completed);
+      Alert.alert('Done', 'Request closed. You can create a new one any time.');
+    } catch (err) {
+      Alert.alert('Error', err?.response?.data?.message || 'Failed to close request.');
+    } finally {
+      setActing(false);
+    }
+  };
+
   const handleComplete = async () => {
     const donorName = request?.acceptedDonor?.name || 'the donor';
     const what = typeLabel(request?.requestType).toLowerCase();
@@ -223,6 +243,8 @@ export const RequestStatusScreen = ({ route, navigation }) => {
                 ? `${matchedCount} Compatible Donors Notified`
                 : isAccepted
                 ? 'Donor Connected & Ready'
+                : isCompleted && !request.acceptedDonor
+                ? 'Blood Arranged, Request Closed'
                 : isCompleted
                 ? 'Donation Finished Successfully'
                 : 'Broadcast Stopped'}
@@ -497,6 +519,12 @@ If you can donate, please help. Find and contact verified donors on the MyCityZo
         {isPending && (
           <View style={styles.cancelSection}>
             <CustomButton tone="blood"
+              title="Blood arranged"
+              onPress={handleArranged}
+              loading={acting}
+              style={[styles.cancelBtn, { marginBottom: spacing.sm }]}
+            />
+            <CustomButton tone="blood"
               title="Cancel request"
               onPress={handleCancel}
               loading={acting}
@@ -505,7 +533,7 @@ If you can donate, please help. Find and contact verified donors on the MyCityZo
               textStyle={{ color: colors.danger }}
             />
             <Text style={styles.cancelNotice}>
-              Cancel only if you no longer require blood or have arranged it elsewhere.
+              Got blood from family or a blood bank? Tap Blood arranged. Cancel only if it is no longer needed.
             </Text>
           </View>
         )}

@@ -1,4 +1,5 @@
 import React, { createContext, useContext, useState, useEffect, useCallback, useMemo } from 'react';
+import { AppState } from 'react-native';
 import notificationApi from '../api/notificationApi';
 import { useAuth } from './AuthContext';
 import { useNotifications } from '../hooks/useNotifications';
@@ -115,6 +116,24 @@ export const NotificationProvider = ({ children }) => {
   const { expoPushToken, permissionGranted, requestPermissions } = useNotifications(
     onForegroundNotification
   );
+
+  // Keep the bell count live even when no push arrives: every 15 s while the app is open, and on return
+  useEffect(() => {
+    if (!isAuthenticated) return undefined;
+    const timer = setInterval(() => {
+      if (AppState.currentState === 'active') fetchUnreadCount();
+    }, 15000);
+    const sub = AppState.addEventListener('change', (s) => {
+      if (s === 'active') {
+        fetchUnreadCount();
+        fetchNotifications(0, true);
+      }
+    });
+    return () => {
+      clearInterval(timer);
+      sub.remove();
+    };
+  }, [isAuthenticated, fetchUnreadCount, fetchNotifications]);
 
   // Initial fetch on authentication
   useEffect(() => {

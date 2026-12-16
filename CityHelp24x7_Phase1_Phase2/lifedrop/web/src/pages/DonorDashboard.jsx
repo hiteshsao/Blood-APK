@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from 'react';
+import useLiveRefresh from '../utils/useLiveRefresh';
 import { Link, useLocation } from 'react-router-dom';
 import {
   Droplet,
@@ -60,8 +61,15 @@ export default function DonorDashboard() {
     fetchHistory();
   }, []);
 
-  async function fetchEligibility() {
-    setLoadingEligibility(true);
+  // Keep incoming requests and history live without showing the loader again
+  useLiveRefresh(() => {
+    fetchEligibility(true);
+    fetchIncomingRequests(true);
+    fetchHistory(true);
+  });
+
+  async function fetchEligibility(silent = false) {
+    if (!silent) setLoadingEligibility(true);
     try {
       const res = await axiosInstance.get('/api/donor/eligibility');
       if (res.data?.data) {
@@ -74,8 +82,8 @@ export default function DonorDashboard() {
     }
   }
 
-  async function fetchIncomingRequests() {
-    setLoadingRequests(true);
+  async function fetchIncomingRequests(silent = false) {
+    if (!silent) setLoadingRequests(true);
     try {
       const res = await axiosInstance.get('/api/donor/requests');
       if (res.data?.data) {
@@ -91,8 +99,8 @@ export default function DonorDashboard() {
     }
   }
 
-  async function fetchHistory() {
-    setLoadingHistory(true);
+  async function fetchHistory(silent = false) {
+    if (!silent) setLoadingHistory(true);
     try {
       const res = await axiosInstance.get('/api/donor/history');
       if (res.data?.data) {

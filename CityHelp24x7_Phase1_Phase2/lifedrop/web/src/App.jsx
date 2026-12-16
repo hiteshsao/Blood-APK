@@ -8,6 +8,7 @@ import TopAlertBar from './components/TopAlertBar';
 import Navbar from './components/Navbar';
 import Footer from './components/Footer';
 import DonorSosPopup from './components/DonorSosPopup';
+import BroadcastPopup from './components/BroadcastPopup';
 
 import Home from './pages/Home';
 import Directory from './pages/Directory';
@@ -40,6 +41,7 @@ export default function App() {
               <TopAlertBar />
               <Navbar />
               <DonorSosPopup />
+              <BroadcastPopup />
             <main className="flex-1">
               <Routes>
                 {/* Public Routes */}

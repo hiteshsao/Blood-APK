@@ -80,6 +80,12 @@ export async function handleNotificationTap(data, role) {
     return;
   }
 
+  // Admin SOS sent to everyone, or an announcement: the full text is on the Notifications screen
+  if (type === 'BROADCAST') {
+    navigate('Notifications');
+    return;
+  }
+
   if (requestId) {
     // Check if donor or recipient route
     if (

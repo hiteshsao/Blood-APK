@@ -225,6 +225,7 @@ public class AdminDashboardController {
             row.put("hospital", r.getHospital());
             row.put("mohalla", r.getMohalla());
             row.put("status", r.getStatus().name());
+            row.put("requesterId", r.getRecipient() == null ? null : r.getRecipient().getId());
             row.put("requesterName", r.getRecipient() == null ? null : r.getRecipient().getName());
             row.put("requesterPhone", r.getRecipient() == null ? null : r.getRecipient().getPhone());
             row.put("donorName", r.getAcceptedDonor() == null ? null : r.getAcceptedDonor().getName());

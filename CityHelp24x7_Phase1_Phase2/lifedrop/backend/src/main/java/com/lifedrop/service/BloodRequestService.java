@@ -410,7 +410,8 @@ public class BloodRequestService {
     }
 
     /**
-     * Marks an ACCEPTED blood request as COMPLETED and updates the accepted donor's lastDonatedDate to today.
+     * Marks a request as COMPLETED. When a donor had accepted, their last donation date becomes today.
+     * A PENDING request can also be completed (blood arranged elsewhere): waiting donors stop seeing it.
      */
     @Transactional
     public BloodRequestRecipientResponseDto completeRequest(Long recipientId, Long requestId) {
@@ -421,12 +422,20 @@ public class BloodRequestService {
             throw new ForbiddenException("You are not authorized to complete this request");
         }
 
-        if (request.getStatus() != RequestStatus.ACCEPTED) {
-            throw new BadRequestException("Only ACCEPTED requests can be marked as COMPLETED. Current status: " + request.getStatus());
+        if (request.getStatus() != RequestStatus.ACCEPTED && request.getStatus() != RequestStatus.PENDING) {
+            throw new BadRequestException("Only open requests can be marked as COMPLETED. Current status: " + request.getStatus());
         }
 
         request.setStatus(RequestStatus.COMPLETED);
         request = bloodRequestRepository.save(request);
+
+        // Donors who never answered no longer need to see this request
+        List<RequestResponse> waiting = requestResponseRepository.findByRequestIdAndStatus(requestId, ResponseStatus.PENDING);
+        for (RequestResponse rr : waiting) {
+            rr.setStatus(ResponseStatus.EXPIRED);
+            rr.setRespondedAt(LocalDateTime.now());
+        }
+        requestResponseRepository.saveAll(waiting);
 
         User donor = request.getAcceptedDonor();
         if (donor != null) {

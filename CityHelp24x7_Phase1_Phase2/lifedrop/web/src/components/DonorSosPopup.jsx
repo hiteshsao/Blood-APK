@@ -16,7 +16,7 @@ import { typeLabel } from './BloodRequestFields';
 
 const SEEN_KEY = 'mcz_sos_seen';
 const PLACE_SYNC_KEY = 'mcz_donor_place_sync';
-const POLL_MS = 30000;
+const POLL_MS = 10000;
 const PLACE_SYNC_MS = 30 * 60 * 1000;
 const MAX_AGE_MS = 6 * 60 * 60 * 1000;
 

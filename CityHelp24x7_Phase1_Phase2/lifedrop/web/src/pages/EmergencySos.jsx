@@ -79,9 +79,7 @@ export default function EmergencySos() {
     if (!isAuthenticated || !canRequestBlood(user)) return;
     try {
       const res = await axiosInstance.get('/api/recipient/sos/active');
-      if (res.data?.data) {
-        setActiveRequest(res.data.data);
-      }
+      setActiveRequest(res.data?.data || null);
     } catch {
       // ignore
     }
@@ -97,8 +95,13 @@ export default function EmergencySos() {
     try {
       setPollingLoading(true);
       const res = await axiosInstance.get(`/api/recipient/requests/${requestId}`);
-      if (res.data?.data) {
-        setActiveRequest(res.data.data);
+      const latest = res.data?.data;
+      if (latest && (latest.status === 'COMPLETED' || latest.status === 'CANCELLED')) {
+        // This SOS is over: go back to the form so a new SOS can be sent
+        setActiveRequest(null);
+        toast.success(latest.status === 'COMPLETED' ? 'Your SOS is complete. You can send a new SOS if needed.' : 'Your SOS was cancelled.');
+      } else if (latest) {
+        setActiveRequest(latest);
       }
     } catch (err) {
       console.warn('[SOS Poll Error]', err?.response?.data || err?.message);
@@ -176,6 +179,23 @@ export default function EmergencySos() {
       }
     } finally {
       setLoading(false);
+    }
+  };
+
+  // Blood arranged (with or without a donor from the app): close the SOS as completed
+  const handleCompleteSos = async () => {
+    const reqId = activeRequest?.id;
+    if (!reqId) return;
+    if (!window.confirm('Blood arranged? This marks the SOS complete and donors stop seeing it.')) return;
+    setCancelling(true);
+    try {
+      await axiosInstance.post(`/api/recipient/requests/${reqId}/complete`);
+      toast.success('SOS marked complete. You can send a new SOS if needed.');
+      setActiveRequest(null);
+    } catch (err) {
+      toast.error(err.response?.data?.message || 'Failed to complete SOS.');
+    } finally {
+      setCancelling(false);
     }
   };
 
@@ -344,6 +364,14 @@ export default function EmergencySos() {
             {/* Cancel & Refresh */}
             {!isAccepted && (
               <div className="flex items-center justify-between pt-2">
+                <button
+                  type="button"
+                  onClick={handleCompleteSos}
+                  disabled={cancelling}
+                  className="text-xs font-bold text-emerald-700 hover:text-emerald-900 underline disabled:opacity-50"
+                >
+                  Blood arranged (complete)
+                </button>
                 <button
                   type="button"
                   onClick={handleCancelSos}

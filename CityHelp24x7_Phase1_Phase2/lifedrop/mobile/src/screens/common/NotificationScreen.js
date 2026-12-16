@@ -5,6 +5,7 @@ import {
   Text,
   FlatList,
   TouchableOpacity,
+  Alert,
   RefreshControl,
   ActivityIndicator,
 } from 'react-native';
@@ -54,6 +55,12 @@ export const NotificationScreen = ({ navigation }) => {
       // 1. Mark as read on tap
       if (!item.read) {
         markAsRead(item.id);
+      }
+
+      // 2. Admin SOS to everyone / announcement: show the full message (the request belongs to someone else)
+      if (item.type === 'BROADCAST') {
+        Alert.alert(item.title || 'Announcement', item.body || '');
+        return;
       }
 
       // 2a. Business approval notifications (owner side)

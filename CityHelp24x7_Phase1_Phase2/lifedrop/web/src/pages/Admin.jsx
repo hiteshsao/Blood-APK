@@ -686,10 +686,35 @@ function DirectoryAdmin() {
 }
 
 function Reports() {
+  const { toast } = useToast();
   const [rows, setRows] = useState(null);
-  useEffect(() => {
+  const [busy, setBusy] = useState(null);
+  const load = useCallback(() => {
     axiosInstance.get('/api/admin/reports').then((r) => setRows(r.data?.data || [])).catch(() => setRows([]));
   }, []);
+  useEffect(load, [load]);
+
+  const act = async (key, call, ok) => {
+    setBusy(key);
+    try {
+      await call();
+      toast.success(ok);
+      load();
+    } catch (e) {
+      toast.error(errMsg(e, 'Could not update the report'));
+    } finally {
+      setBusy(null);
+    }
+  };
+  const dismiss = (r) => {
+    if (!window.confirm('Dismiss this report? Do this after checking it is not a real problem, or after acting on it.')) return;
+    act(`${r.kind}-${r.id}`, () => axiosInstance.delete(`/api/admin/reports/${r.kind}/${r.id}`), 'Report dismissed');
+  };
+  const closeRequest = (r) => {
+    if (!window.confirm(`Close blood request #${r.targetId}? Donors stop seeing it.`)) return;
+    act(`${r.kind}-${r.id}`, () => axiosInstance.put(`/api/admin/blood-requests/${r.targetId}/close`), 'Request closed');
+  };
+
   if (!rows) return <Loading />;
   if (rows.length === 0) return <Empty>No reports. All clear.</Empty>;
   return (
@@ -703,7 +728,25 @@ function Reports() {
             <span className="text-xs text-slate-400">{fmtDate(r.createdAt)}</span>
           </div>
           <p className="text-sm text-slate-600 mt-1">{r.reason || 'No reason given'}</p>
-          <p className="text-xs text-slate-400 mt-1">Reporter user #{r.reporterId} · target #{r.targetId}</p>
+          <p className="text-xs text-slate-400 mt-1">
+            Reporter user #{r.reporterId} · target #{r.targetId}
+            {r.targetStatus && <> · request is <b className="text-slate-600">{r.targetStatus}</b></>}
+          </p>
+          <div className="mt-3 flex flex-wrap justify-end gap-2">
+            {r.kind === 'BLOOD_REQUEST' && ['PENDING', 'ACCEPTED'].includes(r.targetStatus) && (
+              <button type="button" disabled={busy === `${r.kind}-${r.id}`} onClick={() => closeRequest(r)}
+                className="text-xs font-bold text-red-700 border border-red-200 px-2.5 py-1.5 rounded-lg hover:bg-red-50 disabled:opacity-50">
+                Close request
+              </button>
+            )}
+            {r.kind === 'SERVICE_PROVIDER' && (
+              <span className="text-xs text-slate-500 self-center">Hide or suspend it from the Directory tab.</span>
+            )}
+            <button type="button" disabled={busy === `${r.kind}-${r.id}`} onClick={() => dismiss(r)}
+              className="text-xs font-bold text-slate-600 border border-slate-200 px-2.5 py-1.5 rounded-lg hover:bg-slate-50 disabled:opacity-50">
+              Dismiss
+            </button>
+          </div>
         </div>
       ))}
     </div>
