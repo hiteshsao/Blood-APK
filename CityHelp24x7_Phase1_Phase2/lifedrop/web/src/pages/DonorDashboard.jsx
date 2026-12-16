@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import useLiveRefresh from '../utils/useLiveRefresh';
 import { Link, useLocation } from 'react-router-dom';
 import {
@@ -44,11 +44,13 @@ export default function DonorDashboard() {
 
   // Opened from the SOS popup (#req-ID): bring that request into view once loaded
   const { hash } = useLocation();
+  const scrolledFor = useRef(null); // scroll once per link, not on every live refresh
   useEffect(() => {
     const id = hash.slice(1);
-    if (!loadingRequests && id.startsWith('req-')) {
+    if (!loadingRequests && id.startsWith('req-') && scrolledFor.current !== hash) {
       const el = document.getElementById(id);
       if (el) {
+        scrolledFor.current = hash;
         el.scrollIntoView({ behavior: 'smooth', block: 'center' });
         el.classList.add('ring-4', 'ring-red-300');
       }
@@ -93,7 +95,8 @@ export default function DonorDashboard() {
         setIncomingRequests([]);
       }
     } catch (err) {
-      setIncomingRequests([]);
+      // A failed background refresh keeps the list on screen
+      if (!silent) setIncomingRequests([]);
     } finally {
       setLoadingRequests(false);
     }
@@ -109,7 +112,7 @@ export default function DonorDashboard() {
         setHistory([]);
       }
     } catch (err) {
-      setHistory([]);
+      if (!silent) setHistory([]);
     } finally {
       setLoadingHistory(false);
     }

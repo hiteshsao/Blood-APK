@@ -102,10 +102,12 @@ public class AdminDashboardController {
             if (r.getUrgency() == Urgency.URGENT) {
                 bump(perDay, r.getCreatedAt(), 2);
             }
-            if (r.getStatus() == RequestStatus.COMPLETED) {
+            // "Blood arranged" requests are closed as COMPLETED without a donor: not counted as help from the app
+            boolean donated = r.getStatus() == RequestStatus.COMPLETED && r.getAcceptedDonor() != null;
+            if (donated) {
                 bump(perDay, r.getCreatedAt(), 3);
             }
-            if (r.getStatus() == RequestStatus.ACCEPTED || r.getStatus() == RequestStatus.COMPLETED) {
+            if (r.getStatus() == RequestStatus.ACCEPTED || donated) {
                 helped++;
             }
             if (r.getMohalla() != null && !r.getMohalla().isBlank()) {

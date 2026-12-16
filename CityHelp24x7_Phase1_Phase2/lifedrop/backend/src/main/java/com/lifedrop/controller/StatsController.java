@@ -43,7 +43,7 @@ public class StatsController {
         stats.put("donors", userRepository.countByDonorEnabledTrueAndActiveTrue());
         stats.put("requests", bloodRequestRepository.count());
         stats.put("cities", cityRepository.countByActiveTrue());
-        stats.put("livesHelped", bloodRequestRepository.countByStatus(RequestStatus.COMPLETED));
+        stats.put("livesHelped", bloodRequestRepository.countByStatusAndAcceptedDonorIsNotNull(RequestStatus.COMPLETED));
         return ResponseEntity.ok(ApiResponse.success(stats));
     }
 }

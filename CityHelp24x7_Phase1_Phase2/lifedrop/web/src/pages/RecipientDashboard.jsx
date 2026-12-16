@@ -78,7 +78,8 @@ export default function RecipientDashboard() {
         setRequests([]);
       }
     } catch (err) {
-      setRequests([]);
+      // A failed background refresh keeps the list on screen
+      if (!silent) setRequests([]);
     } finally {
       setLoadingRequests(false);
     }

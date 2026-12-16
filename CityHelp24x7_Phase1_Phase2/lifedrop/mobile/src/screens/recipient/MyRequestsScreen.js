@@ -162,7 +162,9 @@ export const MyRequestsScreen = ({ navigation, embedded = false }) => {
           <View style={styles.completedBanner}>
             <Ionicons name="heart" size={16} color={colors.primaryRed} />
             <Text style={styles.completedText}>
-              Blood donation successfully completed. Life saved! ❤️
+              {item.acceptedDonor
+                ? 'Blood donation successfully completed. Life saved! ❤️'
+                : 'Closed: blood was arranged elsewhere.'}
             </Text>
           </View>
         ) : null}

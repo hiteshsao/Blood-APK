@@ -4,7 +4,7 @@ import { useAuth } from '../context/AuthContext';
 import axiosInstance from '../api/axiosInstance';
 import useLiveRefresh from '../utils/useLiveRefresh';
 
-const MAX_AGE_MS = 6 * 60 * 60 * 1000; // older broadcasts stay in the bell only
+const MAX_AGE_SECONDS = 6 * 60 * 60; // older broadcasts stay in the bell only
 
 /**
  * Shows unread admin broadcasts (an admin SOS sent to everyone, or an announcement)
@@ -14,22 +14,24 @@ export default function BroadcastPopup() {
   const { isAuthenticated } = useAuth();
   const [current, setCurrent] = useState(null);
   const shown = useRef(new Set());
+  const open = useRef(false); // a popup is on screen: wait, so the next one is not skipped
 
   const check = useCallback(async () => {
-    if (!isAuthenticated) return;
+    if (!isAuthenticated || open.current) return;
     try {
       const res = await axiosInstance.get('/api/notifications', { params: { page: 0, size: 10 } });
-      const now = Date.now();
+      // The server closes broadcasts of an SOS that is over (marked read), and measures the age itself
       const next = (res.data?.data?.content || []).find(
         (n) =>
           n.type === 'BROADCAST' &&
           !n.read &&
           !shown.current.has(n.id) &&
-          (!n.createdAt || now - new Date(n.createdAt).getTime() < MAX_AGE_MS)
+          (n.ageSeconds == null || n.ageSeconds < MAX_AGE_SECONDS)
       );
-      if (next) {
+      if (next && !open.current) {
+        open.current = true;
         shown.current.add(next.id);
-        setCurrent((c) => c || next);
+        setCurrent(next);
       }
     } catch {
       // offline: try again next time
@@ -38,13 +40,17 @@ export default function BroadcastPopup() {
 
   useEffect(() => {
     if (isAuthenticated) check();
-    else setCurrent(null);
+    else {
+      setCurrent(null);
+      open.current = false;
+    }
   }, [isAuthenticated, check]);
   useLiveRefresh(check, { enabled: isAuthenticated });
 
   const close = async () => {
     const n = current;
     setCurrent(null);
+    open.current = false;
     try {
       await axiosInstance.put(`/api/notifications/${n.id}/read`);
     } catch {

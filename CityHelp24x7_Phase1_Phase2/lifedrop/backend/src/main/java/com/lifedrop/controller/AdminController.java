@@ -63,6 +63,7 @@ public class AdminController {
     private final BookingRepository bookingRepository;
     private final ServiceReportRepository serviceReportRepository;
     private final RequestResponseRepository requestResponseRepository;
+    private final com.lifedrop.service.NotificationService notificationService;
     private final com.lifedrop.directory.repository.DirectoryListingRepository listingRepository;
     private final com.lifedrop.directory.repository.BusinessSubmissionRepository submissionRepository;
 
@@ -74,7 +75,8 @@ public class AdminController {
                            ServiceReportRepository serviceReportRepository,
                            com.lifedrop.directory.repository.DirectoryListingRepository listingRepository,
                            com.lifedrop.directory.repository.BusinessSubmissionRepository submissionRepository,
-                           RequestResponseRepository requestResponseRepository) {
+                           RequestResponseRepository requestResponseRepository,
+                           com.lifedrop.service.NotificationService notificationService) {
         this.userRepository = userRepository;
         this.bloodRequestRepository = bloodRequestRepository;
         this.reportRepository = reportRepository;
@@ -84,6 +86,7 @@ public class AdminController {
         this.listingRepository = listingRepository;
         this.submissionRepository = submissionRepository;
         this.requestResponseRepository = requestResponseRepository;
+        this.notificationService = notificationService;
     }
 
     public record UserRow(Long id, String name, String email, String phone, String role, boolean donor,
@@ -212,7 +215,7 @@ public class AdminController {
     @Operation(summary = "Close a fake or abusive blood request (marks it CANCELLED)")
     @Transactional
     public ResponseEntity<ApiResponse<Void>> closeRequest(@PathVariable Long id) {
-        BloodRequest r = bloodRequestRepository.findById(id)
+        BloodRequest r = bloodRequestRepository.findByIdForUpdate(id)
                 .orElseThrow(() -> new ResourceNotFoundException("BloodRequest", "id", id));
         if (r.getStatus() == RequestStatus.COMPLETED) {
             throw new BadRequestException("Completed requests cannot be closed");
@@ -226,6 +229,11 @@ public class AdminController {
             rr.setRespondedAt(LocalDateTime.now());
         }
         requestResponseRepository.saveAll(waiting);
+        if (!waiting.isEmpty()) {
+            notificationService.notifyRequestNoLongerNeeded(r,
+                    waiting.stream().map(RequestResponse::getDonor).toList(), "it was closed by the MyCityZone team");
+        }
+        notificationService.closeBroadcastsFor(id);
         return ResponseEntity.ok(ApiResponse.success("Request closed", null));
     }
 
