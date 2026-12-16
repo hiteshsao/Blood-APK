@@ -187,7 +187,7 @@ export default function Profile() {
         
         {/* User Card */}
         <div className="bg-white rounded-3xl p-6 sm:p-8 shadow-sm border border-slate-200 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-6">
-          <div className="flex items-center gap-5">
+          <div className="flex items-center gap-4 sm:gap-5 w-full min-w-0">
             <div className="relative shrink-0">
               <Avatar src={profile?.photoUrl} name={profile?.name} size={72} />
               <ChangePhotoButton
@@ -198,29 +198,31 @@ export default function Profile() {
                 <Camera className="h-4 w-4" />
               </ChangePhotoButton>
             </div>
-            <div>
-              <div className="flex items-center gap-2">
-                <h1 className="text-2xl font-black text-navy-900">{profile?.name}</h1>
+            <div className="min-w-0 flex-1">
+              <div className="flex flex-wrap items-center gap-2">
+                <h1 className="text-xl sm:text-2xl font-black text-navy-900 break-words">{profile?.name}</h1>
                 <span className="text-xs font-bold px-2.5 py-0.5 rounded-full bg-red-100 text-red-800 uppercase tracking-wider">
                   {isAdminUser(profile) ? 'ADMIN' : isDonorUser(profile) ? 'DONOR' : 'MEMBER'}
                 </span>
               </div>
-              <p className="text-slate-500 text-xs sm:text-sm mt-0.5 flex items-center gap-2">
-                <Mail className="w-3.5 h-3.5 text-slate-400" />
-                <span>{profile?.email}</span>
-                <span>•</span>
-                <Phone className="w-3.5 h-3.5 text-slate-400" />
+              <p className="text-slate-500 text-xs sm:text-sm mt-0.5 flex flex-wrap items-center gap-x-2 gap-y-0.5">
+                <Mail className="w-3.5 h-3.5 text-slate-400 shrink-0" />
+                <span className="break-all">{profile?.email}</span>
+                <span className="hidden sm:inline">•</span>
+                <Phone className="w-3.5 h-3.5 text-slate-400 shrink-0" />
                 <span>{profile?.phone}</span>
               </p>
               <p className="text-xs text-slate-400 flex items-center gap-1 mt-1">
                 <MapPin className="w-3.5 h-3.5" />
                 <span>{profile?.city || LAUNCH_AREA.city}</span>
-                <span>({profile?.latitude?.toFixed(3)}, {profile?.longitude?.toFixed(3)})</span>
+                {profile?.latitude != null && profile?.longitude != null && (
+                  <span>({profile.latitude.toFixed(3)}, {profile.longitude.toFixed(3)})</span>
+                )}
               </p>
             </div>
           </div>
 
-          <div className="flex items-center gap-3 self-end sm:self-center">
+          <div className="flex flex-wrap items-center gap-3 self-stretch sm:self-center sm:shrink-0">
             <button
               type="button"
               onClick={handleUpdateLocation}

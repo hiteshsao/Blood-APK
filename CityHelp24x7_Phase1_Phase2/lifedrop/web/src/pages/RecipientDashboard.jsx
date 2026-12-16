@@ -232,20 +232,20 @@ export default function RecipientDashboard() {
         
         {/* Welcome Header */}
         <div className="bg-white rounded-3xl p-6 sm:p-8 shadow-sm border border-slate-200 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
-          <div className="flex items-center gap-4">
-            <div className="w-14 h-14 rounded-2xl bg-gradient-to-br from-[#991B1B] to-[#C62828] flex items-center justify-center text-white font-black text-xl shadow-md">
+          <div className="flex items-center gap-4 w-full min-w-0">
+            <div className="w-12 h-12 sm:w-14 sm:h-14 shrink-0 rounded-2xl bg-gradient-to-br from-[#991B1B] to-[#C62828] flex items-center justify-center text-white font-black text-xl shadow-md">
               <User className="w-7 h-7" />
             </div>
-            <div>
-              <div className="flex items-center gap-2">
-                <h1 className="text-2xl font-black text-navy-900 tracking-tight">
+            <div className="min-w-0 flex-1">
+              <div className="flex flex-wrap items-center gap-2">
+                <h1 className="text-xl sm:text-2xl font-black text-navy-900 tracking-tight">
                   Recipient Portal
                 </h1>
                 <span className="text-xs font-bold px-2.5 py-0.5 rounded-full bg-red-100 text-red-800 uppercase tracking-wider">
                   Recipient
                 </span>
               </div>
-              <p className="text-slate-500 text-xs sm:text-sm mt-0.5">
+              <p className="text-slate-500 text-xs sm:text-sm mt-0.5 break-words">
                 {user?.name} • {user?.email} • {user?.city || LAUNCH_AREA.city}
               </p>
             </div>
@@ -307,24 +307,24 @@ export default function RecipientDashboard() {
                 return (
                   <div
                     key={req.id}
-                    className="bg-white rounded-3xl p-6 sm:p-8 border border-slate-200 shadow-sm space-y-6"
+                    className="bg-white rounded-3xl p-4 sm:p-8 border border-slate-200 shadow-sm space-y-6"
                   >
                     {/* Top Row: Info + Badges */}
                     <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 pb-4 border-b border-slate-100">
-                      <div className="flex items-center gap-3.5">
-                        <div className="w-12 h-12 rounded-2xl bg-red-100 flex items-center justify-center font-black text-red-700 text-xl">
+                      <div className="flex items-center gap-3.5 w-full min-w-0">
+                        <div className="w-12 h-12 shrink-0 rounded-2xl bg-red-100 flex items-center justify-center font-black text-red-700 text-xl">
                           {req.bloodGroup?.replace('_POSITIVE', '+').replace('_NEGATIVE', '-')}
                         </div>
-                        <div>
-                          <div className="flex items-center gap-2">
-                            <h3 className="font-extrabold text-navy-900 text-lg leading-tight">
+                        <div className="min-w-0 flex-1">
+                          <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5">
+                            <h3 className="font-extrabold text-navy-900 text-base sm:text-lg leading-tight break-words">
                               Patient: {req.patientName}
                             </h3>
                             <span className="text-xs text-slate-400 font-mono">#{req.id}</span>
                             <RequestTypeBadge type={req.requestType} />
                           </div>
-                          <p className="text-xs text-slate-500 flex items-center gap-2 mt-0.5">
-                            <MapPin className="w-3.5 h-3.5 text-slate-400" />
+                          <p className="text-xs text-slate-500 flex flex-wrap items-center gap-x-2 mt-0.5">
+                            <MapPin className="w-3.5 h-3.5 text-slate-400 shrink-0" />
                             <span>{[req.hospital, req.mohalla].filter(Boolean).join(', ') || req.city}</span>
                             <span>•</span>
                             <span>{req.unitsNeeded} unit(s) {typeLabel(req.requestType).toLowerCase()}</span>

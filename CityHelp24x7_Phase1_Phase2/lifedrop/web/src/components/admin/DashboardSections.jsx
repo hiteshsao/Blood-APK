@@ -10,9 +10,9 @@ const ago = (min) => (min == null ? '' : min < 60 ? `${min} min` : `${Math.floor
 
 function Stat({ label, value, hint }) {
   return (
-    <div className="bg-white rounded-2xl border border-slate-100 shadow-card-soft p-5">
-      <p className="text-xs font-bold uppercase tracking-wider text-slate-400">{label}</p>
-      <p className="text-3xl font-extrabold mt-1 text-slate-900 tabular-nums">{value ?? '-'}</p>
+    <div className="h-full bg-white rounded-2xl border border-slate-100 shadow-card-soft p-4 sm:p-5">
+      <p className="text-[11px] sm:text-xs font-bold uppercase tracking-wider text-slate-400">{label}</p>
+      <p className="text-2xl sm:text-3xl font-extrabold mt-1 text-slate-900 tabular-nums">{value ?? '-'}</p>
       {hint && <p className="mt-1 text-xs text-slate-500">{hint}</p>}
     </div>
   );
@@ -305,8 +305,17 @@ export function ActivityLog() {
       {items.length === 0 ? (
         <div className="bg-white rounded-2xl border border-slate-100 p-10 text-center text-slate-500">No admin actions yet.</div>
       ) : (
-        <div className="bg-white rounded-2xl border border-slate-100 shadow-card-soft overflow-x-auto">
-          <table className="w-full text-sm">
+        <div className="bg-white rounded-2xl border border-slate-100 shadow-card-soft overflow-hidden">
+          <ul className="lg:hidden divide-y divide-slate-100">
+            {items.map((a) => (
+              <li key={a.id} className="p-4">
+                <p className="font-semibold text-slate-800">{a.action}</p>
+                {a.details && <p className="text-sm text-slate-600 break-words">{a.details}</p>}
+                <p className="mt-1 text-xs text-slate-400 break-all">{fmt(a.createdAt)}{a.adminEmail ? ` · ${a.adminEmail}` : ''}</p>
+              </li>
+            ))}
+          </ul>
+          <table className="hidden lg:table w-full text-sm">
             <thead className="bg-slate-50 text-left text-xs font-bold uppercase tracking-wider text-slate-500">
               <tr><th className="px-4 py-3">When</th><th className="px-4 py-3">What</th><th className="px-4 py-3">Details</th><th className="px-4 py-3">Admin</th></tr>
             </thead>
