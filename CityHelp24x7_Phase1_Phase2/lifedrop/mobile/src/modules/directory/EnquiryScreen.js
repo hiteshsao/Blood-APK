@@ -58,7 +58,7 @@ export const EnquiryScreen = ({ navigation, route }) => {
           <Text style={styles.doneTitle}>Enquiry sent</Text>
           <Text style={styles.doneText}>{done}</Text>
           <Text style={styles.doneSmall}>Keep your phone nearby. You can see your enquiries under Saved → My enquiries.</Text>
-          <TouchableOpacity style={styles.btn} onPress={() => navigation.goBack()} activeOpacity={0.9}>
+          <TouchableOpacity style={[styles.btn, styles.doneBtn]} onPress={() => navigation.goBack()} activeOpacity={0.9}>
             <Text style={styles.btnText}>Done</Text>
           </TouchableOpacity>
         </View>
@@ -134,6 +134,7 @@ const styles = StyleSheet.create({
   error: { fontFamily: fontFamilies.medium, fontSize: 13, color: colors.danger, textAlign: 'center', marginTop: spacing.md },
   btn: { backgroundColor: brand.main, borderRadius: radii.button, paddingVertical: 15, alignItems: 'center', marginTop: spacing.lg },
   btnText: { fontFamily: fontFamilies.bold, fontSize: 15, color: '#FFFFFF' },
+  doneBtn: { alignSelf: 'stretch' },
   doneBox: { alignItems: 'center', padding: spacing.xl, marginTop: spacing.xl },
   doneIcon: { width: 70, height: 70, borderRadius: 35, backgroundColor: colors.success, alignItems: 'center', justifyContent: 'center' },
   doneTitle: { fontFamily: fontFamilies.extraBold, fontSize: 20, color: colors.ink, marginTop: spacing.md },

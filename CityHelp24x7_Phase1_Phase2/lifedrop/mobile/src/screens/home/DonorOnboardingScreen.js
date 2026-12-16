@@ -43,10 +43,6 @@ export const DonorOnboardingScreen = ({ navigation }) => {
 
   const submit = async () => {
     const n = parseInt(age, 10);
-    if (!user?.photoUrl) {
-      setError('Add your profile photo first. Families need to see who is coming to help.');
-      return;
-    }
     if (!n || n < 18 || n > 65) {
       setError('Donor must be between 18 and 65 years old');
       return;
@@ -70,7 +66,7 @@ export const DonorOnboardingScreen = ({ navigation }) => {
       <ScreenHeader title="Become a Donor" subtitle="Save lives near you" showBack onBack={() => navigation.goBack()} />
       <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : undefined} style={{ flex: 1 }}>
         <ScrollView contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled">
-          <Text style={styles.label}>Your photo *</Text>
+          <Text style={styles.label}>Your photo (optional)</Text>
           <TouchableOpacity style={styles.photoRow} onPress={pickPhoto} disabled={uploading} activeOpacity={0.85}>
             <Avatar uri={user?.photoUrl} name={user?.name} size={64} />
             <View style={{ flex: 1, marginLeft: spacing.md }}>

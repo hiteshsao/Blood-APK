@@ -140,7 +140,7 @@ export default function BusinessForm({ initial, submitLabel = 'Send for approval
           </select>
         </div>
         <div>
-          <label className={label} htmlFor="bf-area">Mohalla / Area *</label>
+          <label className={label} htmlFor="bf-area">Area name *</label>
           <select
             id="bf-area"
             className={input}
@@ -156,7 +156,7 @@ export default function BusinessForm({ initial, submitLabel = 'Send for approval
             <option value={OTHER}>Other (type it)</option>
           </select>
           {otherArea && (
-            <input className={`${input} mt-2`} value={v.mohalla} onChange={set('mohalla')} maxLength={80} required placeholder="Type your mohalla / area" />
+            <input className={`${input} mt-2`} value={v.mohalla} onChange={set('mohalla')} maxLength={80} required placeholder="Type your area name" />
           )}
         </div>
         <div className="sm:col-span-2">

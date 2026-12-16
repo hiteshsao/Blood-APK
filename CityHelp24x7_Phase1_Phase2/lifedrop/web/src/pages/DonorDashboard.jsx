@@ -336,7 +336,7 @@ export default function DonorDashboard() {
                           <p className="text-xs text-slate-500 flex items-center gap-1 mt-0.5">
                             <MapPin className="w-3.5 h-3.5 text-slate-400" />
                             <span>{[req.hospital, req.mohalla].filter(Boolean).join(', ') || req.city || 'Nearby'}</span>
-                            {req.distanceKm !== undefined && (
+                            {req.distanceKm != null && (
                               <span className="font-bold text-primary-700">({req.distanceKm.toFixed(1)} km away)</span>
                             )}
                           </p>
@@ -418,7 +418,7 @@ export default function DonorDashboard() {
             <div className="bg-white rounded-2xl border border-slate-200 overflow-hidden shadow-sm">
               <div className="divide-y divide-slate-100">
                 {history.map((record) => (
-                  <div key={record.id} className="p-4 sm:p-5 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
+                  <div key={record.requestId ?? record.id} className="p-4 sm:p-5 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
                     <div className="flex items-center gap-3">
                       <Avatar src={record.recipientPhotoUrl} name={record.recipientName || record.recipientFirstName} size={44} />
                       <div>

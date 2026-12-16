@@ -102,9 +102,9 @@ export const NotificationProvider = ({ children }) => {
 
   // Hook push notifications with callback on foreground notification received
   const onForegroundNotification = useCallback((notification) => {
-    // Urgent new request while the app is open: full-screen SOS popup
+    // New blood request while the app is open: full-screen popup (SOS style when urgent)
     const data = notification?.request?.content?.data;
-    if (data?.type === 'NEW_REQUEST' && data?.urgency === 'URGENT') {
+    if (data?.type === 'NEW_REQUEST') {
       showSosAlert(data);
     }
     // When a new push arrives in foreground, refresh badge count and notification list

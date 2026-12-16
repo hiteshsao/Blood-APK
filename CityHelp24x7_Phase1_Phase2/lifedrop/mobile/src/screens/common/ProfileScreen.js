@@ -305,7 +305,7 @@ export const ProfileScreen = ({ navigation }) => {
           {!user?.photoUrl ? (
             <TouchableOpacity style={styles.photoHint} onPress={handleChangePhoto} activeOpacity={0.85}>
               <Ionicons name="alert-circle" size={16} color="#B45309" />
-              <Text style={styles.photoHintText}>Add your photo. It is needed to ask for blood or to donate.</Text>
+              <Text style={styles.photoHintText}>Add your photo (optional). It helps donors and families trust you.</Text>
             </TouchableOpacity>
           ) : null}
           {photoError ? <Text style={styles.photoErr}>{photoError}</Text> : null}
@@ -315,8 +315,8 @@ export const ProfileScreen = ({ navigation }) => {
           <Card style={styles.settingCard}>
             <TouchableOpacity style={styles.settingRow} activeOpacity={0.8} onPress={() => navigation.navigate('Business')}>
               <View style={{ flex: 1 }}>
-                <Text style={styles.settingTitle}>Launch your business</Text>
-                <Text style={styles.settingDesc}>List your shop or service in the Raigarh City Directory with photos. Opens after admin approval.</Text>
+                <Text style={styles.settingTitle}>My business</Text>
+                <Text style={styles.settingDesc}>List your shop in the Raigarh City Directory, or see your enquiries, offers and timing.</Text>
               </View>
               <Text style={styles.editLink}>Open</Text>
             </TouchableOpacity>

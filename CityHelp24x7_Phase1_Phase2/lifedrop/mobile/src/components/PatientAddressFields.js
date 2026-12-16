@@ -13,7 +13,7 @@ export const EMPTY_ADDRESS = { mohalla: '', hospital: '', addressLine: '', landm
 
 /** Returns an error message, or null when the address is good enough to send. */
 export const addressError = (a) => {
-  if (!a?.mohalla?.trim()) return "Type the patient's mohalla / area.";
+  if (!a?.mohalla?.trim()) return "Type the patient's area name.";
   if (!a?.hospital?.trim() && !a?.addressLine?.trim()) return 'Add the hospital name or the house / street.';
   return null;
 };
@@ -43,7 +43,7 @@ export const PatientAddressFields = ({ value, onChange }) => {
 
   return (
     <View>
-      <Text style={styles.label}>Mohalla / ward *</Text>
+      <Text style={styles.label}>Area name *</Text>
       <TextInput
         style={styles.input}
         value={value.mohalla}
@@ -68,7 +68,7 @@ export const PatientAddressFields = ({ value, onChange }) => {
 
       <View style={styles.note}>
         <Ionicons name="lock-closed-outline" size={13} color={colors.muted} />
-        <Text style={styles.noteText}>Donors see the mohalla and hospital. House and landmark are shared only with the donor who accepts.</Text>
+        <Text style={styles.noteText}>Donors see the area name and hospital. House and landmark are shared only with the donor who accepts.</Text>
       </View>
 
       <PickerModal

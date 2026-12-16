@@ -111,7 +111,7 @@ export function Insights() {
               }))}
             />
             <RankBars
-              title="Mohallas asking for blood most"
+              title="Areas asking for blood most"
               rows={(d.topMohallas || []).map((m) => ({ label: m.name, value: m.requests }))}
               empty="No requests in this period."
             />

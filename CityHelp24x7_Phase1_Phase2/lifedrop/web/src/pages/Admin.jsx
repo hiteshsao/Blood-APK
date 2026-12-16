@@ -409,7 +409,7 @@ function AreasManager({ areas, reload }) {
   return (
     <div className="bg-white rounded-2xl border border-slate-100 shadow-card-soft p-4 mb-4">
       <button type="button" onClick={() => setOpen(!open)} className="font-extrabold text-navy-900 text-sm flex items-center gap-2">
-        <MapPin className="w-4 h-4 text-brand-700" /> Mohallas / areas ({areas.filter((a) => a.active).length}) {open ? '▲' : '▼'}
+        <MapPin className="w-4 h-4 text-brand-700" /> Area names ({areas.filter((a) => a.active).length}) {open ? '▲' : '▼'}
       </button>
       {open && (
         <div className="mt-3">
@@ -545,7 +545,7 @@ function DirectoryAdmin() {
             {sortedCats.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}
           </select>
           <input value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} placeholder="Business or person name" className={field} aria-label="Name" />
-          <input value={form.mohalla} onChange={(e) => setForm({ ...form, mohalla: e.target.value })} placeholder="Mohalla / area" className={field} aria-label="Mohalla" list="admin-areas" />
+          <input value={form.mohalla} onChange={(e) => setForm({ ...form, mohalla: e.target.value })} placeholder="Area name" className={field} aria-label="Area name" list="admin-areas" />
           <datalist id="admin-areas">{areas.map((a) => <option key={a.id} value={a.name} />)}</datalist>
           <input value={form.address} onChange={(e) => setForm({ ...form, address: e.target.value })} placeholder="Address, Raigarh" className={field} aria-label="Address" />
           <input value={form.phones} onChange={(e) => setForm({ ...form, phones: e.target.value })} placeholder="Phone(s), comma separated" className={field} aria-label="Phones" />

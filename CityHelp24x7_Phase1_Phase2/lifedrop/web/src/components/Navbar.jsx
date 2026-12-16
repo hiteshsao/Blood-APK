@@ -27,6 +27,7 @@ export default function Navbar() {
   const [loadingNotifications, setLoadingNotifications] = useState(false);
 
   const dropdownRef = useRef(null);
+  const mobileBellRef = useRef(null);
   const location = useLocation();
   const navigate = useNavigate();
   const { user, logout, isAuthenticated } = useAuth();
@@ -86,7 +87,8 @@ export default function Navbar() {
   // Close notification dropdown when clicking outside
   useEffect(() => {
     function handleClickOutside(event) {
-      if (dropdownRef.current && !dropdownRef.current.contains(event.target)) {
+      const inside = [dropdownRef, mobileBellRef].some((r) => r.current && r.current.contains(event.target));
+      if (!inside) {
         setNotificationOpen(false);
       }
     }
@@ -124,7 +126,7 @@ export default function Navbar() {
     try {
       await axiosInstance.put(`/api/notifications/${id}/read`);
       setNotifications((prev) =>
-        prev.map((n) => (n.id === id ? { ...n, isRead: true } : n))
+        prev.map((n) => (n.id === id ? { ...n, read: true } : n))
       );
       setUnreadCount((prev) => Math.max(0, prev - 1));
     } catch {
@@ -135,7 +137,7 @@ export default function Navbar() {
   const handleMarkAllAsRead = async () => {
     try {
       await axiosInstance.put('/api/notifications/read-all');
-      setNotifications((prev) => prev.map((n) => ({ ...n, isRead: true })));
+      setNotifications((prev) => prev.map((n) => ({ ...n, read: true })));
       setUnreadCount(0);
       toast.success('All notifications marked as read.');
     } catch {
@@ -147,6 +149,79 @@ export default function Navbar() {
     if (path === '/') return location.pathname === '/';
     return location.pathname.startsWith(path);
   };
+
+  /** Notification list, shown under the bell on wide screens and below the bar on phones/tablets. */
+  const renderNotificationPanel = (className) => (
+    <div className={className}>
+      <div className="p-4 bg-slate-50 border-b border-slate-100 flex items-center justify-between">
+        <div className="flex items-center gap-2">
+          <Bell className="w-4 h-4 text-red-600" />
+          <h4 className="font-extrabold text-navy-900 text-sm">Notifications</h4>
+          {unreadCount > 0 && (
+            <span className="text-[10px] font-black bg-red-100 text-red-800 px-2 py-0.5 rounded-full">
+              {unreadCount} unread
+            </span>
+          )}
+        </div>
+
+        {unreadCount > 0 && (
+          <button
+            type="button"
+            onClick={handleMarkAllAsRead}
+            className="text-xs font-bold text-brand-700 hover:text-brand-900 flex items-center gap-1"
+          >
+            <CheckCheck className="w-3.5 h-3.5" />
+            <span>Mark all read</span>
+          </button>
+        )}
+      </div>
+
+      <div className="max-h-80 overflow-y-auto divide-y divide-slate-100">
+        {loadingNotifications ? (
+          <div className="p-8 text-center text-xs text-slate-400 font-semibold">
+            Loading notifications...
+          </div>
+        ) : notifications.length === 0 ? (
+          <div className="p-8 text-center text-xs text-slate-400">
+            No notifications yet.
+          </div>
+        ) : (
+          notifications.map((n) => (
+            <div
+              key={n.id}
+              onClick={() => {
+                if (isDonorUser(user)) navigate('/donor/dashboard');
+                else navigate('/recipient/dashboard');
+                setNotificationOpen(false);
+              }}
+              className={`p-3.5 hover:bg-slate-50 cursor-pointer transition-colors flex items-start gap-3 ${
+                !n.read ? 'bg-red-50/40' : ''
+              }`}
+            >
+              <div className={`w-2 h-2 rounded-full mt-1.5 shrink-0 ${!n.read ? 'bg-red-600' : 'bg-transparent'}`} />
+              <div className="flex-1">
+                <h5 className="font-bold text-navy-900 text-xs">{n.title}</h5>
+                <p className="text-slate-600 text-xs mt-0.5 line-clamp-2">{n.body}</p>
+                <span className="text-[10px] text-slate-400 mt-1 block">
+                  {new Date(n.createdAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
+                </span>
+              </div>
+              {!n.read && (
+                <button
+                  type="button"
+                  onClick={(e) => handleMarkAsRead(n.id, e)}
+                  title="Mark as read"
+                  className="text-slate-400 hover:text-slate-700 p-1"
+                >
+                  <Check className="w-3.5 h-3.5" />
+                </button>
+              )}
+            </div>
+          ))
+        )}
+      </div>
+    </div>
+  );
 
   return (
     <nav className="sticky top-0 bg-white/95 backdrop-blur-md border-b border-slate-200/80 z-40 transition-all">
@@ -163,7 +238,7 @@ export default function Navbar() {
           </Link>
 
           {/* Center Links (Desktop) */}
-          <div className="hidden md:flex items-center gap-1">
+          <div className="hidden lg:flex items-center gap-1">
             {navLinks.filter((l) => !l.auth || isAuthenticated).map((link) => {
               const active = isActive(link.path);
               return (
@@ -218,77 +293,7 @@ export default function Navbar() {
                   </button>
 
                   {/* Dropdown Menu */}
-                  {notificationOpen && (
-                    <div className="absolute right-0 mt-3 w-80 sm:w-96 bg-white rounded-3xl shadow-2xl border border-slate-200 overflow-hidden z-50">
-                      <div className="p-4 bg-slate-50 border-b border-slate-100 flex items-center justify-between">
-                        <div className="flex items-center gap-2">
-                          <Bell className="w-4 h-4 text-red-600" />
-                          <h4 className="font-extrabold text-navy-900 text-sm">Notifications</h4>
-                          {unreadCount > 0 && (
-                            <span className="text-[10px] font-black bg-red-100 text-red-800 px-2 py-0.5 rounded-full">
-                              {unreadCount} unread
-                            </span>
-                          )}
-                        </div>
-
-                        {unreadCount > 0 && (
-                          <button
-                            type="button"
-                            onClick={handleMarkAllAsRead}
-                            className="text-xs font-bold text-brand-700 hover:text-brand-900 flex items-center gap-1"
-                          >
-                            <CheckCheck className="w-3.5 h-3.5" />
-                            <span>Mark all read</span>
-                          </button>
-                        )}
-                      </div>
-
-                      <div className="max-h-80 overflow-y-auto divide-y divide-slate-100">
-                        {loadingNotifications ? (
-                          <div className="p-8 text-center text-xs text-slate-400 font-semibold">
-                            Loading notifications...
-                          </div>
-                        ) : notifications.length === 0 ? (
-                          <div className="p-8 text-center text-xs text-slate-400">
-                            No notifications yet.
-                          </div>
-                        ) : (
-                          notifications.map((n) => (
-                            <div
-                              key={n.id}
-                              onClick={() => {
-                                if (isDonorUser(user)) navigate('/donor/dashboard');
-                                else navigate('/recipient/dashboard');
-                                setNotificationOpen(false);
-                              }}
-                              className={`p-3.5 hover:bg-slate-50 cursor-pointer transition-colors flex items-start gap-3 ${
-                                !n.isRead ? 'bg-red-50/40' : ''
-                              }`}
-                            >
-                              <div className={`w-2 h-2 rounded-full mt-1.5 shrink-0 ${!n.isRead ? 'bg-red-600' : 'bg-transparent'}`} />
-                              <div className="flex-1">
-                                <h5 className="font-bold text-navy-900 text-xs">{n.title}</h5>
-                                <p className="text-slate-600 text-xs mt-0.5 line-clamp-2">{n.body}</p>
-                                <span className="text-[10px] text-slate-400 mt-1 block">
-                                  {new Date(n.createdAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
-                                </span>
-                              </div>
-                              {!n.isRead && (
-                                <button
-                                  type="button"
-                                  onClick={(e) => handleMarkAsRead(n.id, e)}
-                                  title="Mark as read"
-                                  className="text-slate-400 hover:text-slate-700 p-1"
-                                >
-                                  <Check className="w-3.5 h-3.5" />
-                                </button>
-                              )}
-                            </div>
-                          ))
-                        )}
-                      </div>
-                    </div>
-                  )}
+                  {notificationOpen && renderNotificationPanel('absolute right-0 mt-3 w-80 sm:w-96 bg-white rounded-3xl shadow-2xl border border-slate-200 overflow-hidden z-50')}
                 </div>
 
                 {/* Profile & Logout */}
@@ -332,18 +337,22 @@ export default function Navbar() {
           </div>
 
           {/* Mobile Menu Button */}
-          <div className="flex md:hidden items-center gap-2">
+          <div className="flex lg:hidden items-center gap-2">
             {isAuthenticated && (
+              <div ref={mobileBellRef}>
               <button
                 type="button"
                 onClick={handleToggleNotifications}
                 className="relative p-2 rounded-lg text-slate-600"
+                aria-label="View notifications"
               >
                 <Bell className="w-5 h-5" />
                 {unreadCount > 0 && (
                   <span className="absolute top-1 right-1 w-2.5 h-2.5 bg-red-600 rounded-full" />
                 )}
               </button>
+              {notificationOpen && renderNotificationPanel('fixed left-3 right-3 top-[72px] sm:left-auto sm:w-96 bg-white rounded-3xl shadow-2xl border border-slate-200 overflow-hidden z-[60]')}
+              </div>
             )}
 
             <button
@@ -360,7 +369,7 @@ export default function Navbar() {
 
       {/* Mobile Drawer Menu */}
       {mobileMenuOpen && (
-        <div className="md:hidden border-t border-slate-200 bg-white px-4 pt-3 pb-6 shadow-xl space-y-3">
+        <div className="lg:hidden border-t border-slate-200 bg-white px-4 pt-3 pb-6 shadow-xl space-y-3">
           <div className="flex flex-col space-y-1">
             {navLinks.filter((l) => !l.auth || isAuthenticated).map((link) => {
               const active = isActive(link.path);
